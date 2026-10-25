@@ -1,0 +1,9 @@
+{
+  "mode": "MOCK only; no real model call",
+  "checks": {},
+  "passed": false,
+  "failure_type": "ConnectionClosedError",
+  "verification_status": "INCOMPLETE: browser session disconnected; subsequent launches blocked by exhausted workspace disk",
+  "app_test_workflow_passed": true,
+  "real_browser_workflow_passed": false
+}

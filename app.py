@@ -13,6 +13,8 @@ from smartbpm.ui_mining import render_mining
 from smartbpm.ui_performance import render_performance
 from smartbpm.ui_ml import render_ml
 from smartbpm.ui_predictive import render_predictive
+from smartbpm.ui_recommendations import render_recommendations
+from smartbpm.ui_simulation import render_simulation
 
 st.set_page_config(page_title="SmartBPM | Process explorer", page_icon="◈", layout="wide")
 
@@ -75,7 +77,7 @@ def main():
             st.session_state[key] = value
     with st.sidebar:
         st.markdown("### ◈ SmartBPM")
-        section = st.radio("Explore", ["Overview", "Activities & resources", "Variants & repetition", "Case boundaries", "Case explorer", "Process Mining", "Performance Investigation", "ML Preparation", "Predictive Analytics"], key="navigation")
+        section = st.radio("Explore", ["Overview", "Activities & resources", "Variants & repetition", "Case boundaries", "Case explorer", "Process Mining", "Performance Investigation", "ML Preparation", "Predictive Analytics", "AI Recommendations", "Process Simulation"], key="navigation")
         st.divider()
         st.markdown("### Select a case cohort")
         st.caption("Matches retain complete case histories. OR within each selection; AND between filters. Activity and resource can match different events in a case.")
@@ -88,6 +90,14 @@ def main():
                              help="Last minus first recorded timestamp, including waiting; not active work time.")
         st.button("Reset filters", on_click=reset_filters, args=(activity_options, resource_options, (first, last), (0., maximum)), width="stretch")
         st.caption("Clear an activity or resource selection to show an empty cohort.")
+    if section == 'Process Simulation':
+        st.divider()
+        render_simulation(ROOT)
+        return
+    if section == 'AI Recommendations':
+        st.divider()
+        render_recommendations(ROOT, activity_options)
+        return
     if section == 'ML Preparation':
         st.divider()
         render_ml(ROOT)

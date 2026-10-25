@@ -1,0 +1,26 @@
+{
+  "baseline_full_suite": {
+    "passed": 142,
+    "warnings": 1,
+    "seconds": 286.42
+  },
+  "expanded_full_suite": {
+    "passed": 181,
+    "warnings": 1,
+    "seconds": 458.04
+  },
+  "pip_check": "No broken requirements found",
+  "initial_recommendation_isolated_tests": {
+    "passed": 37,
+    "deselected": 2
+  },
+  "real_model_call_succeeded": false,
+  "browser_workflow": "Incomplete: CDP disconnect, then disk exhaustion blocked further browser work",
+  "days11_12_independent_audit_passed": true,
+  "final_focused_recommendation_suite": {
+    "passed": 42,
+    "seconds": 59.85,
+    "includes_integration_tests": true
+  },
+  "full_suite_not_repeated_after_final_provider_hardening": true
+}

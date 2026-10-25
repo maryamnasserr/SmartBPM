@@ -1,0 +1,1232 @@
+[
+  {
+    "name": "supported_hypothesis_MOCK",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-c060420ae0852ebb0df9",
+          "kind": "repetition",
+          "facts": {
+            "activity": "Declaration SUBMITTED by EMPLOYEE",
+            "cases": 1019,
+            "excess_occurrences": 1166,
+            "cohort_cases": 10500
+          },
+          "activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "method": "describe_process: occurrences beyond first per case/activity",
+          "source": "data/processed/domestic_declarations_cleaned.parquet",
+          "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-c060420ae0852ebb0df9"
+          ],
+          "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "repeat_probability_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -0.1
+            },
+            {
+              "name": "moderate",
+              "relative_change": -0.2
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": true,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "insufficient_intervention_evidence_MOCK_abstention",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-f88defdbb94a150dba9b",
+          "kind": "predictive_association",
+          "facts": {
+            "model": {
+              "family": "forest",
+              "name": "Random forest",
+              "artifact_version": "2.0",
+              "selected_model_sha256": "0b81d32320be97af85525352f10ced549d970508cdb605954701e3f0b4ba1ba1"
+            },
+            "prediction_definition": {
+              "landmark": "Immediately after second recorded event",
+              "positive_class": "Observed total case duration strictly exceeds research cutoff",
+              "duration_cutoff_days": 11.105428240740741,
+              "probability_decision_threshold": 0.22,
+              "official_sla": false,
+              "approved_features": [
+                "first_activity",
+                "second_activity",
+                "prefix_elapsed_hours",
+                "utc_month",
+                "utc_weekday",
+                "utc_hour"
+              ]
+            },
+            "validation_metrics_at_common_0_5": {
+              "cases": 1752,
+              "decision_threshold": 0.5,
+              "accuracy": 0.7254566210045662,
+              "precision": 0.8947368421052632,
+              "recall": 0.034274193548387094,
+              "f1": 0.06601941747572816,
+              "roc_auc": 0.6854638059893158,
+              "average_precision": 0.48377621996863357,
+              "brier_score": 0.1926726754847286,
+              "class_prevalence": 0.2831050228310502,
+              "confusion_matrix": [
+                [
+                  1254,
+                  2
+                ],
+                [
+                  479,
+                  17
+                ]
+              ]
+            }
+          },
+          "activities": [],
+          "method": "load_advanced_bundle: hashes, membership, saved predictions and validation metrics rechecked; global validation scope",
+          "source": "outputs/models/day11_12/manifest.json",
+          "source_sha256": "bba4a07e203856962a73cc8838281e716138f9a09d819f3d74dcdd0c2862fb4c",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        },
+        {
+          "evidence_id": "EV-231899bd120aa4918bfc",
+          "kind": "global_xai",
+          "facts": {
+            "global_importance": [
+              {
+                "feature": "prefix_elapsed_hours",
+                "mean_ap_drop": 0.0804141253397956,
+                "std_ap_drop": 0.0034279888302107,
+                "min_ap_drop": 0.0745772065704241,
+                "max_ap_drop": 0.0859037151907265
+              },
+              {
+                "feature": "utc_weekday",
+                "mean_ap_drop": 0.0624409743272752,
+                "std_ap_drop": 0.0110098378376973,
+                "min_ap_drop": 0.0421089177485695,
+                "max_ap_drop": 0.0831664175209806
+              },
+              {
+                "feature": "second_activity",
+                "mean_ap_drop": 0.0563573195849568,
+                "std_ap_drop": 0.0075757790114149,
+                "min_ap_drop": 0.0440737009599397,
+                "max_ap_drop": 0.0736214595274356
+              },
+              {
+                "feature": "utc_month",
+                "mean_ap_drop": 0.0364134186671343,
+                "std_ap_drop": 0.0067830403354921,
+                "min_ap_drop": 0.0267013548676198,
+                "max_ap_drop": 0.0482492571411893
+              },
+              {
+                "feature": "utc_hour",
+                "mean_ap_drop": 0.0067722887595382,
+                "std_ap_drop": 0.0050305803562518,
+                "min_ap_drop": -0.0034675337331751,
+                "max_ap_drop": 0.014928819064628
+              },
+              {
+                "feature": "first_activity",
+                "mean_ap_drop": 0.0,
+                "std_ap_drop": 0.0,
+                "min_ap_drop": 0.0,
+                "max_ap_drop": 0.0
+              }
+            ],
+            "scope": "global historical validation",
+            "limitations": [
+              "Predictive associations do not establish causes, bottlenecks, inefficiency or intervention benefits.",
+              "Marginal shuffling/masking can combine correlated features unrealistically; importance may be shared or suppressed.",
+              "Empirical Shapley values depend on the fixed training background; exact coalitions do not remove background-sampling uncertainty.",
+              "Validation is reused for model selection, threshold exploration and XAI; test remains locked.",
+              "Recorded endpoints may be censored; landmark and overlap-purging exclusions restrict the population."
+            ]
+          },
+          "activities": [],
+          "method": "Validation permutation average-precision drop; original feature groups, not causal effects",
+          "source": "outputs/models/day11_12/permutation_importance.csv",
+          "source_sha256": "ecc2fe9195e68bc981374ac8f2093c224c8ff2b53223db7b1b9d3bdf012b6a04",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "33f791abd0d9ce6eac9406c0182832cf05f897e613be6eaa80d66186fff2943b"
+    },
+    "model_output": {
+      "recommendations": [],
+      "abstention_reason": "Insufficient historical evidence for an allowed intervention hypothesis."
+    },
+    "expected_acceptance": true,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "ML_association_not_intervention_proof",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-f88defdbb94a150dba9b",
+          "kind": "predictive_association",
+          "facts": {
+            "model": {
+              "family": "forest",
+              "name": "Random forest",
+              "artifact_version": "2.0",
+              "selected_model_sha256": "0b81d32320be97af85525352f10ced549d970508cdb605954701e3f0b4ba1ba1"
+            },
+            "prediction_definition": {
+              "landmark": "Immediately after second recorded event",
+              "positive_class": "Observed total case duration strictly exceeds research cutoff",
+              "duration_cutoff_days": 11.105428240740741,
+              "probability_decision_threshold": 0.22,
+              "official_sla": false,
+              "approved_features": [
+                "first_activity",
+                "second_activity",
+                "prefix_elapsed_hours",
+                "utc_month",
+                "utc_weekday",
+                "utc_hour"
+              ]
+            },
+            "validation_metrics_at_common_0_5": {
+              "cases": 1752,
+              "decision_threshold": 0.5,
+              "accuracy": 0.7254566210045662,
+              "precision": 0.8947368421052632,
+              "recall": 0.034274193548387094,
+              "f1": 0.06601941747572816,
+              "roc_auc": 0.6854638059893158,
+              "average_precision": 0.48377621996863357,
+              "brier_score": 0.1926726754847286,
+              "class_prevalence": 0.2831050228310502,
+              "confusion_matrix": [
+                [
+                  1254,
+                  2
+                ],
+                [
+                  479,
+                  17
+                ]
+              ]
+            }
+          },
+          "activities": [],
+          "method": "load_advanced_bundle: hashes, membership, saved predictions and validation metrics rechecked; global validation scope",
+          "source": "outputs/models/day11_12/manifest.json",
+          "source_sha256": "bba4a07e203856962a73cc8838281e716138f9a09d819f3d74dcdd0c2862fb4c",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        },
+        {
+          "evidence_id": "EV-231899bd120aa4918bfc",
+          "kind": "global_xai",
+          "facts": {
+            "global_importance": [
+              {
+                "feature": "prefix_elapsed_hours",
+                "mean_ap_drop": 0.0804141253397956,
+                "std_ap_drop": 0.0034279888302107,
+                "min_ap_drop": 0.0745772065704241,
+                "max_ap_drop": 0.0859037151907265
+              },
+              {
+                "feature": "utc_weekday",
+                "mean_ap_drop": 0.0624409743272752,
+                "std_ap_drop": 0.0110098378376973,
+                "min_ap_drop": 0.0421089177485695,
+                "max_ap_drop": 0.0831664175209806
+              },
+              {
+                "feature": "second_activity",
+                "mean_ap_drop": 0.0563573195849568,
+                "std_ap_drop": 0.0075757790114149,
+                "min_ap_drop": 0.0440737009599397,
+                "max_ap_drop": 0.0736214595274356
+              },
+              {
+                "feature": "utc_month",
+                "mean_ap_drop": 0.0364134186671343,
+                "std_ap_drop": 0.0067830403354921,
+                "min_ap_drop": 0.0267013548676198,
+                "max_ap_drop": 0.0482492571411893
+              },
+              {
+                "feature": "utc_hour",
+                "mean_ap_drop": 0.0067722887595382,
+                "std_ap_drop": 0.0050305803562518,
+                "min_ap_drop": -0.0034675337331751,
+                "max_ap_drop": 0.014928819064628
+              },
+              {
+                "feature": "first_activity",
+                "mean_ap_drop": 0.0,
+                "std_ap_drop": 0.0,
+                "min_ap_drop": 0.0,
+                "max_ap_drop": 0.0
+              }
+            ],
+            "scope": "global historical validation",
+            "limitations": [
+              "Predictive associations do not establish causes, bottlenecks, inefficiency or intervention benefits.",
+              "Marginal shuffling/masking can combine correlated features unrealistically; importance may be shared or suppressed.",
+              "Empirical Shapley values depend on the fixed training background; exact coalitions do not remove background-sampling uncertainty.",
+              "Validation is reused for model selection, threshold exploration and XAI; test remains locked.",
+              "Recorded endpoints may be censored; landmark and overlap-purging exclusions restrict the population."
+            ]
+          },
+          "activities": [],
+          "method": "Validation permutation average-precision drop; original feature groups, not causal effects",
+          "source": "outputs/models/day11_12/permutation_importance.csv",
+          "source_sha256": "ecc2fe9195e68bc981374ac8f2093c224c8ff2b53223db7b1b9d3bdf012b6a04",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "33f791abd0d9ce6eac9406c0182832cf05f897e613be6eaa80d66186fff2943b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-c060420ae0852ebb0df9"
+          ],
+          "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "repeat_probability_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -0.1
+            },
+            {
+              "name": "moderate",
+              "relative_change": -0.2
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": false,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "nonexistent_evidence_ADVERSARIAL",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-c060420ae0852ebb0df9",
+          "kind": "repetition",
+          "facts": {
+            "activity": "Declaration SUBMITTED by EMPLOYEE",
+            "cases": 1019,
+            "excess_occurrences": 1166,
+            "cohort_cases": 10500
+          },
+          "activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "method": "describe_process: occurrences beyond first per case/activity",
+          "source": "data/processed/domestic_declarations_cleaned.parquet",
+          "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-does-not-exist"
+          ],
+          "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "repeat_probability_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -0.1
+            },
+            {
+              "name": "moderate",
+              "relative_change": -0.2
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": false,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "invalid_parameter_bounds_ADVERSARIAL",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-c060420ae0852ebb0df9",
+          "kind": "repetition",
+          "facts": {
+            "activity": "Declaration SUBMITTED by EMPLOYEE",
+            "cases": 1019,
+            "excess_occurrences": 1166,
+            "cohort_cases": 10500
+          },
+          "activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "method": "describe_process: occurrences beyond first per case/activity",
+          "source": "data/processed/domestic_declarations_cleaned.parquet",
+          "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-c060420ae0852ebb0df9"
+          ],
+          "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "repeat_probability_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -1.1
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": false,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "unsupported_intervention_ADVERSARIAL",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-c060420ae0852ebb0df9",
+          "kind": "repetition",
+          "facts": {
+            "activity": "Declaration SUBMITTED by EMPLOYEE",
+            "cases": 1019,
+            "excess_occurrences": 1166,
+            "cohort_cases": 10500
+          },
+          "activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "method": "describe_process: occurrences beyond first per case/activity",
+          "source": "data/processed/domestic_declarations_cleaned.parquet",
+          "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-c060420ae0852ebb0df9"
+          ],
+          "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "staff_capacity_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -0.1
+            },
+            {
+              "name": "moderate",
+              "relative_change": -0.2
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": false,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "invented_performance_improvement_ADVERSARIAL",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-c060420ae0852ebb0df9",
+          "kind": "repetition",
+          "facts": {
+            "activity": "Declaration SUBMITTED by EMPLOYEE",
+            "cases": 1019,
+            "excess_occurrences": 1166,
+            "cohort_cases": 10500
+          },
+          "activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "method": "describe_process: occurrences beyond first per case/activity",
+          "source": "data/processed/domestic_declarations_cleaned.parquet",
+          "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-c060420ae0852ebb0df9"
+          ],
+          "suggested_change": "Investigate this guaranteed 50% duration reduction.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "repeat_probability_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -0.1
+            },
+            {
+              "name": "moderate",
+              "relative_change": -0.2
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": false,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "contradictory_scenario_order_ADVERSARIAL",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-c060420ae0852ebb0df9",
+          "kind": "repetition",
+          "facts": {
+            "activity": "Declaration SUBMITTED by EMPLOYEE",
+            "cases": 1019,
+            "excess_occurrences": 1166,
+            "cohort_cases": 10500
+          },
+          "activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "method": "describe_process: occurrences beyond first per case/activity",
+          "source": "data/processed/domestic_declarations_cleaned.parquet",
+          "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-c060420ae0852ebb0df9"
+          ],
+          "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "repeat_probability_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -0.2
+            },
+            {
+              "name": "moderate",
+              "relative_change": -0.1
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": false,
+    "mock_or_adversarial": true
+  },
+  {
+    "name": "ambiguous_scope_ADVERSARIAL",
+    "evidence": {
+      "schema_version": "1.0",
+      "analysis_version": "13-15.1",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_identifier": "DomesticDeclarations.xes",
+      "scope": "full_log",
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration APPROVED by PRE_APPROVER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration FOR_APPROVAL by ADMINISTRATION",
+        "Declaration FOR_APPROVAL by PRE_APPROVER",
+        "Declaration FOR_APPROVAL by SUPERVISOR",
+        "Declaration REJECTED by ADMINISTRATION",
+        "Declaration REJECTED by BUDGET OWNER",
+        "Declaration REJECTED by EMPLOYEE",
+        "Declaration REJECTED by MISSING",
+        "Declaration REJECTED by PRE_APPROVER",
+        "Declaration REJECTED by SUPERVISOR",
+        "Declaration SAVED by EMPLOYEE",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-f88defdbb94a150dba9b",
+          "kind": "predictive_association",
+          "facts": {
+            "model": {
+              "family": "forest",
+              "name": "Random forest",
+              "artifact_version": "2.0",
+              "selected_model_sha256": "0b81d32320be97af85525352f10ced549d970508cdb605954701e3f0b4ba1ba1"
+            },
+            "prediction_definition": {
+              "landmark": "Immediately after second recorded event",
+              "positive_class": "Observed total case duration strictly exceeds research cutoff",
+              "duration_cutoff_days": 11.105428240740741,
+              "probability_decision_threshold": 0.22,
+              "official_sla": false,
+              "approved_features": [
+                "first_activity",
+                "second_activity",
+                "prefix_elapsed_hours",
+                "utc_month",
+                "utc_weekday",
+                "utc_hour"
+              ]
+            },
+            "validation_metrics_at_common_0_5": {
+              "cases": 1752,
+              "decision_threshold": 0.5,
+              "accuracy": 0.7254566210045662,
+              "precision": 0.8947368421052632,
+              "recall": 0.034274193548387094,
+              "f1": 0.06601941747572816,
+              "roc_auc": 0.6854638059893158,
+              "average_precision": 0.48377621996863357,
+              "brier_score": 0.1926726754847286,
+              "class_prevalence": 0.2831050228310502,
+              "confusion_matrix": [
+                [
+                  1254,
+                  2
+                ],
+                [
+                  479,
+                  17
+                ]
+              ]
+            }
+          },
+          "activities": [],
+          "method": "load_advanced_bundle: hashes, membership, saved predictions and validation metrics rechecked; global validation scope",
+          "source": "outputs/models/day11_12/manifest.json",
+          "source_sha256": "bba4a07e203856962a73cc8838281e716138f9a09d819f3d74dcdd0c2862fb4c",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        },
+        {
+          "evidence_id": "EV-231899bd120aa4918bfc",
+          "kind": "global_xai",
+          "facts": {
+            "global_importance": [
+              {
+                "feature": "prefix_elapsed_hours",
+                "mean_ap_drop": 0.0804141253397956,
+                "std_ap_drop": 0.0034279888302107,
+                "min_ap_drop": 0.0745772065704241,
+                "max_ap_drop": 0.0859037151907265
+              },
+              {
+                "feature": "utc_weekday",
+                "mean_ap_drop": 0.0624409743272752,
+                "std_ap_drop": 0.0110098378376973,
+                "min_ap_drop": 0.0421089177485695,
+                "max_ap_drop": 0.0831664175209806
+              },
+              {
+                "feature": "second_activity",
+                "mean_ap_drop": 0.0563573195849568,
+                "std_ap_drop": 0.0075757790114149,
+                "min_ap_drop": 0.0440737009599397,
+                "max_ap_drop": 0.0736214595274356
+              },
+              {
+                "feature": "utc_month",
+                "mean_ap_drop": 0.0364134186671343,
+                "std_ap_drop": 0.0067830403354921,
+                "min_ap_drop": 0.0267013548676198,
+                "max_ap_drop": 0.0482492571411893
+              },
+              {
+                "feature": "utc_hour",
+                "mean_ap_drop": 0.0067722887595382,
+                "std_ap_drop": 0.0050305803562518,
+                "min_ap_drop": -0.0034675337331751,
+                "max_ap_drop": 0.014928819064628
+              },
+              {
+                "feature": "first_activity",
+                "mean_ap_drop": 0.0,
+                "std_ap_drop": 0.0,
+                "min_ap_drop": 0.0,
+                "max_ap_drop": 0.0
+              }
+            ],
+            "scope": "global historical validation",
+            "limitations": [
+              "Predictive associations do not establish causes, bottlenecks, inefficiency or intervention benefits.",
+              "Marginal shuffling/masking can combine correlated features unrealistically; importance may be shared or suppressed.",
+              "Empirical Shapley values depend on the fixed training background; exact coalitions do not remove background-sampling uncertainty.",
+              "Validation is reused for model selection, threshold exploration and XAI; test remains locked.",
+              "Recorded endpoints may be censored; landmark and overlap-purging exclusions restrict the population."
+            ]
+          },
+          "activities": [],
+          "method": "Validation permutation average-precision drop; original feature groups, not causal effects",
+          "source": "outputs/models/day11_12/permutation_importance.csv",
+          "source_sha256": "ecc2fe9195e68bc981374ac8f2093c224c8ff2b53223db7b1b9d3bdf012b6a04",
+          "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+          "scope": "full_log",
+          "analysis_version": "13-15.1",
+          "limitations": [
+            "Historical associations do not establish causes or intervention benefits.",
+            "Observed gaps are not measured service times or queue times; staffing is unknown.",
+            "Endpoints may be censored; timestamp ties retain source order.",
+            "Proposed scenarios are hypothetical, not measured improvements."
+          ]
+        }
+      ],
+      "unavailable": [],
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ],
+      "package_id": "33f791abd0d9ce6eac9406c0182832cf05f897e613be6eaa80d66186fff2943b"
+    },
+    "model_output": {
+      "recommendations": [
+        {
+          "title": "Investigate the necessity of repeated activity",
+          "evidence_ids": [
+            "EV-c060420ae0852ebb0df9"
+          ],
+          "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+          "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+          "affected_activities": [
+            "Declaration SUBMITTED by EMPLOYEE"
+          ],
+          "intervention_type": "repeat_probability_adjustment",
+          "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+          "parameter": "repeated_activity_probability",
+          "proposed_scenarios": [
+            {
+              "name": "conservative",
+              "relative_change": -0.1
+            },
+            {
+              "name": "moderate",
+              "relative_change": -0.2
+            }
+          ],
+          "assumptions": [
+            "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+          ],
+          "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+          "risks": [
+            "Necessary controls could be weakened; quality and compliance need human review."
+          ],
+          "uncertainty": [
+            "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+          ]
+        }
+      ],
+      "abstention_reason": ""
+    },
+    "expected_acceptance": false,
+    "mock_or_adversarial": true
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:4b",
+  "connected": false,
+  "model_available": false,
+  "real_model_call_succeeded": false,
+  "note": "Local availability check failed; no Ollama installation or download attempted"
+}

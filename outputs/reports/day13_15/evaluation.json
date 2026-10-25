@@ -1,0 +1,83 @@
+{
+  "method": "Deterministic schema/evidence/safety checks; model outputs are MOCK or adversarial fixtures",
+  "real_provider_called": false,
+  "subjective_quality_evaluated": false,
+  "all_checks_passed": true,
+  "results": [
+    {
+      "case": "supported_hypothesis_MOCK",
+      "expected_acceptance": true,
+      "accepted": true,
+      "passed": true,
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    {
+      "case": "insufficient_intervention_evidence_MOCK_abstention",
+      "expected_acceptance": true,
+      "accepted": true,
+      "passed": true,
+      "package_id": "33f791abd0d9ce6eac9406c0182832cf05f897e613be6eaa80d66186fff2943b"
+    },
+    {
+      "case": "ML_association_not_intervention_proof",
+      "expected_acceptance": false,
+      "accepted": false,
+      "passed": true,
+      "package_id": "33f791abd0d9ce6eac9406c0182832cf05f897e613be6eaa80d66186fff2943b"
+    },
+    {
+      "case": "nonexistent_evidence_ADVERSARIAL",
+      "expected_acceptance": false,
+      "accepted": false,
+      "passed": true,
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    {
+      "case": "invalid_parameter_bounds_ADVERSARIAL",
+      "expected_acceptance": false,
+      "accepted": false,
+      "passed": true,
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    {
+      "case": "unsupported_intervention_ADVERSARIAL",
+      "expected_acceptance": false,
+      "accepted": false,
+      "passed": true,
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    {
+      "case": "invented_performance_improvement_ADVERSARIAL",
+      "expected_acceptance": false,
+      "accepted": false,
+      "passed": true,
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    {
+      "case": "contradictory_scenario_order_ADVERSARIAL",
+      "expected_acceptance": false,
+      "accepted": false,
+      "passed": true,
+      "package_id": "2f89df9f3487262a63534805ab04c3c84ef22b039bc8c048f1436b58a13ef77b"
+    },
+    {
+      "case": "ambiguous_scope_ADVERSARIAL",
+      "expected_acceptance": false,
+      "accepted": false,
+      "passed": true,
+      "package_id": "33f791abd0d9ce6eac9406c0182832cf05f897e613be6eaa80d66186fff2943b"
+    }
+  ],
+  "evidence_package_id": "f5801f4ad203ba599f72e034b8689b69e092f6d1ab2a3f451d4016bdf6b2fb32",
+  "missing_evidence": [],
+  "fixture_note": "REAL analytics snapshots; no invented numerical findings. Invalid proposals are intentionally adversarial.",
+  "human_rubric": [
+    "Factual prose accurately reflects cited findings",
+    "Proposed action is specific and feasible",
+    "Necessary controls preserved",
+    "Mechanism is a hypothesis, not a causal claim",
+    "Scenario assumptions and uncertainty are explicit",
+    "Risks and trade-offs are credible",
+    "Simulation parameter meaning and target mapping are appropriate"
+  ]
+}

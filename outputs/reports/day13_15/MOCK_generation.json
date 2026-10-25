@@ -1,0 +1,61 @@
+{
+  "generation_id": "GEN-938826aac45247aabdc42e41de21cf47",
+  "metadata": {
+    "configured_temperature": 0.1,
+    "estimated_cost": null,
+    "live_call_succeeded": false,
+    "mock": true,
+    "model": "deterministic-fixture-v1",
+    "prompt_sha256": "d554c312eeb6c44652065969b42fe907adf462c048e512f7f108da263632d7fd",
+    "prompt_version": "1.0",
+    "provider": "mock",
+    "quality_status": "mechanically_validated_human_review_required",
+    "schema_version": "1.0",
+    "total_estimated_cost": null,
+    "usage": {},
+    "usage_by_attempt": [
+      {}
+    ],
+    "validation_attempts": 1
+  },
+  "output": {
+    "abstention_reason": "",
+    "recommendations": [
+      {
+        "affected_activities": [
+          "Declaration SUBMITTED by EMPLOYEE"
+        ],
+        "assumptions": [
+          "Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls."
+        ],
+        "evidence_ids": [
+          "EV-c060420ae0852ebb0df9"
+        ],
+        "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+        "expected_mechanism": "Avoiding unnecessary recurrence might reduce observed case span; this requires feasibility review.",
+        "intervention_type": "repeat_probability_adjustment",
+        "parameter": "repeated_activity_probability",
+        "proposed_scenarios": [
+          {
+            "name": "conservative",
+            "relative_change": -0.1
+          },
+          {
+            "name": "moderate",
+            "relative_change": -0.2
+          }
+        ],
+        "risks": [
+          "Necessary controls could be weakened; quality and compliance need human review."
+        ],
+        "suggested_change": "Review this pattern with process owners and investigate whether avoidable repetition can be prevented while preserving required controls.",
+        "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+        "title": "Investigate the necessity of repeated activity",
+        "uncertainty": [
+          "Association does not establish causation; endpoints may be censored and benefits remain unevaluated."
+        ]
+      }
+    ]
+  },
+  "evidence_package_id": "d20ab137c9c63ecf482fae6f281e4ecd54c1e2e9a2de9ea844967b7141c88de1"
+}

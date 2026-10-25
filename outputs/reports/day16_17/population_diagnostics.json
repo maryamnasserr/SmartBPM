@@ -1,0 +1,86 @@
+{
+  "train": {
+    "metrics": {
+      "cases": 3272,
+      "events": 15955,
+      "mean_days": 10.306897582178756,
+      "median_days": 7.095596064814815,
+      "p90_days": 17.110111111111113,
+      "p95_days": 26.881788194444407,
+      "average_events": 4.87622249388753,
+      "repetition_rate": 0.07640586797066015,
+      "forced_truncation_rate": 0.0
+    },
+    "top_variants": [
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        1392
+      ],
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        624
+      ],
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        575
+      ]
+    ],
+    "variant_count": 56
+  },
+  "validation": {
+    "metrics": {
+      "cases": 869,
+      "events": 4790,
+      "mean_days": 8.111736124429953,
+      "median_days": 7.180775462962963,
+      "p90_days": 13.295370370370371,
+      "p95_days": 15.056189814814813,
+      "average_events": 5.512082853855006,
+      "repetition_rate": 0.05408515535097814,
+      "forced_truncation_rate": 0.0
+    },
+    "top_variants": [
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        516
+      ],
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\",\"Declaration APPROVED by BUDGET OWNER\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        284
+      ],
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by EMPLOYEE\"]",
+        18
+      ]
+    ],
+    "variant_count": 16
+  },
+  "holdout": {
+    "metrics": {
+      "cases": 1191,
+      "events": 6663,
+      "mean_days": 8.338251955250799,
+      "median_days": 7.170462962962963,
+      "p90_days": 14.203275462962964,
+      "p95_days": 17.033472222222223,
+      "average_events": 5.594458438287154,
+      "repetition_rate": 0.0948782535684299,
+      "forced_truncation_rate": 0.0
+    },
+    "top_variants": [
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        710
+      ],
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\",\"Declaration APPROVED by BUDGET OWNER\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        334
+      ],
+      [
+        "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by EMPLOYEE\",\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\",\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\",\"Payment Handled\"]",
+        49
+      ]
+    ],
+    "variant_count": 18
+  }
+}

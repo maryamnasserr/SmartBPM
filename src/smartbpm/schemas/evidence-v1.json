@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "analysis_version", "dataset_sha256", "dataset_identifier", "scope", "activities", "evidence", "unavailable", "limitations", "package_id"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "analysis_version": {"type": "string"},
+    "dataset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "package_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "dataset_identifier": {"type": "string"}, "scope": {"type": "string"},
+    "activities": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "unavailable": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "evidence": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidence_id", "kind", "facts", "activities", "method", "source", "source_sha256", "dataset_sha256", "scope", "analysis_version", "limitations"],
+      "properties": {
+        "evidence_id": {"type": "string", "pattern": "^EV-[a-f0-9]{20}$"},
+        "kind": {"enum": ["historical_summary", "repetition", "observed_gap", "variant", "predictive_association", "global_xai", "local_xai"]},
+        "facts": {"type": "object"}, "activities": {"type": "array", "items": {"type": "string"}},
+        "method": {"type": "string"}, "source": {"type": "string"},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "dataset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "scope": {"type": "string"}, "analysis_version": {"type": "string"},
+        "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    }}
+  }
+}

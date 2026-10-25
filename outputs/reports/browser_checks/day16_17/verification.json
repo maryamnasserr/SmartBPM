@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "navigation_and_honest_acceptance_warning": true,
+    "custom_run_uses_validation_only": true,
+    "comparison_tabs": true,
+    "download_readback": true,
+    "mobile_no_page_overflow": true
+  },
+  "real_browser": true,
+  "improved_scenarios_executed": false,
+  "passed": true
+}

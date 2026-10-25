@@ -1,0 +1,10 @@
+{
+  "package_valid": true,
+  "evidence_items": 12,
+  "evidence_ids_unique": true,
+  "package_id": "f5801f4ad203ba599f72e034b8689b69e092f6d1ab2a3f451d4016bdf6b2fb32",
+  "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+  "evidence_available": true,
+  "subjective_review_required": true,
+  "simulation_implemented": false
+}

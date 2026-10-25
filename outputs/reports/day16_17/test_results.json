@@ -1,0 +1,22 @@
+{
+  "pre_change_full_suite": {
+    "passed": 184,
+    "failed": 0,
+    "warnings": 1,
+    "seconds": 321.45
+  },
+  "initial_focused_simulation_suite": {
+    "passed": 16,
+    "seconds": 30.34
+  },
+  "final_full_suite": {
+    "passed": 201,
+    "failed": 0,
+    "warnings": 1,
+    "seconds": 496.24
+  },
+  "pip_check": "No broken requirements found",
+  "test_warning": "Optional PM4Py faster XES reader",
+  "dependencies_added": false,
+  "locked_ml_test_used_for_simulation": false
+}

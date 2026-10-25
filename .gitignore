@@ -67,6 +67,7 @@ service_account*.json
 /data/processed/*
 /outputs/models/*
 /outputs/simulations/*
+/outputs/recommendations/
 !/data/raw/README.md
 !/data/processed/README.md
 !/outputs/models/README.md

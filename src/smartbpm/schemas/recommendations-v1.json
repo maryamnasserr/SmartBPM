@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["recommendations", "abstention_reason"],
+  "properties": {
+    "abstention_reason": {"type": "string", "maxLength": 500},
+    "recommendations": {"type": "array", "maxItems": 3, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "evidence_ids", "suggested_change", "expected_mechanism", "affected_activities", "intervention_type", "target_activity", "parameter", "proposed_scenarios", "assumptions", "expected_direction", "risks", "uncertainty"],
+      "properties": {
+        "title": {"type": "string", "minLength": 10, "maxLength": 120},
+        "evidence_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "suggested_change": {"type": "string", "minLength": 25, "maxLength": 600},
+        "expected_mechanism": {"type": "string", "minLength": 20, "maxLength": 500},
+        "affected_activities": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "intervention_type": {"enum": ["repeat_probability_adjustment", "observed_gap_scale_adjustment"]},
+        "target_activity": {"type": "string"},
+        "parameter": {"enum": ["repeated_activity_probability", "observed_gap_hours"]},
+        "proposed_scenarios": {"type": "array", "minItems": 1, "maxItems": 2, "items": {
+          "type": "object", "additionalProperties": false, "required": ["name", "relative_change"],
+          "properties": {"name": {"enum": ["conservative", "moderate"]}, "relative_change": {"type": "number", "minimum": -0.5, "exclusiveMaximum": 0}}
+        }},
+        "assumptions": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 15, "maxLength": 400}},
+        "expected_direction": {"const": "Hypothesized reduction in observed case duration; not evaluated"},
+        "risks": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 15, "maxLength": 400}},
+        "uncertainty": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 15, "maxLength": 400}}
+      }
+    }}
+  }
+}

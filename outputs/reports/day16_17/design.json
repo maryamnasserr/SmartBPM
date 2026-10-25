@@ -1,0 +1,49 @@
+{
+  "version": "16-17.1",
+  "orders": [
+    1,
+    2
+  ],
+  "minimum_context": 10,
+  "max_events": 100,
+  "cases_per_replication": 2000,
+  "validation_seeds": [
+    16001,
+    16002,
+    16003,
+    16004,
+    16005
+  ],
+  "holdout_seeds": [
+    17001,
+    17002,
+    17003,
+    17004,
+    17005,
+    17006,
+    17007,
+    17008,
+    17009,
+    17010
+  ],
+  "criteria": {
+    "mean_days_relative_error": 0.25,
+    "median_days_relative_error": 0.2,
+    "p90_days_relative_error": 0.3,
+    "p95_days_relative_error": 0.35,
+    "average_events_relative_error": 0.15,
+    "duration_ks": 0.15,
+    "normalized_duration_wasserstein": 0.25,
+    "event_count_tv": 0.1,
+    "activity_tv": 0.1,
+    "transition_tv": 0.15,
+    "variant_tv": 0.25,
+    "initial_activity_tv": 0.05,
+    "final_activity_tv": 0.08,
+    "repetition_rate_absolute_error": 0.05,
+    "forced_truncation_rate": 0.0
+  },
+  "selection": "Minimum mean normalized criterion error (each ratio capped at ten), tie favors first order; no validation refit",
+  "population": "Frozen ML train only; 60/20/20 by start, tied starts together, purge crossing endpoints",
+  "design_id": "f92f6c2c3101ddc2c29f4b83948a00ad37768febe887f4193faa1f027dfa706e"
+}
