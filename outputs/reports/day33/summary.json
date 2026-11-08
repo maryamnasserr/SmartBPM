@@ -1,0 +1,23 @@
+{
+  "historical_and_ML_unchanged": true,
+  "generations_unchanged": true,
+  "human_review_history_unchanged": true,
+  "regression": {
+    "tests": 260,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "workflow_passed": true,
+  "browser_passed": false,
+  "localhost_checks": [
+    {
+      "url": "http://localhost:8510/_stcore/health",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8510/",
+      "status": 200
+    }
+  ]
+}

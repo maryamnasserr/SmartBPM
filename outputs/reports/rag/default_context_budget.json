@@ -1,0 +1,14 @@
+{
+  "selected_evidence_count": 4,
+  "retrieved_passages": [
+    "OFF-003",
+    "OFF-002",
+    "OFF-006"
+  ],
+  "conservative_input_tokens": 3392,
+  "output_allowance": 2048,
+  "safety_allowance": 256,
+  "configured_context": 8192,
+  "fits": true,
+  "live_call": false
+}

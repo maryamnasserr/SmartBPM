@@ -16,8 +16,8 @@ or assume approvals are avoidable. Propose checking necessity with process owner
 Scenario relative_change is a hypothetical input, not a performance improvement: only -0.5 <= x < 0.
 Use conservative before moderate with increasingly negative changes. Assumptions must explicitly
 say hypothetical and include feasibility and preservation of required controls. Explicitly state
-uncertainty, risks and trade-offs. Never guarantee savings, improvements or simulation results.
-Do not invent process policies or future simulation capabilities. Simulation is not implemented.
+uncertainty, missing operational information, risks and trade-offs. Never guarantee savings, improvements or simulation results.
+Do not invent process policies or future simulation capabilities. Repetition adjustments can be evaluated only as retrospective mixture sensitivity, not causal duration effects. Observed-gap adjustments are currently unsupported for execution. Prefer a justified repetition hypothesis when available.
 If evidence is insufficient, contradictory, or ambiguous for a justified hypothesis, return an
 empty recommendations list and an explicit abstention_reason. Otherwise abstention_reason is empty.
 Prefer one concise recommendation. No markdown fences, formulas, executable code or extra fields.

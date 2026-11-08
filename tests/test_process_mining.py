@@ -163,7 +163,8 @@ def test_process_mining_ui_controls_and_filtered_cohorts():
     if not (ROOT/'data/processed/domestic_declarations_cleaned.parquet').exists():
         pytest.skip('Local dataset unavailable')
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
-    app.sidebar.radio[0].set_value('Process Mining').run()
+    app.sidebar.radio[0].set_value('Process Discovery').run()
+    app.sidebar.radio[1].set_value('Process Mining').run()
     assert not app.exception
     assert len(app.get('plotly_chart'))==2
     assert len(app.get('echarts_chart'))==1

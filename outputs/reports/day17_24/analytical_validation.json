@@ -1,0 +1,250 @@
+{
+  "checks": [
+    {
+      "check": "All original event/trace attributes and rows preserved",
+      "status": "PASS"
+    },
+    {
+      "check": "Every case count, span and endpoint",
+      "status": "PASS"
+    },
+    {
+      "check": "All exact process paths and frequencies",
+      "status": "PASS"
+    },
+    {
+      "check": "All variant shares use case denominator",
+      "status": "PASS"
+    },
+    {
+      "check": "Every transition frequency, unique-case denominator and gap statistic",
+      "status": "PASS"
+    },
+    {
+      "check": "Consecutive transition conservation",
+      "status": "PASS"
+    },
+    {
+      "check": "Performance mean, median and upper percentiles",
+      "status": "PASS"
+    },
+    {
+      "check": "Repeated-activity case population",
+      "status": "PASS"
+    },
+    {
+      "check": "Repetition comparison case denominators and spans",
+      "status": "PASS"
+    },
+    {
+      "check": "Activity filtering retains entire matching histories",
+      "status": "PASS"
+    },
+    {
+      "check": "Inclusive UTC first-event date filter",
+      "status": "PASS"
+    },
+    {
+      "check": "Inclusive duration filter in days",
+      "status": "PASS"
+    },
+    {
+      "check": "Resource filter keeps full histories",
+      "status": "PASS"
+    },
+    {
+      "check": "Evidence schemas, fingerprints and model sources available",
+      "status": "PASS"
+    },
+    {
+      "check": "Prompt contains no case identifier column or raw histories",
+      "status": "PASS"
+    }
+  ],
+  "all_checks_passed": true,
+  "source_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+  "source_records": {
+    "traces": 10500,
+    "empty_traces": 0,
+    "cases": 10500,
+    "events": 56437,
+    "activities": 17,
+    "resources": 2,
+    "roles": 7,
+    "variants": 99,
+    "transition_occurrences": 45937,
+    "duplicate_excess_records_retained": 0,
+    "missing_values": {
+      "id": 0,
+      "org:resource": 0,
+      "concept:name": 0,
+      "time:timestamp": 0,
+      "org:role": 0,
+      "case:id": 0,
+      "case:concept:name": 0,
+      "case:BudgetNumber": 0,
+      "case:DeclarationNumber": 0,
+      "case:Amount": 0
+    },
+    "tied_case_timestamp_rows": 20,
+    "rejection_label_events": 2846,
+    "cases_with_rejection_label": 1301
+  },
+  "duration_days": {
+    "count": 10500.0,
+    "mean": 11.525721979717813,
+    "std": 17.02056573180521,
+    "min": 0.0,
+    "5%": 2.3537754629629632,
+    "25%": 5.817022569444445,
+    "50%": 7.330289351851851,
+    "75%": 12.241634837962962,
+    "90%": 20.120839120370373,
+    "95%": 29.20535358796295,
+    "99%": 76.29458449074089,
+    "max": 469.23631944444446
+  },
+  "evidence": {
+    "package_id": "42c90660b769e2d357c1cf029f7157fdb919468b3d05d119aa84cd8a1baf914d",
+    "items": 11,
+    "kinds": [
+      "global_xai",
+      "historical_summary",
+      "observed_gap",
+      "predictive_association",
+      "repetition",
+      "variant"
+    ]
+  },
+  "simulation": {
+    "model_id": "0fdd9284361ab50e596e1d1738241f7829df31184f1a7c80b8662485147be53a",
+    "model_order": 2,
+    "all_criteria_met": false,
+    "acceptance": {
+      "mean_days_relative_error": {
+        "value": 0.21627752650904716,
+        "limit": 0.25,
+        "passed": true
+      },
+      "median_days_relative_error": {
+        "value": 0.004847399956095678,
+        "limit": 0.2,
+        "passed": true
+      },
+      "p90_days_relative_error": {
+        "value": 0.20089938337449878,
+        "limit": 0.3,
+        "passed": true
+      },
+      "p95_days_relative_error": {
+        "value": 0.4905470574005972,
+        "limit": 0.35,
+        "passed": false
+      },
+      "average_events_relative_error": {
+        "value": 0.12614419180549302,
+        "limit": 0.15,
+        "passed": true
+      },
+      "duration_ks": {
+        "value": 0.09565864819479428,
+        "limit": 0.15,
+        "passed": true
+      },
+      "normalized_duration_wasserstein": {
+        "value": 0.25238624047458735,
+        "limit": 0.25,
+        "passed": false
+      },
+      "event_count_tv": {
+        "value": 0.4413790931989924,
+        "limit": 0.1,
+        "passed": false
+      },
+      "activity_tv": {
+        "value": 0.16263249430291365,
+        "limit": 0.1,
+        "passed": false
+      },
+      "transition_tv": {
+        "value": 0.33991239989658223,
+        "limit": 0.15,
+        "passed": false
+      },
+      "variant_tv": {
+        "value": 0.6825584802686817,
+        "limit": 0.25,
+        "passed": false
+      },
+      "initial_activity_tv": {
+        "value": 0.0002499999999999918,
+        "limit": 0.05,
+        "passed": true
+      },
+      "final_activity_tv": {
+        "value": 0.010484172963895875,
+        "limit": 0.08,
+        "passed": true
+      },
+      "repetition_rate_absolute_error": {
+        "value": 0.0160782535684299,
+        "limit": 0.05,
+        "passed": true
+      },
+      "forced_truncation_rate": {
+        "value": 0.0,
+        "limit": 0.0,
+        "passed": true
+      }
+    },
+    "metrics": {
+      "cases": {
+        "historical": 1191,
+        "simulated": 2000.0,
+        "relative_error": 0.6792611251049538
+      },
+      "events": {
+        "historical": 6663,
+        "simulated": 9777.5,
+        "relative_error": 0.46743208764820654
+      },
+      "mean_days": {
+        "historical": 8.338251955250799,
+        "simulated": 10.141628463541668,
+        "relative_error": 0.21627752650904716
+      },
+      "median_days": {
+        "historical": 7.170462962962963,
+        "simulated": 7.135704861111111,
+        "relative_error": 0.004847399956095678
+      },
+      "p90_days": {
+        "historical": 14.203275462962964,
+        "simulated": 17.05670474537037,
+        "relative_error": 0.20089938337449878
+      },
+      "p95_days": {
+        "historical": 17.033472222222223,
+        "simulated": 25.389191898148145,
+        "relative_error": 0.4905470574005972
+      },
+      "average_events": {
+        "historical": 5.594458438287154,
+        "simulated": 4.88875,
+        "relative_error": 0.12614419180549302
+      },
+      "repetition_rate": {
+        "historical": 0.0948782535684299,
+        "simulated": 0.0788,
+        "relative_error": 0.16946194690265495
+      },
+      "forced_truncation_rate": {
+        "historical": 0.0,
+        "simulated": 0.0,
+        "relative_error": null
+      }
+    },
+    "scope": "Frozen simulation holdout; checked artifact/provenance integrity, not recalibrated or retuned",
+    "uncertainty": "t-based interval for Monte Carlo mean conditional on fixed model and reference cohort; excludes calibration/sampling/model uncertainty"
+  }
+}

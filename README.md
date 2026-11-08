@@ -10,7 +10,7 @@ Bachelor Thesis · Business Informatics · German International University (GIU)
 
 SmartBPM is a Python-based research prototype that helps users explore historical business process event logs, investigate process performance, and examine predictive insights through an interactive web dashboard. It combines process mining, machine learning, and explainable AI (XAI) to support evidence-based process analysis.
 
-The current implementation focuses on historical process analysis and predictive validation using the **BPI Challenge 2020 Domestic Declarations** event log. Days 13–15 add an evidence-grounded recommendation workflow with human approval and a configurable local Ollama adapter. **Real-model generation has not yet succeeded on this machine**; explicitly labeled mock responses support offline development and testing. Days 16–17 add a baseline stochastic simulator and independent simulation holdout evaluation. **The current baseline fails several predefined validation criteria**; improved scenarios and an optional AI investigation agent remain planned work.
+The current implementation analyzes the BPI Challenge 2020 Domestic Declarations event log. Groq generates validated evidence-grounded recommendations, with persistent human review and explicit request/cache controls. Approved repetition hypotheses can be evaluated with a retrospective empirical-mixture simulator and paired comparison. Legacy temporal baselines still fail several validation criteria; causal intervention effects and reliable future prediction are not established.
 
 ## Implemented Features
 
@@ -23,10 +23,37 @@ The current implementation focuses on historical process analysis and predictive
 | Predictive machine learning | Compare historical validation results for baseline models, Logistic Regression, Decision Tree, Random Forest, and Gradient Boosting. |
 | Explainable AI | Inspect feature importance and case-level explanations for saved predictions. |
 | Data export | Download supported analytical reports and results. |
-| AI recommendations | Retrieve verified evidence, validate structured improvement hypotheses, approve/reject with notes, and export approved scenario inputs. Mock and real-model outputs are separated. |
-| Baseline process simulation | Calibrate empirical semi-Markov activity/termination/gap models, generate reproducible synthetic cases, and inspect independent validation errors. Baseline only; not adequately validated for improved-scenario claims. |
+| AI recommendations | Retrieve verified evidence, validate structured improvement hypotheses, approve/reject with notes, and export approved scenario inputs. Generation uses backend Groq on explicit action; unchanged inputs reuse saved results. Archived test fixtures are hidden by default and explicitly labelled. |
+| Baseline process simulation | Run a limited whole-history bootstrap preserving recorded paths/gaps, inspect development-validation errors and retain the original transition model. Neither model supports validated improvement claims. |
 
 **Prediction scope:** The model estimates whether a case's total observed duration exceeds a training-derived threshold, using information available after its second recorded event. The dashboard presents saved validation results; it is not a live prediction service for newly uploaded cases.
+
+## Optional evidence-grounded RAG
+
+On **AI Recommendations**, enable **Ground recommendations with documented process knowledge (RAG)**,
+load verified evidence, and review the retrieved sources before explicitly generating.
+Five reviewed short official-context passages add scope-aware grounding; process measurements
+remain separate. RAG is optional, uses local deterministic retrieval, and adds no runtime dependency.
+Saved recommendations retain validated citations and their historical source snapshot through
+review and export. Human approval and retrospective simulation assumptions are unchanged.
+
+The original extracted material stays in `SmartBPM_RAG_Codex_Starter/`; approved normalized
+runtime records live in `data/rag_knowledge/`. Unverified notebook findings and international-only
+paper results are excluded from domestic factual retrieval. Source rights and scientific limits
+are documented in [the readiness audit](docs/RAG_SOURCE_AUDIT.md).
+
+See [architecture](docs/RAG_ARCHITECTURE.md), [sources](docs/RAG_SOURCES.md),
+[evaluation](docs/RAG_EVALUATION.md), [test report](docs/RAG_TEST_REPORT.md),
+[UI/browser checklist](docs/RAG_UI_UX_CHECKLIST.md) and [limitations](docs/RAG_LIMITATIONS.md).
+No live Groq calls or comparative quality claims were used to validate this integration.
+The reserved 2,001-case final ML test remains locked; saved models are not retrained.
+
+```powershell
+# Local retrieval evaluation only; no provider request:
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py
+# New RAG tests use mocked completions:
+.\.venv\Scripts\python.exe -m pytest tests/test_rag_knowledge.py tests/test_rag_integration.py tests/test_rag_ui.py tests/test_rag_evaluation.py -q
+```
 
 ## Tech Stack
 
@@ -41,7 +68,7 @@ The current implementation focuses on historical process analysis and predictive
 | Visualization | Plotly, Streamlit ECharts, Matplotlib |
 | Testing | pytest, Streamlit AppTest |
 | Data format | XES event log; generated Parquet, CSV, and JSON outputs |
-| Optional LLM provider | Local Ollama with Qwen3 4B or 1.7B; configurable OpenAI-compatible HTTP adapter |
+| LLM integration | Groq HTTPS API, openai/gpt-oss-20b; no LangChain dependency |
 
 ## Launch SmartBPM
 
@@ -76,57 +103,91 @@ The historical exploration dashboard can be started after this step. To enable t
 ### 3. Start the application
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8510
 ```
 
-Open **http://localhost:8501** in your browser, or use the address shown in the terminal. Press `Ctrl+C` to stop the server.
+Open **http://localhost:8510** in your browser, or use the address shown in the terminal. Press `Ctrl+C` to stop the server.
 
-## AI Recommendations (Days 13–15)
+## Recommendation evidence and integration readiness
 
-Open **AI Recommendations** in the sidebar. Select **Offline mock (no LLM)** to test without installing Ollama or supplying an API key. Load verified evidence, select relevant findings, and generate hypotheses. Review exact observations, assumptions, risks, and scenario parameters before approving or rejecting with notes. No approval changes the historical dataset.
-
-The preferred real provider is local Ollama at `http://localhost:11434`, model `qwen3:4b`. On an 8 GB laptop, use `qwen3:1.7b` if needed, start with one suggestion, and keep evidence/context small. There is no automatic paid-provider fallback. Ollama is currently unavailable locally, so real LLM operation and recommendation quality remain unverified.
+Open **AI Recommendations** to load real process/ML evidence, inspect provenance and export selected verified findings. Set GROQ_API_KEY in the backend environment, then explicitly click Generate recommendations. There are no automatic connection probes, retries or fixture recommendations. Saved reviews and exports remain available. Archived MOCK fixtures are hidden unless explicitly selected and are excluded from real-model exports.
 
 ```powershell
-# Explicit offline/mock workflow; no provider call:
-.\.venv\Scripts\python.exe scripts/run_recommendations.py
-# After separately installing Ollama and pulling a model:
-ollama pull qwen3:4b
-$env:SMARTBPM_LLM_PROVIDER="ollama"
-$env:SMARTBPM_LLM_MODEL="qwen3:4b"
+# Local configuration status only; no provider request:
 .\.venv\Scripts\python.exe scripts/run_recommendations.py --status
-.\.venv\Scripts\python.exe scripts/run_recommendations.py --live
+# Export real analytical evidence; does not generate recommendations:
+.\.venv\Scripts\python.exe scripts/run_recommendations.py --export-evidence outputs/reports/verified_evidence.json
+# Evaluate validators with explicitly labelled test fixtures:
+.\.venv\Scripts\python.exe scripts/evaluate_recommendations.py
 ```
 
-No environment variables are required for existing analytics or offline mock mode. Optional `SMARTBPM_LLM_*` environment variables or matching Streamlit secrets configure the provider; local Ollama requires no API key. `.env.example` documents safe defaults, but `.env` files are not loaded automatically. Keep credentials in environment variables or ignored `.streamlit/secrets.toml`.
+Analytics, saved reviews and simulation do not need credentials. Live generation requires GROQ_API_KEY in the backend environment; .env files are not automatically loaded. `.env.example` documents names only. Transport uses the existing requests dependency with a 30-second timeout, 2048-token output cap and no retries. No LangChain is required. See [recommendation architecture](docs/DAY13_15_LLM_RECOMMENDATIONS.md) and [analytical validation and cleanup report](docs/DAY17_24_VALIDATION_AND_CLEANUP.md).
 
-See [Days 13–15 architecture, setup, evaluation, and limitations](docs/DAY13_15_LLM_RECOMMENDATIONS.md) for all settings, smaller-model instructions, and the live-success criteria. Recommendation/review storage is local under ignored `outputs/recommendations/`. **Prepared for Future Simulation — Not Yet Evaluated** means a validated intervention handoff format. The baseline simulator does not apply those interventions or establish their benefits.
+## Baseline Process Simulation
 
-## Baseline Process Simulation (Days 16–17)
+Open **Simulation & Comparison**. The default **Complete-history baseline** samples complete training declaration histories with replacement, preserving their paths and elapsed-gap vectors. It estimates no service times, queues, employee capacity or arrivals. Recorded endpoints are not verified business completion. The **Legacy transition model** and its frozen results remain available.
 
-This is an **event-log-calibrated stochastic process simulation**, not an operational digital twin. It samples historical activities, observed termination and inter-event elapsed gaps. Those gaps are not measured active processing, service, queue or employee working times. No staffing or resource-capacity assumptions are invented.
-
-Calibration/evaluation use only the 5,951 cases in the frozen ML-training audit, with a separate simulation split: 3,272 training, 869 validation, 1,191 holdout, and 619 documented endpoint-overlap exclusions. The locked ML test histories are not read by the simulation component. This restricted population does not represent every case in the full log.
+Both use the restricted frozen ML-training population and existing chronological simulation partitions. The new model is a post-legacy-holdout revision compared only with development validation, not a fresh independent holdout. It passes computational/calibration checks but still fails several distribution and upper-tail tolerances. No improved-scenario or real-world benefit is claimed.
 
 ```powershell
-# Calibrate candidates, freeze selection, and evaluate final simulation holdout once:
-.\.venv\Scripts\python.exe scripts/run_baseline_simulation.py
-# Explore the frozen baseline against SIMULATION VALIDATION only:
+# Prepare the limited baseline and its actual development-validation comparison:
+.\.venv\Scripts\python.exe scripts/run_trace_baseline.py
+# Optional: run the preserved legacy model against simulation validation only:
 .\.venv\Scripts\python.exe scripts/run_baseline_simulation.py --validation-only --cases 1000 --replications 3 --seed 42
+# Verify actual real-data ML training without replacing saved models:
+.\.venv\Scripts\python.exe scripts/verify_training_reproducibility.py
 ```
 
-The first command reuses verified existing final artifacts on repeat runs; it refuses a different final design after holdout evaluation. No LLM or new dependency is required. Open **Process Simulation** in the existing app for controls, historical/synthetic charts, acceptance results, Monte Carlo uncertainty, synthetic case inspection and CSV/JSON export. Custom dashboard runs compare only with simulation validation.
+The page supports case count, seed, replications, execution, historical/simulated comparisons, errors/uncertainty, synthetic case inspection and exports. Missing artifacts show a concrete generation command without substitute results. Custom runs do not modify the frozen legacy model or evaluate the final ML test. No LLM/provider is required.
 
-The selected previous-activity semi-Markov model was evaluated with ten fixed seeds and 2,000 synthetic cases per replication. Historical/synthetic holdout mean durations were **8.338/10.142 days**, medians **7.170/7.136**, and P95 **17.033/25.389**. Tail-duration and several behavior-distribution criteria failed. No threshold was relaxed or model retuned on holdout. **The engine works, but the baseline is not sufficiently validated for credible scenario-improvement comparisons.**
+To start a hidden local server using the existing environment, select an available port starting at 8501, and verify its health:
 
-See [Days 16–17 methodology, actual results, limitations, and commands](docs/DAY16_17_BASELINE_SIMULATION.md). Runtime models, split memberships and synthetic logs are under ignored `outputs/simulations/`; concise reports are under `outputs/reports/day16_17/`. Days 18–20 scenario intervention logic is not implemented.
+```powershell
+.\scripts\start_localhost.ps1
+```
+
+For a foreground VS Code terminal, use `.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501`. See [baseline model, actual results, tests and localhost report](docs/BASELINE_SIMULATION_IMPLEMENTATION.md), [earlier provider cleanup and analytical validation](docs/DAY17_24_VALIDATION_AND_CLEANUP.md), and [legacy baseline methodology](docs/DAY16_17_BASELINE_SIMULATION.md).
 
 ## Verification
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest tests -q
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe scripts/evaluate_recommendations.py
 ```
 
 During Days 13–15 verification, the full suite completed with **181 passed**, one optional PM4Py warning, and no broken requirements. A subsequent focused run after provider-response hardening completed with **42 recommendation tests passed**, including the two integration tests; the full suite was not repeated after that small change. The deterministic recommendation evaluation uses real evidence with clearly labeled mock/adversarial outputs; it does not measure live-model recommendation quality. Browser verification remains incomplete: its session disconnected, and disk exhaustion blocked further work. Full setup, input preparation, and ML regeneration commands were inspected against the source; dependency reinstallation and model retraining were not repeated for this stage.
+
+
+### Groq recommendations
+
+The AI Recommendations page now uses the backend Groq integration. See
+[local setup, data flow and limitations](docs/GROQ_INTEGRATION.md).
+This supersedes earlier statements that live generation is unconfigured.
+
+Day 29 execution evidence, live-access limitations, and simulation blockers: [verification report](docs/DAY29_VERIFICATION.md).
+
+
+## Approved scenarios and comparison
+
+Open **AI Recommendations**, inspect the evidence and assumptions, and approve a supported repetition hypothesis with review notes and the confirmation checkbox. Then open **Simulation & Comparison ? Scenario Comparison**, select the approved recommendation and scenario, and run the paired experiment. Pending, rejected, mock, unsupported and stale-evidence interventions cannot execute.
+
+The new historical-repeat-mixture model changes only the case-level repetition probability. A relative change of -0.30 multiplies the actual calibrated probability by 0.70. Conditional observed path/gap distributions remain fixed. This is retrospective composition sensitivity; differences in sampled spans are not estimates of time saved by preventing the same case's repeat. The baseline reconstructs its own scoped historical population; that is not independent or temporal validation, and does not supersede the failed legacy models.
+
+The page exports comparison JSON/CSV and first-replication synthetic event logs. See [architecture, methodology and reproducibility](docs/DAYS30_32_WORKFLOW.md) and [actual research evaluation](docs/DAYS30_32_EVALUATION.md). For an isolated UI demonstration using a saved real Groq recommendation without approving the production record:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_day32_workflow.py --isolated-review
+```
+
+This makes no Groq request. To use an already human-approved production recommendation, omit --isolated-review. No script silently supplies human approval to the production database.
+
+
+## Day 33 demonstration verification
+
+See [executed interface, workflow and export checks](docs/DAY33_VERIFICATION.md) and the [remaining manual browser checklist](docs/DAY33_MANUAL_CHECKLIST.md). The current run passed 260 regression tests and the real-data AppTest/export-payload verifier. Actual browser rendering and download clicks remain unverified because the local CDP session was unavailable.
+
+
+## Scientific alignment and gap audit
+
+See the [objective/evidence matrix](docs/RESEARCH_ALIGNMENT_AUDIT.md), [fixed-design results and thesis claim ledger](docs/SCIENTIFIC_GAP_RESULTS.md), and [updated methods and limits](docs/SCIENTIFIC_METHODS_AND_LIMITS.md). A train-supported recency correction still fails four unchanged criteria and was not adopted. A separate research-only endpoint-preserving repeat operator exposes structural assumptions and unverified bypasses; it is not a production causal-duration simulator. Existing mixture results and approvals are preserved. New comparison JSON exports include research_trace, including an explicit absence of an ML link when none was cited.

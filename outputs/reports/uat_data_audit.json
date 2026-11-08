@@ -192,5 +192,5 @@
     "data\\raw\\DomesticDeclarations.xes": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
     "data\\processed\\domestic_declarations_cleaned.parquet": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f"
   },
-  "elapsed_seconds": 12.44693610000104
+  "elapsed_seconds": 10.679510999999934
 }

@@ -1,0 +1,94 @@
+{
+  "passed": false,
+  "provider_requests": 0,
+  "approval_modified": false,
+  "pages": {
+    "Overview": {
+      "chart_elements": 2,
+      "tables": 1,
+      "metrics": 4
+    },
+    "Process Mining": {
+      "chart_elements": 2,
+      "tables": 11,
+      "metrics": 10
+    },
+    "Activities & resources": {
+      "chart_elements": 2,
+      "tables": 2,
+      "metrics": 4
+    },
+    "Variants & repetition": {
+      "chart_elements": 2,
+      "tables": 2,
+      "metrics": 6
+    },
+    "Case explorer": {
+      "chart_elements": 1,
+      "tables": 2,
+      "metrics": 7
+    },
+    "Case boundaries": {
+      "chart_elements": 2,
+      "tables": 0,
+      "metrics": 4
+    },
+    "Performance Investigation": {
+      "chart_elements": 3,
+      "tables": 10,
+      "metrics": 7
+    },
+    "ML Preparation": {
+      "chart_elements": 0,
+      "tables": 3,
+      "metrics": 3
+    },
+    "Predictive Analytics": {
+      "chart_elements": 9,
+      "tables": 6,
+      "metrics": 10
+    },
+    "AI Recommendations": {
+      "chart_elements": 0,
+      "tables": 2,
+      "metrics": 4
+    },
+    "Verified evidence": {
+      "chart_elements": 0,
+      "tables": 2,
+      "metrics": 4
+    },
+    "Baseline simulation": {
+      "chart_elements": 7,
+      "tables": 3,
+      "metrics": 7
+    },
+    "Executed temporal baseline": {
+      "chart_elements": 7,
+      "tables": 3,
+      "metrics": 7
+    },
+    "Scenario Comparison": {
+      "chart_elements": 0,
+      "tables": 1,
+      "metrics": 0
+    },
+    "Executed approved scenario": {
+      "chart_elements": 3,
+      "tables": 3,
+      "metrics": 0
+    }
+  },
+  "exports": [],
+  "filter_clear_and_reset": true,
+  "ML_disclaimers_visible": true,
+  "saved_recommendation_evidence_current": true,
+  "approval_status": "approved",
+  "temporal_baseline_accepted": false,
+  "failure_type": "AssertionError",
+  "failure_message": "",
+  "UI_exception_count": 0,
+  "protected_artifacts_unchanged": true,
+  "generations_unchanged": true,
+  "reviews_unchanged": true
+}

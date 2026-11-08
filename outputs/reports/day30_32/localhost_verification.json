@@ -1,0 +1,12 @@
+[
+  {
+    "url": "http://localhost:8510/_stcore/health",
+    "status": 200,
+    "health": "ok"
+  },
+  {
+    "url": "http://localhost:8510/",
+    "status": 200,
+    "health": null
+  }
+]

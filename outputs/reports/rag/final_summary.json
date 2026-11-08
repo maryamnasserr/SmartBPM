@@ -1,0 +1,8 @@
+{
+  "unique_passing_tests": 316,
+  "failures": [],
+  "total_collected": 327,
+  "legacy_tests_not_run": 11,
+  "new_rag_tests_passing": 53,
+  "browser_app_checks_completed": false
+}

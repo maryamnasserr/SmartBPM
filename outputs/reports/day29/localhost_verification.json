@@ -1,0 +1,24 @@
+{
+  "url": "http://localhost:8510",
+  "checks": [
+    {
+      "url": "http://127.0.0.1:8510/_stcore/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8510/",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8510/_stcore/health",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8510/",
+      "status": 200
+    }
+  ],
+  "health_body": "ok",
+  "earlier_transient_timeout_seconds": 5,
+  "browser_visual_verification": "failed: CDP ConnectionClosedError; no page assertions executed"
+}

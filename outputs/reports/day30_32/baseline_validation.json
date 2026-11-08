@@ -1,0 +1,564 @@
+{
+  "model_id": "99b4361371b317fb2d6b627187af5987202500437a32f468801985c67d45a7ee",
+  "validation_scope": "in-sample empirical reconstruction and Monte Carlo fidelity; no predictive or causal validation",
+  "reconstruction_ok": true,
+  "reconstruction_distances": {
+    "duration_ks": 0.0,
+    "duration_wasserstein_days": 0.0,
+    "normalized_duration_wasserstein": 0.0,
+    "activity_tv": 0.0,
+    "transition_tv": 0.0,
+    "variant_tv": 0.0,
+    "initial_activity_tv": 0.0,
+    "final_activity_tv": 0.0,
+    "event_count_tv": 0.0
+  },
+  "historical_metrics": {
+    "cases": 10500,
+    "events": 56437,
+    "mean_days": 11.525721979717813,
+    "median_days": 7.330289351851851,
+    "p90_days": 20.120839120370373,
+    "p95_days": 29.20535358796295,
+    "average_events": 5.374952380952381,
+    "repetition_rate": 0.09704761904761905,
+    "forced_truncation_rate": 0.0,
+    "target_repetition_rate": 0.09704761904761905
+  },
+  "cases_per_replication": 5000,
+  "seeds": [
+    30001,
+    30002,
+    30003,
+    30004,
+    30005
+  ],
+  "per_replication": [
+    {
+      "seed": 30001,
+      "metrics": {
+        "cases": 5000,
+        "events": 26797,
+        "mean_days": 11.425031881944445,
+        "median_days": 7.3363657407407405,
+        "p90_days": 20.054057870370382,
+        "p95_days": 28.95984432870371,
+        "average_events": 5.3594,
+        "repetition_rate": 0.095,
+        "target_repetition_rate": 0.095,
+        "forced_truncation_rate": 0.0
+      },
+      "distances": {
+        "duration_ks": 0.011038095238095291,
+        "duration_wasserstein_days": 0.1984277509920743,
+        "normalized_duration_wasserstein": 0.01721607994199878,
+        "activity_tv": 0.0017803139008830526,
+        "transition_tv": 0.005487901253231747,
+        "variant_tv": 0.019523809523809534,
+        "initial_activity_tv": 0.0010571428571428624,
+        "final_activity_tv": 0.003552380952380975,
+        "event_count_tv": 0.011238095238095203
+      },
+      "acceptance": {
+        "mean_days_relative_error": {
+          "value": 0.008736120648281805,
+          "limit": 0.25,
+          "passed": true
+        },
+        "median_days_relative_error": {
+          "value": 0.000828942569279916,
+          "limit": 0.2,
+          "passed": true
+        },
+        "p90_days_relative_error": {
+          "value": 0.0033190091924338123,
+          "limit": 0.3,
+          "passed": true
+        },
+        "p95_days_relative_error": {
+          "value": 0.008406310114335586,
+          "limit": 0.35,
+          "passed": true
+        },
+        "average_events_relative_error": {
+          "value": 0.0028934918581781928,
+          "limit": 0.15,
+          "passed": true
+        },
+        "duration_ks": {
+          "value": 0.011038095238095291,
+          "limit": 0.15,
+          "passed": true
+        },
+        "normalized_duration_wasserstein": {
+          "value": 0.01721607994199878,
+          "limit": 0.25,
+          "passed": true
+        },
+        "event_count_tv": {
+          "value": 0.011238095238095203,
+          "limit": 0.1,
+          "passed": true
+        },
+        "activity_tv": {
+          "value": 0.0017803139008830526,
+          "limit": 0.1,
+          "passed": true
+        },
+        "transition_tv": {
+          "value": 0.005487901253231747,
+          "limit": 0.15,
+          "passed": true
+        },
+        "variant_tv": {
+          "value": 0.019523809523809534,
+          "limit": 0.25,
+          "passed": true
+        },
+        "initial_activity_tv": {
+          "value": 0.0010571428571428624,
+          "limit": 0.05,
+          "passed": true
+        },
+        "final_activity_tv": {
+          "value": 0.003552380952380975,
+          "limit": 0.08,
+          "passed": true
+        },
+        "repetition_rate_absolute_error": {
+          "value": 0.002047619047619048,
+          "limit": 0.05,
+          "passed": true
+        },
+        "forced_truncation_rate": {
+          "value": 0.0,
+          "limit": 0.0,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 30002,
+      "metrics": {
+        "cases": 5000,
+        "events": 26860,
+        "mean_days": 11.230315134259259,
+        "median_days": 7.3210706018518525,
+        "p90_days": 20.03227314814815,
+        "p95_days": 28.03573726851852,
+        "average_events": 5.372,
+        "repetition_rate": 0.0976,
+        "target_repetition_rate": 0.0976,
+        "forced_truncation_rate": 0.0
+      },
+      "distances": {
+        "duration_ks": 0.009514285714285697,
+        "duration_wasserstein_days": 0.36484925793651873,
+        "normalized_duration_wasserstein": 0.03165521939350574,
+        "activity_tv": 0.0024889962570168274,
+        "transition_tv": 0.006007786510428435,
+        "variant_tv": 0.019200000000000005,
+        "initial_activity_tv": 0.0008571428571428731,
+        "final_activity_tv": 0.0027142857142857376,
+        "event_count_tv": 0.011504761904761917
+      },
+      "acceptance": {
+        "mean_days_relative_error": {
+          "value": 0.025630224811807153,
+          "limit": 0.25,
+          "passed": true
+        },
+        "median_days_relative_error": {
+          "value": 0.0012576242979644163,
+          "limit": 0.2,
+          "passed": true
+        },
+        "p90_days_relative_error": {
+          "value": 0.004401703710883473,
+          "limit": 0.3,
+          "passed": true
+        },
+        "p95_days_relative_error": {
+          "value": 0.040048010921069264,
+          "limit": 0.35,
+          "passed": true
+        },
+        "average_events_relative_error": {
+          "value": 0.0005492850434998892,
+          "limit": 0.15,
+          "passed": true
+        },
+        "duration_ks": {
+          "value": 0.009514285714285697,
+          "limit": 0.15,
+          "passed": true
+        },
+        "normalized_duration_wasserstein": {
+          "value": 0.03165521939350574,
+          "limit": 0.25,
+          "passed": true
+        },
+        "event_count_tv": {
+          "value": 0.011504761904761917,
+          "limit": 0.1,
+          "passed": true
+        },
+        "activity_tv": {
+          "value": 0.0024889962570168274,
+          "limit": 0.1,
+          "passed": true
+        },
+        "transition_tv": {
+          "value": 0.006007786510428435,
+          "limit": 0.15,
+          "passed": true
+        },
+        "variant_tv": {
+          "value": 0.019200000000000005,
+          "limit": 0.25,
+          "passed": true
+        },
+        "initial_activity_tv": {
+          "value": 0.0008571428571428731,
+          "limit": 0.05,
+          "passed": true
+        },
+        "final_activity_tv": {
+          "value": 0.0027142857142857376,
+          "limit": 0.08,
+          "passed": true
+        },
+        "repetition_rate_absolute_error": {
+          "value": 0.000552380952380957,
+          "limit": 0.05,
+          "passed": true
+        },
+        "forced_truncation_rate": {
+          "value": 0.0,
+          "limit": 0.0,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 30003,
+      "metrics": {
+        "cases": 5000,
+        "events": 26912,
+        "mean_days": 11.239763918981481,
+        "median_days": 7.352824074074074,
+        "p90_days": 20.224564814814823,
+        "p95_days": 28.33920138888889,
+        "average_events": 5.3824,
+        "repetition_rate": 0.0976,
+        "target_repetition_rate": 0.0976,
+        "forced_truncation_rate": 0.0
+      },
+      "distances": {
+        "duration_ks": 0.015209523809523895,
+        "duration_wasserstein_days": 0.46632496152999336,
+        "normalized_duration_wasserstein": 0.04045950113585947,
+        "activity_tv": 0.002732696910134167,
+        "transition_tv": 0.004895961970488614,
+        "variant_tv": 0.02004761904761905,
+        "initial_activity_tv": 0.0019428571428571394,
+        "final_activity_tv": 0.0025999999999999864,
+        "event_count_tv": 0.013180952380952394
+      },
+      "acceptance": {
+        "mean_days_relative_error": {
+          "value": 0.02481042499893213,
+          "limit": 0.25,
+          "passed": true
+        },
+        "median_days_relative_error": {
+          "value": 0.00307419272835796,
+          "limit": 0.2,
+          "passed": true
+        },
+        "p90_days_relative_error": {
+          "value": 0.005155137607528369,
+          "limit": 0.3,
+          "passed": true
+        },
+        "p95_days_relative_error": {
+          "value": 0.02965730911167767,
+          "limit": 0.35,
+          "passed": true
+        },
+        "average_events_relative_error": {
+          "value": 0.0013856158194091473,
+          "limit": 0.15,
+          "passed": true
+        },
+        "duration_ks": {
+          "value": 0.015209523809523895,
+          "limit": 0.15,
+          "passed": true
+        },
+        "normalized_duration_wasserstein": {
+          "value": 0.04045950113585947,
+          "limit": 0.25,
+          "passed": true
+        },
+        "event_count_tv": {
+          "value": 0.013180952380952394,
+          "limit": 0.1,
+          "passed": true
+        },
+        "activity_tv": {
+          "value": 0.002732696910134167,
+          "limit": 0.1,
+          "passed": true
+        },
+        "transition_tv": {
+          "value": 0.004895961970488614,
+          "limit": 0.15,
+          "passed": true
+        },
+        "variant_tv": {
+          "value": 0.02004761904761905,
+          "limit": 0.25,
+          "passed": true
+        },
+        "initial_activity_tv": {
+          "value": 0.0019428571428571394,
+          "limit": 0.05,
+          "passed": true
+        },
+        "final_activity_tv": {
+          "value": 0.0025999999999999864,
+          "limit": 0.08,
+          "passed": true
+        },
+        "repetition_rate_absolute_error": {
+          "value": 0.000552380952380957,
+          "limit": 0.05,
+          "passed": true
+        },
+        "forced_truncation_rate": {
+          "value": 0.0,
+          "limit": 0.0,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 30004,
+      "metrics": {
+        "cases": 5000,
+        "events": 27011,
+        "mean_days": 11.543010449074075,
+        "median_days": 7.342222222222222,
+        "p90_days": 20.166550925925925,
+        "p95_days": 29.40039583333341,
+        "average_events": 5.4022,
+        "repetition_rate": 0.1044,
+        "target_repetition_rate": 0.1044,
+        "forced_truncation_rate": 0.0
+      },
+      "distances": {
+        "duration_ks": 0.006400000000000072,
+        "duration_wasserstein_days": 0.14782488492062293,
+        "normalized_duration_wasserstein": 0.01282565076450353,
+        "activity_tv": 0.004771759043406334,
+        "transition_tv": 0.010720104862956586,
+        "variant_tv": 0.027523809523809502,
+        "initial_activity_tv": 0.00014285714285712688,
+        "final_activity_tv": 0.0007333333333333228,
+        "event_count_tv": 0.0228952380952381
+      },
+      "acceptance": {
+        "mean_days_relative_error": {
+          "value": 0.0014999901426291768,
+          "limit": 0.25,
+          "passed": true
+        },
+        "median_days_relative_error": {
+          "value": 0.0016278853122430373,
+          "limit": 0.2,
+          "passed": true
+        },
+        "p90_days_relative_error": {
+          "value": 0.002271863776758354,
+          "limit": 0.3,
+          "passed": true
+        },
+        "p95_days_relative_error": {
+          "value": 0.006678304536975237,
+          "limit": 0.35,
+          "passed": true
+        },
+        "average_events_relative_error": {
+          "value": 0.005069369385332219,
+          "limit": 0.15,
+          "passed": true
+        },
+        "duration_ks": {
+          "value": 0.006400000000000072,
+          "limit": 0.15,
+          "passed": true
+        },
+        "normalized_duration_wasserstein": {
+          "value": 0.01282565076450353,
+          "limit": 0.25,
+          "passed": true
+        },
+        "event_count_tv": {
+          "value": 0.0228952380952381,
+          "limit": 0.1,
+          "passed": true
+        },
+        "activity_tv": {
+          "value": 0.004771759043406334,
+          "limit": 0.1,
+          "passed": true
+        },
+        "transition_tv": {
+          "value": 0.010720104862956586,
+          "limit": 0.15,
+          "passed": true
+        },
+        "variant_tv": {
+          "value": 0.027523809523809502,
+          "limit": 0.25,
+          "passed": true
+        },
+        "initial_activity_tv": {
+          "value": 0.00014285714285712688,
+          "limit": 0.05,
+          "passed": true
+        },
+        "final_activity_tv": {
+          "value": 0.0007333333333333228,
+          "limit": 0.08,
+          "passed": true
+        },
+        "repetition_rate_absolute_error": {
+          "value": 0.0073523809523809575,
+          "limit": 0.05,
+          "passed": true
+        },
+        "forced_truncation_rate": {
+          "value": 0.0,
+          "limit": 0.0,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 30005,
+      "metrics": {
+        "cases": 5000,
+        "events": 26854,
+        "mean_days": 11.797822164351851,
+        "median_days": 7.343599537037037,
+        "p90_days": 20.825902777777777,
+        "p95_days": 30.30080381944445,
+        "average_events": 5.3708,
+        "repetition_rate": 0.0972,
+        "target_repetition_rate": 0.0972,
+        "forced_truncation_rate": 0.0
+      },
+      "distances": {
+        "duration_ks": 0.011323809523809542,
+        "duration_wasserstein_days": 0.3362693371913499,
+        "normalized_duration_wasserstein": 0.029175555143798708,
+        "activity_tv": 0.0019358056114677697,
+        "transition_tv": 0.0050351954942353385,
+        "variant_tv": 0.018085714285714267,
+        "initial_activity_tv": 0.0011428571428571278,
+        "final_activity_tv": 0.0013809523809523911,
+        "event_count_tv": 0.005123809523809507
+      },
+      "acceptance": {
+        "mean_days_relative_error": {
+          "value": 0.02360808156858732,
+          "limit": 0.25,
+          "passed": true
+        },
+        "median_days_relative_error": {
+          "value": 0.0018157789612798102,
+          "limit": 0.2,
+          "passed": true
+        },
+        "p90_days_relative_error": {
+          "value": 0.035041463886742,
+          "limit": 0.3,
+          "passed": true
+        },
+        "p95_days_relative_error": {
+          "value": 0.037508541993238956,
+          "limit": 0.35,
+          "passed": true
+        },
+        "average_events_relative_error": {
+          "value": 0.0007725428353739897,
+          "limit": 0.15,
+          "passed": true
+        },
+        "duration_ks": {
+          "value": 0.011323809523809542,
+          "limit": 0.15,
+          "passed": true
+        },
+        "normalized_duration_wasserstein": {
+          "value": 0.029175555143798708,
+          "limit": 0.25,
+          "passed": true
+        },
+        "event_count_tv": {
+          "value": 0.005123809523809507,
+          "limit": 0.1,
+          "passed": true
+        },
+        "activity_tv": {
+          "value": 0.0019358056114677697,
+          "limit": 0.1,
+          "passed": true
+        },
+        "transition_tv": {
+          "value": 0.0050351954942353385,
+          "limit": 0.15,
+          "passed": true
+        },
+        "variant_tv": {
+          "value": 0.018085714285714267,
+          "limit": 0.25,
+          "passed": true
+        },
+        "initial_activity_tv": {
+          "value": 0.0011428571428571278,
+          "limit": 0.05,
+          "passed": true
+        },
+        "final_activity_tv": {
+          "value": 0.0013809523809523911,
+          "limit": 0.08,
+          "passed": true
+        },
+        "repetition_rate_absolute_error": {
+          "value": 0.0001523809523809455,
+          "limit": 0.05,
+          "passed": true
+        },
+        "forced_truncation_rate": {
+          "value": 0.0,
+          "limit": 0.0,
+          "passed": true
+        }
+      }
+    }
+  ],
+  "all_sampling_criteria_met": true,
+  "assumptions": [
+    "Retrospective full-scope reconstruction, not temporal prediction or independent holdout validation.",
+    "Sample a repeated-target or nonrepeated-target history with a specified case probability, then sample uniformly by historical case within that group.",
+    "Only mixture probability changes; both conditional path/gap distributions remain fixed. Marginal routing and other activities can change through historical association.",
+    "Cases with fewer than two target occurrences include cases with no target activity.",
+    "Synthetic span differences reflect reweighting of different histories, not time saved in the same case or a causal intervention effect.",
+    "Recorded gaps are elapsed times, not active service time, queue time or resource capacity.",
+    "No historical records, business controls, resources, calendars or ML artifacts are changed.",
+    "Paired Monte Carlo intervals condition on the fixed empirical model; they exclude model, calibration and intervention-feasibility uncertainty."
+  ]
+}

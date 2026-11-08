@@ -254,10 +254,33 @@
             "type": "boolean"
           },
           "simulation_ready": {
-            "const": true
+            "const": false
           },
           "generation_metadata": {
             "type": "object"
+          },
+          "source_citations": {
+            "type": "array",
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_id",
+                "passage_id"
+              ],
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^S[1-9][0-9]*$"
+                },
+                "passage_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z]+-[0-9]{3}$"
+                }
+              }
+            }
           }
         }
       }

@@ -1,0 +1,10 @@
+{
+  "browser": "Headless Edge through CDP",
+  "mode": "real app, no provider key, isolated review storage",
+  "checks": {},
+  "generation_tested": false,
+  "approval_simulation_browser_tested": false,
+  "passed": false,
+  "failure_type": "TimeoutError",
+  "failure": "timed out in 45.0s"
+}

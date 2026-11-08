@@ -177,7 +177,8 @@ def test_actual_frozen_dataset_and_locked_test(monkeypatch):
 def test_predictive_dashboard_real_values_and_controls():
     from streamlit.testing.v1 import AppTest
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
-    app.sidebar.radio[0].set_value('Predictive Analytics').run()
+    app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
+    app.sidebar.radio[1].set_value('Predictive Analytics').run()
     assert not app.exception
     assert [m.value for m in app.metric[:2]]==['5,783','1,752']
     from smartbpm.ml_advanced import NAMES as ADVANCED_NAMES
@@ -194,7 +195,8 @@ def test_predictive_dashboard_real_values_and_controls():
     assert not app.exception
     app.sidebar.multiselect[0].set_value([]).run()
     assert not app.exception and app.metric[1].value=='1,752'
-    app.sidebar.radio[0].set_value('ML Preparation').run()
+    app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
+    app.sidebar.radio[1].set_value('ML Preparation').run()
     assert not app.exception
     assert any('Open Predictive Analytics' in element.value for element in app.info)
     assert not any('has not been trained' in element.value for element in app.info)

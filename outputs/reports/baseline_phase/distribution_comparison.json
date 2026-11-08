@@ -1,0 +1,77 @@
+{
+  "interpretation": "Observed differences between chronological calibration populations; no causal explanation established.",
+  "training_cases": 3272,
+  "validation_cases": 869,
+  "training_metrics": {
+    "cases": 3272,
+    "events": 15955,
+    "mean_days": 10.306897582178756,
+    "median_days": 7.095596064814815,
+    "p90_days": 17.110111111111113,
+    "p95_days": 26.881788194444407,
+    "average_events": 4.87622249388753,
+    "repetition_rate": 0.07640586797066015,
+    "forced_truncation_rate": 0.0
+  },
+  "validation_metrics": {
+    "cases": 869,
+    "events": 4790,
+    "mean_days": 8.111736124429953,
+    "median_days": 7.180775462962963,
+    "p90_days": 13.295370370370371,
+    "p95_days": 15.056189814814813,
+    "average_events": 5.512082853855006,
+    "repetition_rate": 0.05408515535097814,
+    "forced_truncation_rate": 0.0
+  },
+  "training_to_validation_distances": {
+    "duration_ks": 0.07800010410189606,
+    "duration_wasserstein_days": 2.433558617401124,
+    "normalized_duration_wasserstein": 0.3000046574582258,
+    "activity_tv": 0.15859289795346906,
+    "transition_tv": 0.3340920899666224,
+    "variant_tv": 0.6766503667481663,
+    "initial_activity_tv": 0.00030562347188265864,
+    "final_activity_tv": 0.009168704156479215,
+    "event_count_tv": 0.4581053173560369
+  },
+  "baseline_validation_errors": {
+    "mean_days_relative_error": {
+      "value": 0.28644077200048945,
+      "limit": 0.25,
+      "passed": false
+    },
+    "p95_days_relative_error": {
+      "value": 0.7701916386056306,
+      "limit": 0.35,
+      "passed": false
+    },
+    "normalized_duration_wasserstein": {
+      "value": 0.32338972143465433,
+      "limit": 0.25,
+      "passed": false
+    },
+    "event_count_tv": {
+      "value": 0.4599494821634062,
+      "limit": 0.1,
+      "passed": false
+    },
+    "activity_tv": {
+      "value": 0.15769907253376853,
+      "limit": 0.1,
+      "passed": false
+    },
+    "transition_tv": {
+      "value": 0.33250217669360993,
+      "limit": 0.15,
+      "passed": false
+    },
+    "variant_tv": {
+      "value": 0.6756000000000001,
+      "limit": 0.25,
+      "passed": false
+    }
+  },
+  "unseen_validation_variants": 5,
+  "validation_cases_with_paths_absent_from_training": 6
+}

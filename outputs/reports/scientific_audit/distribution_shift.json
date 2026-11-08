@@ -1,0 +1,247 @@
+{
+  "train_to_validation_distances": {
+    "duration_ks": 0.07800010410189606,
+    "duration_wasserstein_days": 2.433558617401124,
+    "normalized_duration_wasserstein": 0.3000046574582258,
+    "activity_tv": 0.15859289795346906,
+    "transition_tv": 0.3340920899666224,
+    "variant_tv": 0.6766503667481663,
+    "initial_activity_tv": 0.00030562347188265864,
+    "final_activity_tv": 0.009168704156479215,
+    "event_count_tv": 0.4581053173560369
+  },
+  "training_metrics": {
+    "cases": 3272,
+    "events": 15955,
+    "mean_days": 10.306897582178756,
+    "median_days": 7.095596064814815,
+    "p90_days": 17.110111111111113,
+    "p95_days": 26.881788194444407,
+    "average_events": 4.87622249388753,
+    "repetition_rate": 0.07640586797066015,
+    "forced_truncation_rate": 0.0
+  },
+  "validation_metrics": {
+    "cases": 869,
+    "events": 4790,
+    "mean_days": 8.111736124429953,
+    "median_days": 7.180775462962963,
+    "p90_days": 13.295370370370371,
+    "p95_days": 15.056189814814813,
+    "average_events": 5.512082853855006,
+    "repetition_rate": 0.05408515535097814,
+    "forced_truncation_rate": 0.0
+  },
+  "activity_shifts": [
+    {
+      "label": "Declaration APPROVED by ADMINISTRATION",
+      "training_count": 1094,
+      "validation_count": 869,
+      "training_share": 0.06856784706988404,
+      "validation_share": 0.181419624217119,
+      "share_difference": 0.11285177714723495
+    },
+    {
+      "label": "Declaration APPROVED by PRE_APPROVER",
+      "training_count": 685,
+      "validation_count": 0,
+      "training_share": 0.04293324976496396,
+      "validation_share": 0.0,
+      "share_difference": -0.04293324976496396
+    },
+    {
+      "label": "Declaration APPROVED by BUDGET OWNER",
+      "training_count": 378,
+      "validation_count": 301,
+      "training_share": 0.02369163271701661,
+      "validation_share": 0.062839248434238,
+      "share_difference": 0.03914761571722138
+    },
+    {
+      "label": "Declaration SUBMITTED by EMPLOYEE",
+      "training_count": 3541,
+      "validation_count": 925,
+      "training_share": 0.22193669696020057,
+      "validation_share": 0.1931106471816284,
+      "share_difference": -0.02882604977857217
+    },
+    {
+      "label": "Declaration FINAL_APPROVED by SUPERVISOR",
+      "training_count": 3258,
+      "validation_count": 847,
+      "training_share": 0.20419931056095267,
+      "validation_share": 0.1768267223382046,
+      "share_difference": -0.027372588222748073
+    },
+    {
+      "label": "Request Payment",
+      "training_count": 3174,
+      "validation_count": 847,
+      "training_share": 0.19893450329050455,
+      "validation_share": 0.1768267223382046,
+      "share_difference": -0.022107780952299955
+    },
+    {
+      "label": "Payment Handled",
+      "training_count": 3171,
+      "validation_count": 847,
+      "training_share": 0.19874647445941712,
+      "validation_share": 0.1768267223382046,
+      "share_difference": -0.021919752121212527
+    },
+    {
+      "label": "Declaration REJECTED by ADMINISTRATION",
+      "training_count": 78,
+      "validation_count": 55,
+      "training_share": 0.004888749608273269,
+      "validation_share": 0.011482254697286013,
+      "share_difference": 0.006593505089012744
+    },
+    {
+      "label": "Declaration REJECTED by MISSING",
+      "training_count": 91,
+      "validation_count": 0,
+      "training_share": 0.005703541209652147,
+      "validation_share": 0.0,
+      "share_difference": -0.005703541209652147
+    },
+    {
+      "label": "Declaration REJECTED by PRE_APPROVER",
+      "training_count": 85,
+      "validation_count": 0,
+      "training_share": 0.00532748354747728,
+      "validation_share": 0.0,
+      "share_difference": -0.00532748354747728
+    },
+    {
+      "label": "Declaration REJECTED by SUPERVISOR",
+      "training_count": 100,
+      "validation_count": 18,
+      "training_share": 0.006267627702914447,
+      "validation_share": 0.0037578288100208767,
+      "share_difference": -0.00250979889289357
+    },
+    {
+      "label": "Declaration REJECTED by EMPLOYEE",
+      "training_count": 280,
+      "validation_count": 77,
+      "training_share": 0.01754935756816045,
+      "validation_share": 0.016075156576200417,
+      "share_difference": -0.0014742009919600334
+    }
+  ],
+  "transition_shifts": [
+    {
+      "label": "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]",
+      "training_count": 1094,
+      "validation_count": 869,
+      "training_share": 0.08625719467003075,
+      "validation_share": 0.22162713593471053,
+      "share_difference": 0.13536994126467977
+    },
+    {
+      "label": "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "training_count": 1536,
+      "validation_count": 0,
+      "training_share": 0.12110699361349839,
+      "validation_share": 0.0,
+      "share_difference": -0.12110699361349839
+    },
+    {
+      "label": "[\"Declaration APPROVED by ADMINISTRATION\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "training_count": 675,
+      "validation_count": 547,
+      "training_share": 0.053220846802806906,
+      "validation_share": 0.1395052282580974,
+      "share_difference": 0.08628438145529051
+    },
+    {
+      "label": "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\"]",
+      "training_count": 685,
+      "validation_count": 0,
+      "training_share": 0.05400930379247812,
+      "validation_share": 0.0,
+      "share_difference": -0.05400930379247812
+    },
+    {
+      "label": "[\"Declaration APPROVED by PRE_APPROVER\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "training_count": 674,
+      "validation_count": 0,
+      "training_share": 0.053142001103839785,
+      "validation_share": 0.0,
+      "share_difference": -0.053142001103839785
+    },
+    {
+      "label": "[\"Declaration APPROVED by BUDGET OWNER\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "training_count": 373,
+      "validation_count": 300,
+      "training_share": 0.029409445714736263,
+      "validation_share": 0.07651109410864575,
+      "share_difference": 0.047101648393909484
+    },
+    {
+      "label": "[\"Declaration APPROVED by ADMINISTRATION\",\"Declaration APPROVED by BUDGET OWNER\"]",
+      "training_count": 378,
+      "validation_count": 301,
+      "training_share": 0.02980367420957187,
+      "validation_share": 0.0767661310890079,
+      "share_difference": 0.04696245687943603
+    },
+    {
+      "label": "[\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\"]",
+      "training_count": 3172,
+      "validation_count": 847,
+      "training_share": 0.2500985571237089,
+      "validation_share": 0.21601632236674317,
+      "share_difference": -0.0340822347569657
+    },
+    {
+      "label": "[\"Request Payment\",\"Payment Handled\"]",
+      "training_count": 3171,
+      "validation_count": 847,
+      "training_share": 0.2500197114247418,
+      "validation_share": 0.21601632236674317,
+      "share_difference": -0.0340033890579986
+    },
+    {
+      "label": "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]",
+      "training_count": 78,
+      "validation_count": 55,
+      "training_share": 0.006149964519435465,
+      "validation_share": 0.014027033919918388,
+      "share_difference": 0.007877069400482922
+    },
+    {
+      "label": "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by EMPLOYEE\"]",
+      "training_count": 78,
+      "validation_count": 54,
+      "training_share": 0.006149964519435465,
+      "validation_share": 0.013771996939556235,
+      "share_difference": 0.00762203242012077
+    },
+    {
+      "label": "[\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Declaration REJECTED by MISSING\"]",
+      "training_count": 86,
+      "validation_count": 0,
+      "training_share": 0.006780730111172435,
+      "validation_share": 0.0,
+      "share_difference": -0.006780730111172435
+    }
+  ],
+  "validation_only_transitions": {
+    "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration SUBMITTED by EMPLOYEE\"]": 1
+  },
+  "validation_variant_mass_unseen_in_training": 0.006904487917146145,
+  "split_counts": {
+    "train": 3272,
+    "holdout": 1191,
+    "validation": 869,
+    "purged_overlap": 619
+  },
+  "purging_limitations": [
+    "Restricted mature ML-training population, not full-log representativeness.",
+    "No single-event cases in this permitted population.",
+    "Simulation holdout independent of simulator fitting, not independent of previous ML development.",
+    "Endpoint purging introduces selection bias; excluded cases remain in the split audit."
+  ]
+}

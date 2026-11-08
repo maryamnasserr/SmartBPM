@@ -95,3 +95,14 @@ Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 /Microsoft/
+
+# Reproducible local RAG indexes and isolated PDF audit tooling
+/data/rag_knowledge/index/
+/outputs/rag_audit_tools/
+/outputs/reports/rag/browser/profile_*/
+
+# Disposable headless browser profiles from Days 30-32 verification
+/outputs/reports/day30_32/browser/profile_*/
+
+# Disposable Day 33 browser verification profiles
+/outputs/reports/day33/browser/profile_*/

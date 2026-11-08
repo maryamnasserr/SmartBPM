@@ -1,0 +1,9 @@
+{
+  "timestamp_columns": [
+    "time:timestamp"
+  ],
+  "lifecycle_values": null,
+  "zero_elapsed_adjacent_pairs": 10,
+  "service_queue_capacity_identified": false,
+  "completion_certified": false
+}

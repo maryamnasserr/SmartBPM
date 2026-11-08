@@ -1,0 +1,125 @@
+{
+  "recommendation_id": "GEN-66277cbe33c241489978f667dddf6237-REC-1",
+  "production_approval_status": "approved",
+  "approval_origin": "existing production human review",
+  "current_credential_present": false,
+  "fresh_live_request_count": 0,
+  "fresh_live_verified": false,
+  "pages": {
+    "Overview": true,
+    "Process Mining": true,
+    "Activities & resources": true,
+    "Variants & repetition": true,
+    "Case explorer": true,
+    "Case boundaries": true,
+    "Performance Investigation": true,
+    "ML Preparation": true,
+    "Predictive Analytics": true,
+    "AI Recommendations": true,
+    "Process Simulation": true,
+    "Scenario Comparison": true,
+    "Executed paired comparison": true
+  },
+  "evidence_current": true,
+  "chart_count": 3,
+  "comparison": [
+    {
+      "metric": "mean_days",
+      "baseline": 11.48485443287037,
+      "scenario": 11.026221673611108,
+      "absolute_difference": -0.4586327592592614,
+      "percentage_difference": -3.993370241999984,
+      "paired_difference_sd": 0.19865269399503738,
+      "paired_difference_ci95": [
+        -0.705292657539087,
+        -0.21197286097943296
+      ],
+      "baseline_replication_sd": 0.621171026073601,
+      "scenario_replication_sd": 0.6703198706894358
+    },
+    {
+      "metric": "median_days",
+      "baseline": 7.333763888888889,
+      "scenario": 7.302814814814814,
+      "absolute_difference": -0.030949074074074545,
+      "percentage_difference": -0.4220080512949746,
+      "paired_difference_sd": 0.019228597725004157,
+      "paired_difference_ci95": [
+        -0.05482453160515466,
+        -0.007073616542993728
+      ],
+      "baseline_replication_sd": 0.020415391526721918,
+      "scenario_replication_sd": 0.03772570167934972
+    },
+    {
+      "metric": "p95_days",
+      "baseline": 30.419152314814806,
+      "scenario": 28.792070833333327,
+      "absolute_difference": -1.6270814814814791,
+      "percentage_difference": -5.348871870729463,
+      "paired_difference_sd": 1.408658593222753,
+      "paired_difference_ci95": [
+        -3.376162142446533,
+        0.12199917948357353
+      ],
+      "baseline_replication_sd": 2.19505517417166,
+      "scenario_replication_sd": 2.201201287012449
+    },
+    {
+      "metric": "average_events",
+      "baseline": 5.3792,
+      "scenario": 5.2606,
+      "absolute_difference": -0.11859999999999982,
+      "percentage_difference": -2.2047888161808413,
+      "paired_difference_sd": 0.005639148871948833,
+      "paired_difference_ci95": [
+        -0.12560192813481041,
+        -0.11159807186518994
+      ],
+      "baseline_replication_sd": 0.029549957698785257,
+      "scenario_replication_sd": 0.028116721003701554
+    },
+    {
+      "metric": "target_repetition_rate",
+      "baseline": 0.10010000000000001,
+      "scenario": 0.069,
+      "absolute_difference": -0.031100000000000003,
+      "percentage_difference": -31.068931068931068,
+      "paired_difference_sd": 0.0020432816741702544,
+      "paired_difference_ci95": [
+        -0.033637069293006715,
+        -0.028562930706993277
+      ],
+      "baseline_replication_sd": 0.005930851540883484,
+      "scenario_replication_sd": 0.005419870847169698
+    },
+    {
+      "metric": "repetition_rate",
+      "baseline": 0.10010000000000001,
+      "scenario": 0.069,
+      "absolute_difference": -0.031100000000000003,
+      "percentage_difference": -31.068931068931068,
+      "paired_difference_sd": 0.0020432816741702544,
+      "paired_difference_ci95": [
+        -0.033637069293006715,
+        -0.028562930706993277
+      ],
+      "baseline_replication_sd": 0.005930851540883484,
+      "scenario_replication_sd": 0.005419870847169698
+    }
+  ],
+  "original_value": 0.09704761904761905,
+  "proposed_value": 0.06793333333333333,
+  "scenario_name": "conservative",
+  "seeds": [
+    31001,
+    31002,
+    31003,
+    31004,
+    31005
+  ],
+  "reconstruction_ok": true,
+  "sampling_criteria_met": true,
+  "protected_artifacts_unchanged": true,
+  "production_approval_unchanged": true
+}

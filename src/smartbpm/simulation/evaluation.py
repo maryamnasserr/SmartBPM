@@ -87,16 +87,18 @@ def mc_summary(values):
             'replication_range':[float(values.min()),float(values.max())]}
 
 
-def evaluate(model, reference_partition, number_cases=2000, seeds=tuple(range(17001,17011))):
+def evaluate(model, reference_partition, number_cases=2000, seeds=tuple(range(17001,17011)), *, simulator=simulate):
     if reference_partition.name not in ('validation','holdout'):
         raise ValueError('Evaluate against explicit simulation validation or holdout only')
+    if any(type(seed) is not int or not 0 <= seed <= 2**32-1 for seed in seeds):
+        raise ValueError('Replication seeds must be unsigned thirty-two-bit integers')
     if not 2 <= len(seeds) <= 20 or len(set(seeds)) != len(seeds):
         raise ValueError('Use two to twenty distinct replication seeds')
     reference = profile(reference_partition.events)
     metrics, distribution_errors, per_seed = {},{},[]
     first_events,first_profile = None,None
     for seed in seeds:
-        events,cases = simulate(model,number_cases,int(seed))
+        events,cases = simulator(model,number_cases,seed)
         simulated = profile(events,cases)
         error = distances(reference,simulated)
         for k,v in simulated['metrics'].items():
@@ -125,7 +127,7 @@ def evaluate(model, reference_partition, number_cases=2000, seeds=tuple(range(17
         else:
             value = dist[name]['mean']
         checks[name] = {'value':value,'limit':limit,'passed':value is not None and value <= limit}
-    score = float(np.mean([min(c['value']/c['limit'],10.) if c['limit'] else (0. if c['passed'] else 10.) for c in checks.values()]))
+    score = float(np.mean([min(c['value']/c['limit'],10.) if c['limit'] and c['value'] is not None else (0. if c['passed'] else 10.) for c in checks.values()]))
     report = {'reference_partition':reference_partition.name,'model_id':model['model_id'],
         'cases_per_replication':number_cases,'replications':len(seeds),'seeds':list(seeds),
         'metrics':comparison,'distances':dist,'acceptance':checks,

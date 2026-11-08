@@ -39,9 +39,17 @@ def parse_output(text):
     return value
 
 
-def validate_output(text, package, maximum=1):
+def validate_output(text, package, maximum=1, *, rag=None):
     validate_package(package)
     output = parse_output(text)
+    from smartbpm.rag_knowledge import KnowledgeError
+    from smartbpm.rag_validation import validate_context, validate_citations
+    try:
+        if rag is not None:
+            validate_context(rag, package['package_id'], require_passages=True)
+        validate_citations(output, rag)
+    except KnowledgeError as exc:
+        raise RecommendationError(str(exc)) from None
     if not 1 <= maximum <= 3 or len(output['recommendations']) > maximum:
         raise RecommendationError('Suggestion count exceeds requested limit')
     if bool(output['recommendations']) == bool(output['abstention_reason'].strip()):

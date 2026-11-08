@@ -1,0 +1,280 @@
+{
+  "design": {
+    "status": "post-primary-results diagnostic, not confirmatory",
+    "question": "How much does the span result depend on the assumed intervention representation?",
+    "baseline": "Exact existing full-scope mixture baseline draws",
+    "seeds": [
+      31001,
+      31002,
+      31003,
+      31004,
+      31005
+    ],
+    "cases_per_replication": 2000,
+    "thinning_seeds": [
+      131001,
+      131002,
+      131003,
+      131004,
+      131005
+    ],
+    "operator_probability_source": "Frozen original simulation-training calibration; never refitted on these histories",
+    "validation_claim": "None; same-population retrospective assumption sensitivity only"
+  },
+  "per_replication": [
+    {
+      "seed": 31001,
+      "same_baseline_verified": true,
+      "baseline": {
+        "cases": 2000,
+        "events": 10701,
+        "mean_days": 11.168977708333331,
+        "median_days": 7.328871527777778,
+        "p90_days": 20.14422337962963,
+        "p95_days": 30.99329282407407,
+        "average_events": 5.3505,
+        "repetition_rate": 0.0905,
+        "target_repetition_rate": 0.0905,
+        "forced_truncation_rate": 0.0
+      },
+      "mixture_scenario": {
+        "cases": 2000,
+        "events": 10461,
+        "mean_days": 10.654443188657407,
+        "median_days": 7.285190972222223,
+        "p90_days": 18.91048263888889,
+        "p95_days": 27.42759143518516,
+        "average_events": 5.2305,
+        "repetition_rate": 0.0615,
+        "target_repetition_rate": 0.0615,
+        "forced_truncation_rate": 0.0
+      },
+      "structural_scenario": {
+        "cases": 2000,
+        "events": 10633,
+        "mean_days": 11.168977708333331,
+        "median_days": 7.328871527777778,
+        "p90_days": 20.14422337962963,
+        "p95_days": 30.99329282407407,
+        "average_events": 5.3165,
+        "repetition_rate": 0.0765,
+        "forced_truncation_rate": 0.0,
+        "target_repetition_rate": 0.063
+      },
+      "structural_removed_events": 68,
+      "structural_duration_effect_estimate": null,
+      "structural_new_unseen_bypasses": {
+        "[\"Declaration REJECTED by MISSING\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 3,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 46,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 10,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\"]": 6,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration REJECTED by SUPERVISOR\"]": 1,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 1,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration APPROVED by PRE_APPROVER\"]": 1
+      }
+    },
+    {
+      "seed": 31002,
+      "same_baseline_verified": true,
+      "baseline": {
+        "cases": 2000,
+        "events": 10750,
+        "mean_days": 11.886793593750001,
+        "median_days": 7.341527777777777,
+        "p90_days": 20.22325925925926,
+        "p95_days": 32.31898148148148,
+        "average_events": 5.375,
+        "repetition_rate": 0.102,
+        "target_repetition_rate": 0.102,
+        "forced_truncation_rate": 0.0
+      },
+      "mixture_scenario": {
+        "cases": 2000,
+        "events": 10522,
+        "mean_days": 11.757592100694444,
+        "median_days": 7.332731481481481,
+        "p90_days": 20.032346064814817,
+        "p95_days": 31.96836111111111,
+        "average_events": 5.261,
+        "repetition_rate": 0.073,
+        "target_repetition_rate": 0.073,
+        "forced_truncation_rate": 0.0
+      },
+      "structural_scenario": {
+        "cases": 2000,
+        "events": 10667,
+        "mean_days": 11.886793593750001,
+        "median_days": 7.341527777777777,
+        "p90_days": 20.22325925925926,
+        "p95_days": 32.31898148148148,
+        "average_events": 5.3335,
+        "repetition_rate": 0.0795,
+        "forced_truncation_rate": 0.0,
+        "target_repetition_rate": 0.0665
+      },
+      "structural_removed_events": 83,
+      "structural_duration_effect_estimate": null,
+      "structural_new_unseen_bypasses": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 59,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\"]": 7,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration REJECTED by PRE_APPROVER\"]": 1,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by PRE_APPROVER\"]": 1,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 7,
+        "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration APPROVED by ADMINISTRATION\"]": 1,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 2,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration APPROVED by PRE_APPROVER\"]": 1,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 2
+      }
+    },
+    {
+      "seed": 31003,
+      "same_baseline_verified": true,
+      "baseline": {
+        "cases": 2000,
+        "events": 10763,
+        "mean_days": 12.283588657407407,
+        "median_days": 7.351018518518519,
+        "p90_days": 21.096216435185195,
+        "p95_days": 32.331002893518495,
+        "average_events": 5.3815,
+        "repetition_rate": 0.0995,
+        "target_repetition_rate": 0.0995,
+        "forced_truncation_rate": 0.0
+      },
+      "mixture_scenario": {
+        "cases": 2000,
+        "events": 10511,
+        "mean_days": 11.702175376157408,
+        "median_days": 7.321244212962963,
+        "p90_days": 20.160023148148156,
+        "p95_days": 30.240627314814816,
+        "average_events": 5.2555,
+        "repetition_rate": 0.066,
+        "target_repetition_rate": 0.066,
+        "forced_truncation_rate": 0.0
+      },
+      "structural_scenario": {
+        "cases": 2000,
+        "events": 10680,
+        "mean_days": 12.283588657407407,
+        "median_days": 7.351018518518519,
+        "p90_days": 21.096216435185195,
+        "p95_days": 32.331002893518495,
+        "average_events": 5.34,
+        "repetition_rate": 0.0825,
+        "forced_truncation_rate": 0.0,
+        "target_repetition_rate": 0.0655
+      },
+      "structural_removed_events": 83,
+      "structural_duration_effect_estimate": null,
+      "structural_new_unseen_bypasses": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 54,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 13,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 8,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\"]": 4,
+        "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by ADMINISTRATION\"]": 4
+      }
+    },
+    {
+      "seed": 31004,
+      "same_baseline_verified": true,
+      "baseline": {
+        "cases": 2000,
+        "events": 10723,
+        "mean_days": 10.687018587962964,
+        "median_days": 7.346967592592593,
+        "p90_days": 19.069795138888892,
+        "p95_days": 27.211057870370368,
+        "average_events": 5.3615,
+        "repetition_rate": 0.102,
+        "target_repetition_rate": 0.102,
+        "forced_truncation_rate": 0.0
+      },
+      "mixture_scenario": {
+        "cases": 2000,
+        "events": 10499,
+        "mean_days": 10.252419386574072,
+        "median_days": 7.330324074074074,
+        "p90_days": 18.261414351851855,
+        "p95_days": 27.069121527777778,
+        "average_events": 5.2495,
+        "repetition_rate": 0.0695,
+        "target_repetition_rate": 0.0695,
+        "forced_truncation_rate": 0.0
+      },
+      "structural_scenario": {
+        "cases": 2000,
+        "events": 10664,
+        "mean_days": 10.687018587962964,
+        "median_days": 7.346967592592593,
+        "p90_days": 19.069795138888892,
+        "p95_days": 27.211057870370368,
+        "average_events": 5.332,
+        "repetition_rate": 0.085,
+        "forced_truncation_rate": 0.0,
+        "target_repetition_rate": 0.075
+      },
+      "structural_removed_events": 59,
+      "structural_duration_effect_estimate": null,
+      "structural_new_unseen_bypasses": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 43,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 6,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by PRE_APPROVER\"]": 1,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\"]": 4,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 2,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by SUPERVISOR\"]": 1,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 2
+      }
+    },
+    {
+      "seed": 31005,
+      "same_baseline_verified": true,
+      "baseline": {
+        "cases": 2000,
+        "events": 10855,
+        "mean_days": 11.397893616898148,
+        "median_days": 7.3004340277777775,
+        "p90_days": 20.30299189814815,
+        "p95_days": 29.241426504629626,
+        "average_events": 5.4275,
+        "repetition_rate": 0.1065,
+        "target_repetition_rate": 0.1065,
+        "forced_truncation_rate": 0.0
+      },
+      "mixture_scenario": {
+        "cases": 2000,
+        "events": 10613,
+        "mean_days": 10.764478315972221,
+        "median_days": 7.244583333333333,
+        "p90_days": 18.976059027777783,
+        "p95_days": 27.254652777777775,
+        "average_events": 5.3065,
+        "repetition_rate": 0.075,
+        "target_repetition_rate": 0.075,
+        "forced_truncation_rate": 0.0
+      },
+      "structural_scenario": {
+        "cases": 2000,
+        "events": 10782,
+        "mean_days": 11.397893616898148,
+        "median_days": 7.3004340277777775,
+        "p90_days": 20.30299189814815,
+        "p95_days": 29.241426504629626,
+        "average_events": 5.391,
+        "repetition_rate": 0.085,
+        "forced_truncation_rate": 0.0,
+        "target_repetition_rate": 0.0745
+      },
+      "structural_removed_events": 73,
+      "structural_duration_effect_estimate": null,
+      "structural_new_unseen_bypasses": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 60,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\"]": 3,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 5,
+        "[\"Declaration REJECTED by MISSING\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 2,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]": 2
+      }
+    }
+  ],
+  "interpretation": "Identical baseline observations support different imposed scenario representations. Mixture span change is composition; structural span change is fixed at zero by assumption. Neither identifies the causal duration effect of preventing an actual submission."
+}
