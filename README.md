@@ -77,9 +77,12 @@ The following commands are for **Windows PowerShell**, run from the repository r
 ### 1. Install dependencies
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+powershell -ExecutionPolicy Bypass -File scripts/bootstrap_env.ps1
 ```
+
+This recreates `.venv` on the current machine and installs the exact pinned versions from `requirements-lock.txt`
+(add `-Direct` to install from `requirements.txt` instead). A `.venv` folder copied from another computer does not work,
+because its launcher points to that computer's Python installation.
 
 ### 2. Add and prepare the dataset
 

@@ -50,7 +50,7 @@ See [Day 29 results](DAY29_VERIFICATION.md) for executed checks and live-access 
 
 Existing SQLite review/history storage remains authoritative. Compact intervention specifications are exported only from currently approved, validated, non-mock records. Their change is a relative multiplier with bounds [-0.5, 0), with hours-elapsed or case-fraction units. They contain no executable model instructions. At Day 29 the baseline engines could not apply either intervention type. The legacy review handoff retains simulation_ready=false; the engine-specific compact specification now identifies supported retrospective repetition scenarios. Approval is necessary but does not imply engine support. The simulation gate re-reads current approval, checks dataset identity and permits only the tested retrospective repetition adapter after calibrated population and scenario checks; other engines/types still fail closed.
 
-To verify Groq through the actual Streamlit page using its testing runtime (not the standalone test_groq.py), with a backend key available:
+To verify Groq through the actual Streamlit page using its testing runtime (not the standalone scripts/manual/groq_smoke.py), with a backend key available:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/verify_day29_groq.py
