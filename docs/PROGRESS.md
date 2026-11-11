@@ -6,7 +6,8 @@ Rules: no live Groq calls, no retraining, never touch the locked 2,001-case test
 
 | Step | Status | Commit |
 |---|---|---|
-| 1 Environment | DONE | see git log |
+| 1 Environment | DONE | 061b8d4 |
+| 11 Repo hygiene | DONE | see git log |
 
 ## Step 1 — Reproducible environment
 
@@ -17,3 +18,13 @@ Rules: no live Groq calls, no retraining, never touch the locked 2,001-case test
   (the app calls Groq over HTTPS with `requests`), so `groq` stays out of the requirements. Updated its reference in `docs/GROQ_INTEGRATION.md`.
 - README: environment section points to the bootstrap script.
 - Tests: `tests/test_dataset.py` (includes the venv assertion that failed in the audit).
+
+## Step 11 — Repository hygiene
+
+- `git rm --cached` (files kept on disk): `outputs/reports/baseline_phase/browser/profile_9249/` and `profile_9251/`
+  (headless Edge profiles, 3 Crashpad `.dmp` crash dumps) and the 2 ZIPs in `outputs/checkpoints/`. 312 paths untracked.
+- `.gitignore`: any `outputs/reports/**/browser/profile_*/`, `outputs/checkpoints/`, `*.dmp`.
+- **History finding:** these files ARE in pushed history. `origin/new-features` (commit `f07056a`) contains 310 profile files
+  and 3 `.dmp` files; `origin/main` contains none. The GitHub repository `maryamnasserr/SmartBPM` answers unauthenticated
+  API requests (HTTP 200), so it is public and the dumps are downloadable. Per instruction, history was NOT rewritten.
+  Removing them from history needs a separate force-push decision (e.g. `git filter-repo`) or making the repo private.
