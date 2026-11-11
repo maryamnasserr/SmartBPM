@@ -14,7 +14,9 @@ from smartbpm.ui_recommendations import repository_for, show_evidence
 
 LABELS = {'mean_days':'Mean observed span (days; composition only)',
           'median_days':'Median observed span (days; composition only)',
+          'p90_days':'P90 observed span (days; composition only)',
           'p95_days':'P95 observed span (days; composition only)',
+          'share_above_threshold':'Share of cases above 11.105-day long-running threshold (fraction)',
           'average_events':'Recorded events per synthetic case',
           'target_repetition_rate':'Cases repeating the target activity (fraction)',
           'repetition_rate':'Cases repeating any activity (fraction)'}
@@ -85,8 +87,18 @@ def render_scenarios(root):
         rows.append({'outcome':LABELS[row['metric']], 'baseline':row['baseline'], 'scenario':row['scenario'],
                      'absolute_difference':row['absolute_difference'], 'percentage_difference':row['percentage_difference'],
                      'paired_MC_CI95_low':row['paired_difference_ci95'][0], 'paired_MC_CI95_high':row['paired_difference_ci95'][1],
-                     'paired_replication_SD':row['paired_difference_sd']})
+                     'paired_replication_SD':row['paired_difference_sd'],
+                     'analytic_baseline':row.get('analytic_baseline'), 'analytic_scenario':row.get('analytic_scenario'),
+                     'analytic_difference':row.get('analytic_difference'),
+                     'analytic_inside_MC_CI95':row.get('analytic_difference_within_mc_ci95')})
     st.dataframe(rows,hide_index=True,width='stretch')
+    analytic = report.get('analytic_expectation')
+    if analytic:
+        st.info('Closed-form expectation: this is a reweighting of historical cases, so the exact answer can be calculated '
+                'without simulation. Expected change in mean span = '
+                f"{analytic['closed_form_mean_difference']:+.3f} days. The Monte Carlo columns only estimate the analytic columns.")
+        st.caption(analytic['quantile_definition']+' Long-running threshold: '
+                   f"{analytic['long_running_threshold_days']} days (frozen ML research cutoff, used here as a descriptive KPI only).")
     st.caption('Differences are scenario minus baseline. Intervals use paired replications with common random numbers; they exclude model and intervention uncertainty. A fraction difference is not a percentage-point count unless multiplied by one hundred.')
     tabs = st.tabs(['Repetition','Case span','Routing','Baseline validation'])
     with tabs[0]:

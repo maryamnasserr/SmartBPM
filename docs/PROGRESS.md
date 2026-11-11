@@ -7,7 +7,8 @@ Rules: no live Groq calls, no retraining, never touch the locked 2,001-case test
 | Step | Status | Commit |
 |---|---|---|
 | 1 Environment | DONE | 061b8d4 |
-| 11 Repo hygiene | DONE | see git log |
+| 11 Repo hygiene | DONE | deda39c |
+| 2 Closed-form scenario expectation + KPIs | DONE | see git log |
 
 ## Step 1 — Reproducible environment
 
@@ -17,7 +18,7 @@ Rules: no live Groq calls, no retraining, never touch the locked 2,001-case test
 - Moved the standalone root `test_groq.py` to `scripts/manual/groq_smoke.py`. It imports the `groq` SDK, which the app does not use
   (the app calls Groq over HTTPS with `requests`), so `groq` stays out of the requirements. Updated its reference in `docs/GROQ_INTEGRATION.md`.
 - README: environment section points to the bootstrap script.
-- Tests: `tests/test_dataset.py` (includes the venv assertion that failed in the audit).
+- Tests: `tests/test_dataset.py` 15 passed (includes the venv assertion that failed in the audit).
 
 ## Step 11 — Repository hygiene
 
@@ -28,3 +29,15 @@ Rules: no live Groq calls, no retraining, never touch the locked 2,001-case test
   and 3 `.dmp` files; `origin/main` contains none. The GitHub repository `maryamnasserr/SmartBPM` answers unauthenticated
   API requests (HTTP 200), so it is public and the dumps are downloadable. Per instruction, history was NOT rewritten.
   Removing them from history needs a separate force-push decision (e.g. `git filter-repo`) or making the repo private.
+
+## Step 2 — Closed-form expectation and scenario KPIs
+
+- `simulation/repeat_scenario.py`: `LONG_RUNNING_THRESHOLD_DAYS`, `SCENARIO_METRICS` (mean, median, P90, P95, share above
+  11.105428240740741 days, events/case, target and any repetition rate), `weighted_quantile`, `exact_profile`,
+  `mixture_weights`, `analytic_expectation`, `paired_comparison`. `compare()` now reports `analytic_expectation`, a
+  `framing` statement, and per-metric `analytic_*` columns plus `analytic_difference_within_mc_ci95`.
+- `ui_scenarios.py`: new KPI labels, analytic columns, closed-form callout.
+- New `docs/SCENARIO_ANALYTIC_EXPECTATION.md` with the real-data table (Δmean = −0.371191 days at r = −0.30).
+- Tests: 3 new tests in `tests/test_scenario_workflow.py` (hand-computed fixture, exact quantiles/threshold share,
+  real-data closed form). Updated the path of the moved Groq demo script in `test_standalone_demo_import_never_calls_provider`
+  (same assertion). Focused: scenario/scientific-gap/RAG integration suites 51 + 23 passed.

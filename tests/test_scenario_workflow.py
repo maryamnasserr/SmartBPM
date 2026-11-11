@@ -177,5 +177,53 @@ def test_unsupported_approval_and_single_stratum_rejected(package,tmp_path):
 def test_standalone_demo_import_never_calls_provider(monkeypatch,capsys):
     import runpy
     monkeypatch.setenv('GROQ_API_KEY','TEST-ONLY-DO-NOT-USE')
-    runpy.run_path(str(ROOT/'test_groq.py'),run_name='import_verification')
+    runpy.run_path(str(ROOT/'scripts/manual/groq_smoke.py'),run_name='import_verification')
     assert capsys.readouterr().out==''
+
+
+def test_analytic_expectation_matches_hand_computation_and_monte_carlo(model):
+    from smartbpm.simulation.repeat_scenario import analytic_expectation, SCENARIO_METRICS
+    # Fixture: 3 of 10 cases repeat Review with 4-day spans; 7 others last 1 day.
+    exact = analytic_expectation(model, -.3)
+    assert exact['group_mean_days'] == pytest.approx({'repeated_target': 4., 'not_repeated_target': 1.})
+    assert exact['closed_form_mean_difference'] == pytest.approx(.3*-.3*(4-1))
+    m = exact['metrics']
+    assert m['mean_days']['baseline'] == pytest.approx(.3*4+.7*1)
+    assert m['mean_days']['difference'] == pytest.approx(exact['closed_form_mean_difference'])
+    assert m['target_repetition_rate']['scenario'] == pytest.approx(.21)
+    assert m['share_above_threshold']['baseline'] == 0
+    result, _, _ = compare(model, -.3, 5000, (1, 2, 3, 4, 5))
+    assert [row['metric'] for row in result['comparison']] == SCENARIO_METRICS
+    mean = next(row for row in result['comparison'] if row['metric'] == 'mean_days')
+    assert mean['analytic_difference'] == pytest.approx(-.27)
+    assert mean['analytic_difference_within_mc_ci95'] is True
+    assert abs(mean['absolute_difference'] - mean['analytic_difference']) < .02
+    assert result['analytic_expectation'] == exact
+
+
+def test_exact_profile_quantiles_and_threshold_share():
+    from smartbpm.simulation.repeat_scenario import exact_profile, weighted_quantile, LONG_RUNNING_THRESHOLD_DAYS
+    day = 86_400_000_000_000
+    templates = [{'activities': ['A', 'B'], 'gaps_ns': [d*day], 'count': 1} for d in (1, 5, 12, 30)]
+    result = exact_profile(templates, [4, 3, 2, 1])
+    assert result['mean_days'] == pytest.approx((4*1+3*5+2*12+30)/10)
+    assert result['median_days'] == 5 and result['p90_days'] == 12 and result['p95_days'] == 30
+    assert result['share_above_threshold'] == pytest.approx(.3)
+    assert LONG_RUNNING_THRESHOLD_DAYS == 11.105428240740741
+    assert weighted_quantile([3, 1, 2], [1, 1, 1], .5) == 2
+    with pytest.raises(ValueError): exact_profile(templates, [0, 0, 0, 0])
+
+
+@pytest.mark.integration
+def test_real_closed_form_matches_audit_value():
+    import json
+    from smartbpm.simulation.repeat_scenario import calibrate, analytic_expectation
+    design = json.loads((ROOT/'outputs/reports/day7_8_split_summary.json').read_text())
+    from smartbpm.simulation.repeat_scenario import LONG_RUNNING_THRESHOLD_DAYS
+    assert design['threshold_days'] == LONG_RUNNING_THRESHOLD_DAYS
+    sha = json.loads((ROOT/'outputs/reports/preprocessing_report.json').read_text())['output_sha256']
+    model, _ = calibrate(ROOT, 'Declaration SUBMITTED by EMPLOYEE', 'full_log', sha)
+    exact = analytic_expectation(model, -.3)
+    assert model['repeated_cases'] == 1019 and model['cohort_cases'] == 10500
+    assert exact['closed_form_mean_difference'] == pytest.approx(-.3712, abs=1e-4)
+    assert exact['metrics']['mean_days']['baseline'] == pytest.approx(11.525722, abs=1e-6)

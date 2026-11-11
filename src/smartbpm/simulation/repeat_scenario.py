@@ -22,6 +22,14 @@ from smartbpm.simulation.model import key
 from smartbpm.simulation.trace_bootstrap import fit_trace_model, validate_trace_model, DAY_NS
 
 ENGINE = 'historical-repeat-mixture-1.0'
+# Frozen ML research cutoff (training-only p75; docs/DAY7_8_ML_PREPARATION.md). Reused
+# here only as a descriptive long-running KPI; the scenario never reads ML predictions.
+LONG_RUNNING_THRESHOLD_DAYS = 11.105428240740741
+SCENARIO_METRICS = ['mean_days', 'median_days', 'p90_days', 'p95_days', 'share_above_threshold',
+                    'average_events', 'target_repetition_rate', 'repetition_rate']
+QUANTILE_DEFINITION = ('Analytic quantiles are exact inverse-CDF quantiles of the weighted historical '
+                       'distribution (smallest span x with F(x) >= q); Monte Carlo quantiles are linear-'
+                       'interpolated sample quantiles. They converge as cases per replication grow.')
 ASSUMPTIONS = [
     'Retrospective full-scope reconstruction, not temporal prediction or independent holdout validation.',
     'Sample a repeated-target or nonrepeated-target history with a specified case probability, then sample uniformly by historical case within that group.',
@@ -126,9 +134,74 @@ def sampled_profile(model, draws):
     return {'metrics': {'cases':len(draws), 'events':int(sum(counts)),
                         'mean_days':float(np.mean(durations)), 'median_days':float(np.median(durations)),
                         'p90_days':float(np.quantile(durations,.9)), 'p95_days':float(np.quantile(durations,.95)),
+                        'share_above_threshold':float(np.mean(np.asarray(durations) > LONG_RUNNING_THRESHOLD_DAYS)),
                         'average_events':float(np.mean(counts)), 'repetition_rate':any_repeat/len(draws),
                         'target_repetition_rate':target_repeat/len(draws), 'forced_truncation_rate':0.},
             'duration_days':durations, 'event_counts':counts, **{k:dict(v) for k,v in counters.items()}}
+
+
+def weighted_quantile(values, weights, q):
+    """Exact inverse-CDF quantile of a discrete weighted distribution."""
+    order = np.argsort(values, kind='stable')
+    values, cumulative = np.asarray(values, dtype=float)[order], np.cumsum(np.asarray(weights, dtype=float)[order])
+    return float(values[min(int(np.searchsorted(cumulative, q*cumulative[-1] - 1e-12, side='left')), len(values)-1)])
+
+
+def exact_profile(templates, weights, target_activity=None, durations=None):
+    """Population KPIs of a weighted set of whole histories, without sampling.
+
+    `durations` overrides template spans (used by transformed scenarios such as gap scaling).
+    """
+    weights = np.asarray(weights, dtype=float)
+    if weights.shape != (len(templates),) or not np.isfinite(weights).all() or (weights < 0).any() or weights.sum() <= 0:
+        raise ValueError('Invalid analytic template weights')
+    weights = weights / weights.sum()
+    spans = np.asarray([sum(t['gaps_ns']) / DAY_NS for t in templates] if durations is None else durations, dtype=float)
+    events = np.asarray([len(t['activities']) for t in templates], dtype=float)
+    any_repeat = np.asarray([len(t['activities']) > len(set(t['activities'])) for t in templates], dtype=float)
+    result = {'mean_days': float(weights @ spans),
+              'median_days': weighted_quantile(spans, weights, .5),
+              'p90_days': weighted_quantile(spans, weights, .9),
+              'p95_days': weighted_quantile(spans, weights, .95),
+              'share_above_threshold': float(weights @ (spans > LONG_RUNNING_THRESHOLD_DAYS)),
+              'average_events': float(weights @ events), 'repetition_rate': float(weights @ any_repeat)}
+    if target_activity is not None:
+        target = np.asarray([t['activities'].count(target_activity) > 1 for t in templates], dtype=float)
+        result['target_repetition_rate'] = float(weights @ target)
+    return result
+
+
+def mixture_weights(model, probability):
+    """Exact template probabilities implied by draw_histories at a group probability."""
+    templates = model['trace']['templates']
+    repeated = np.asarray([t['activities'].count(model['target_activity']) > 1 for t in templates])
+    counts = np.asarray([t['count'] for t in templates], dtype=float)
+    weights = np.where(repeated, probability * counts / counts[repeated].sum(),
+                       (1 - probability) * counts / counts[~repeated].sum())
+    return weights
+
+
+def analytic_expectation(model, relative_change):
+    """Closed-form baseline/scenario KPIs. The Monte Carlo in compare() estimates these numbers.
+
+    Mean span reduces to p*r*(mean_repeated - mean_not_repeated); every KPI is linear in the
+    mixture weights except quantiles, which are exact quantiles of the mixture distribution.
+    """
+    validate_mixture(model)
+    original = model['baseline_probability']; proposed = original*(1+relative_change)
+    templates = model['trace']['templates']
+    base = exact_profile(templates, mixture_weights(model, original), model['target_activity'])
+    scen = exact_profile(templates, mixture_weights(model, proposed), model['target_activity'])
+    repeated = mixture_weights(model, 1.); other = mixture_weights(model, 0.)
+    spans = np.asarray([sum(t['gaps_ns']) / DAY_NS for t in templates])
+    mean_repeated, mean_other = float(repeated @ spans), float(other @ spans)
+    return {'method': 'Exact weighted historical template distribution; no sampling.',
+            'closed_form_mean_difference': original*relative_change*(mean_repeated-mean_other),
+            'group_mean_days': {'repeated_target': mean_repeated, 'not_repeated_target': mean_other},
+            'quantile_definition': QUANTILE_DEFINITION,
+            'long_running_threshold_days': LONG_RUNNING_THRESHOLD_DAYS,
+            'metrics': {m: {'baseline': base[m], 'scenario': scen[m], 'difference': scen[m]-base[m]}
+                        for m in SCENARIO_METRICS}}
 
 
 def synthetic_events(model, draws):
@@ -180,6 +253,25 @@ def baseline_check(model, reference, number=5000, seeds=(30001,30002,30003,30004
             'assumptions':ASSUMPTIONS}
 
 
+def paired_comparison(per_seed, analytic):
+    """Monte Carlo paired summaries placed next to their exact analytic values."""
+    comparison = []
+    for metric in SCENARIO_METRICS:
+        a = [r['baseline'][metric] for r in per_seed]; b = [r['scenario'][metric] for r in per_seed]
+        delta = mc_summary(np.asarray(b)-np.asarray(a))
+        mean_a,mean_b = float(np.mean(a)),float(np.mean(b))
+        exact = analytic['metrics'][metric]
+        lo, hi = delta['mc_mean_ci95']
+        comparison.append({'metric':metric, 'baseline':mean_a, 'scenario':mean_b,
+                           'absolute_difference':mean_b-mean_a, 'percentage_difference':100*(mean_b-mean_a)/abs(mean_a) if mean_a else None,
+                           'paired_difference_sd':delta['replication_sd'], 'paired_difference_ci95':delta['mc_mean_ci95'],
+                           'baseline_replication_sd':mc_summary(a)['replication_sd'], 'scenario_replication_sd':mc_summary(b)['replication_sd'],
+                           'analytic_baseline':exact['baseline'], 'analytic_scenario':exact['scenario'],
+                           'analytic_difference':exact['difference'],
+                           'analytic_difference_within_mc_ci95':bool(lo <= exact['difference'] <= hi) if np.isfinite([lo, hi]).all() else None})
+    return comparison
+
+
 def compare(model, relative_change, number=2000, seeds=(31001,31002,31003,31004,31005)):
     validate_mixture(model)
     _design(number, seeds)
@@ -195,19 +287,14 @@ def compare(model, relative_change, number=2000, seeds=(31001,31002,31003,31004,
                          'routing_tv_between_scenarios':distances(a,b)['transition_tv']})
         if first is None:
             first = (synthetic_events(model, baseline), synthetic_events(model, scenario), a, b)
-    comparison = []
-    for metric in ['mean_days','median_days','p95_days','average_events','target_repetition_rate','repetition_rate']:
-        a = [r['baseline'][metric] for r in per_seed]; b = [r['scenario'][metric] for r in per_seed]
-        delta = mc_summary(np.asarray(b)-np.asarray(a))
-        mean_a,mean_b = float(np.mean(a)),float(np.mean(b))
-        comparison.append({'metric':metric, 'baseline':mean_a, 'scenario':mean_b,
-                           'absolute_difference':mean_b-mean_a, 'percentage_difference':100*(mean_b-mean_a)/abs(mean_a) if mean_a else None,
-                           'paired_difference_sd':delta['replication_sd'], 'paired_difference_ci95':delta['mc_mean_ci95'],
-                           'baseline_replication_sd':mc_summary(a)['replication_sd'], 'scenario_replication_sd':mc_summary(b)['replication_sd']})
+    analytic = analytic_expectation(model, relative_change)
+    comparison = paired_comparison(per_seed, analytic)
     report = {'engine':ENGINE, 'model_id':model['model_id'], 'dataset':model['provenance'],
               'target_activity':model['target_activity'], 'parameter':'repeated_activity_probability',
               'original_value':original,'proposed_value':proposed,'relative_change':relative_change,
               'cases_per_replication':number,'seeds':list(seeds),'comparison':comparison,'per_replication':per_seed,
+              'analytic_expectation':analytic,
+              'framing':'Retrospective composition/reweighting sensitivity. The closed-form expectation is the exact answer; Monte Carlo replications only estimate it.',
               'first_replication_profiles':{'baseline':first[2],'scenario':first[3]},
               'randomness':'Common uniforms for stratum choice and conditional template choice per synthetic case.',
               'assumptions':ASSUMPTIONS, 'causal_duration_benefit_estimated':False}
