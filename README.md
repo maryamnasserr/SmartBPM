@@ -1,4 +1,4 @@
-﻿
+
 # SmartBPM
 
 **Designing an AI-Augmented Business Process Management Platform**
@@ -159,7 +159,7 @@ For a foreground VS Code terminal, use `.\.venv\Scripts\python.exe -m streamlit 
 .\.venv\Scripts\python.exe scripts/evaluate_recommendations.py
 ```
 
-During Days 13–15 verification, the full suite completed with **181 passed**, one optional PM4Py warning, and no broken requirements. A subsequent focused run after provider-response hardening completed with **42 recommendation tests passed**, including the two integration tests; the full suite was not repeated after that small change. The deterministic recommendation evaluation uses real evidence with clearly labeled mock/adversarial outputs; it does not measure live-model recommendation quality. Browser verification remains incomplete: its session disconnected, and disk exhaustion blocked further work. Full setup, input preparation, and ML regeneration commands were inspected against the source; dependency reinstallation and model retraining were not repeated for this stage.
+The current full-suite count and every verification result are recorded in [docs/PROGRESS.md](docs/PROGRESS.md). Counts quoted in historical day reports are point-in-time. For a single command that re-derives every thesis number from saved artifacts (no network, no retraining, locked test untouched), run `.\.venv\Scripts\python.exe scripts/reproduce_results.py`. Documentation index: [docs/README.md](docs/README.md).
 
 
 ### Groq recommendations

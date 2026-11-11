@@ -1,5 +1,7 @@
 # Baseline simulation, integration and localhost report
 
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+
 ## A. Implementation summary and inspection
 
 The existing project was inspected: Streamlit entry point/navigation, XES loading and preprocessing, descriptive mining/performance, ML feature/training/evaluation/XAI modules, saved artifacts, recommendation evidence/schemas and provider cleanup, baseline simulation code, environment, tests and documentation. Python is 3.12.0; `.venv/Scripts/python.exe -m pip check` passed. No environment recreation, new package, database or global Windows change was needed.

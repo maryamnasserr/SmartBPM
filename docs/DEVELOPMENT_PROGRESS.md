@@ -1,5 +1,7 @@
 # Development progress
 
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+
 Current development day: Combined Days 11–12, completed and verified on 2026-10-21 (Africa/Cairo).
 Next approved task: none; waiting for explicit approval before further features.
 

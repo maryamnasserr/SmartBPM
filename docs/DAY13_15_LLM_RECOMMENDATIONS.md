@@ -1,4 +1,6 @@
-﻿# Recommendation architecture and current configuration
+# Recommendation architecture and current configuration
+
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
 
 The original local-provider integration has been retired. Live recommendations are unconfigured. LangChain + Groq will be implemented in a separate stage; neither package, authentication flow nor provider API call is implemented here.
 

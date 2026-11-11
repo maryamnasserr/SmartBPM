@@ -17,7 +17,8 @@
       "type": "string"
     },
     "simulation_implemented": {
-      "const": false
+      "const": false,
+      "description": "False means this export document contains no executed simulation results. It does not mean SmartBPM lacks a simulation engine; see approved intervention specifications for per-engine support."
     },
     "contains_mock": {
       "type": "boolean"
@@ -254,7 +255,8 @@
             "type": "boolean"
           },
           "simulation_ready": {
-            "const": false
+            "const": false,
+            "description": "Always false in this static export: readiness is re-checked against current approval and the selected engine at execution time (simulation_interventions.approved_specs)."
           },
           "generation_metadata": {
             "type": "object"

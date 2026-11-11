@@ -1,5 +1,7 @@
 # Day 17-24 analytical validation and provider cleanup
 
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+
 ## Implementation status
 
 The pre-change inspection found functioning data preparation, descriptive mining, performance analysis, trained ML/XAI and baseline simulation code. The recommendation evidence/schema/review workflow existed, but live LLM generation had never been verified and defaulted to a discontinued local provider. The baseline already failed predefined validation criteria. No separate REST backend or prediction endpoint exists: Streamlit calls Python services directly.

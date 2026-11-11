@@ -8,7 +8,8 @@ Rules: no live Groq calls, no retraining, never touch the locked 2,001-case test
 |---|---|---|
 | 1 Environment | DONE | 061b8d4 |
 | 11 Repo hygiene | DONE | deda39c |
-| 2 Closed-form scenario expectation + KPIs | DONE | see git log |
+| 2 Closed-form scenario expectation + KPIs | DONE | 8f9651a |
+| 3 Labels and stale docs | DONE | see git log |
 
 ## Step 1 — Reproducible environment
 
@@ -41,3 +42,19 @@ Rules: no live Groq calls, no retraining, never touch the locked 2,001-case test
 - Tests: 3 new tests in `tests/test_scenario_workflow.py` (hand-computed fixture, exact quantiles/threshold share,
   real-data closed form). Updated the path of the moved Groq demo script in `test_standalone_demo_import_never_calls_provider`
   (same assertion). Focused: scenario/scientific-gap/RAG integration suites 51 + 23 passed.
+
+## Step 3 — Misleading labels and stale docs
+
+- AI Recommendations heading "Prepared for Future Simulation — Not Yet Evaluated" → "Approved hypotheses and simulation
+  hand-off" with a caption explaining what can run.
+- `export_approved()` purpose now says the export contains no simulation results and that support is decided per engine at
+  run time. The `simulation_implemented` / `simulation_ready` fields keep their values (they describe the static export, as
+  existing tests require) and are now documented in `schemas/simulation-handoff-v1.json` via `description`.
+- New `docs/README.md` index (current reference vs historical day reports). Banner added to 5 stale reports
+  (BASELINE_SIMULATION_IMPLEMENTATION, DAY13_15, DAY17_24, DEVELOPMENT_PROGRESS, REDESIGN_VERIFICATION_REPORT).
+- README: replaced the stale "181 passed" paragraph with pointers to PROGRESS.md, `scripts/reproduce_results.py`
+  (created in step 10) and the docs index.
+- Tests: added heading assertion to the AI Recommendations AppTest and a purpose assertion to the export test.
+  Focused: `test_recommendations.py`, `test_day29.py`, `test_simulation.py` — 63 passed.
+- Note: the docs index links documents created in later steps (catalogue, baseline validation, LLM A/B, golden path,
+  locked-test protocol, RAG source candidates).

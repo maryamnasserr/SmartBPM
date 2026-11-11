@@ -124,6 +124,7 @@ def test_review_persistence_and_export(package, tmp_path):
     assert not repo.export_approved()['recommendations']  # Mock is excluded by default.
     export = repo.export_approved(allow_mock=True)
     assert export['contains_mock'] and not export['simulation_implemented']
+    assert 'Contains no simulation results' in export['purpose'] and 'Future' not in export['purpose']
     assert export['recommendations'][0]['scenario_binding']['baseline_repeated_case_fraction'] == .3
     assert export['recommendations'][0]['observed_problem'][0]['facts']['cases'] == 3
     reopened = RecommendationRepository(path)
@@ -314,6 +315,8 @@ def test_recommendation_dashboard_workflow(monkeypatch, tmp_path, package):
     next(s for s in app.selectbox if s.label == 'Review decision').set_value('rejected')
     button('Save review').click().run()
     assert not app.exception and repo.recommendations()[0]['review_status'] == 'rejected'
+    headings = ' '.join(m.value for m in app.markdown)
+    assert 'Approved hypotheses and simulation hand-off' in headings and 'Not Yet Evaluated' not in headings
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
     app.sidebar.radio[1].set_value('Predictive Analytics').run()
     assert not app.exception

@@ -145,7 +145,7 @@ class RecommendationRepository:
                 evidence_package_id=item['generation']['package']['package_id'],
                 content_hash=item['generation']['content_hash'], mock=mock, simulation_ready=False,
                 generation_metadata=item['generation']['metadata']))
-        result = dict(schema_version='1.0', purpose='Prepared for Future Simulation — Not Yet Evaluated',
+        result = dict(schema_version='1.0', purpose='Approved recommendation export. Contains no simulation results; executable support is decided per engine when a scenario runs in Simulation & Comparison.',
             simulation_implemented=False, contains_mock=any(r['mock'] for r in records), recommendations=records)
         from jsonschema import Draft202012Validator
         schema = json.loads((Path(__file__).parent/'schemas/simulation-handoff-v1.json').read_text())

@@ -185,7 +185,8 @@ def render_recommendations(root, activities):
                         st.rerun()
             with st.expander('Review history'):
                 st.write(record['review_history'])
-    st.markdown('### Prepared for Future Simulation — Not Yet Evaluated')
+    st.markdown('### Approved hypotheses and simulation hand-off')
+    st.caption('Approved real-model hypotheses with a supported intervention type can be run as retrospective reweighting scenarios in Simulation & Comparison. Exports below contain no simulation results.')
     approved = [r for r in records if r['review_status'] == 'approved']
     st.button('Continue to Simulation & Comparison', on_click=go_to_scenarios,
               disabled=not any(not r['generation']['metadata']['mock'] and
