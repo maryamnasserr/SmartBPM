@@ -19,6 +19,7 @@ from sklearn.exceptions import ConvergenceWarning
 from smartbpm.ml_features import FEATURES, feature_matrix, construct_target
 from smartbpm.dashboard import C
 from smartbpm.ml_evaluation import evaluate,tune_threshold,diagnostics
+from smartbpm.io_utils import file_hash as sha256
 
 VERSION='1.0'
 SEED=42
@@ -27,10 +28,6 @@ NAMES={'prevalence':'Training prevalence','elapsed':'Elapsed-time baseline',
        'logistic':'Logistic regression','tree':'Constrained decision tree'}
 CALENDAR=['utc_month','utc_weekday','utc_hour']
 CATEGORIES=['first_activity','second_activity']+CALENDAR
-
-
-def sha256(path):
-    with Path(path).open('rb') as source:return hashlib.file_digest(source,'sha256').hexdigest()
 
 
 def checked_features(frame):

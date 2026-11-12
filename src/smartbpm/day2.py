@@ -1,17 +1,12 @@
 ﻿"""Reproducible Day 2 pipeline with source fingerprints and output verification."""
 from dataclasses import asdict
-import hashlib
 import json
 from pathlib import Path
 import pandas as pd
 from smartbpm.dataset import load_event_log
+from smartbpm.io_utils import file_hash as sha256
 from smartbpm.exploration import describe_process, save_charts
 from smartbpm.preprocessing import Columns, inspect_xes_source, preprocess_events, quality_report
-
-
-def sha256(path):
-    with Path(path).open("rb") as source:
-        return hashlib.file_digest(source, "sha256").hexdigest()
 
 
 def write_json(path, value):

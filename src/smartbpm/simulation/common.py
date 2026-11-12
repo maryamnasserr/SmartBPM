@@ -1,20 +1,8 @@
 """Small serialization/provenance utilities, with no ML/model dependencies."""
-import hashlib
 import json
 from pathlib import Path
 
-
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
-
-
-def digest(value):
-    return hashlib.sha256(canonical(value).encode()).hexdigest()
-
-
-def file_hash(path):
-    with Path(path).open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+from smartbpm.io_utils import canonical, digest, file_hash  # noqa: F401  (re-exported for simulation modules)
 
 
 def write_json(path, value):

@@ -1,5 +1,4 @@
 """Deterministic, bounded retrieval from verified analytics; no semantic/vector search."""
-import hashlib
 import json
 from pathlib import Path
 
@@ -7,7 +6,7 @@ import pandas as pd
 
 from smartbpm.dashboard import C, load_dashboard_events, prepare_dashboard
 from smartbpm.process_mining import discover_transitions, variant_performance
-from smartbpm.ml_training import sha256
+from smartbpm.io_utils import canonical, digest as fingerprint, file_hash as sha256
 
 VERSION = '13-15.1'
 LIMITATIONS = [
@@ -16,14 +15,6 @@ LIMITATIONS = [
     'Endpoints may be censored; timestamp ties retain source order.',
     'Proposed scenarios are hypothetical, not measured improvements.',
 ]
-
-
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
-
-
-def fingerprint(value):
-    return hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
 
 
 def evidence_id(body):

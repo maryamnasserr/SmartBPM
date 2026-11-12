@@ -1,5 +1,4 @@
 """Reproduce Days 7-8 exports. No model fitting; original logs are read-only."""
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -11,11 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from smartbpm.ml_features import (build_dataset, feature_dictionary, audit_leakage,
     fit_preprocessor, transform_features, validate_schema, FEATURES)
-
-
-def digest(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream,'sha256').hexdigest()
+from smartbpm.io_utils import file_hash as digest
 
 
 def balance(frame):

@@ -1,9 +1,10 @@
 """Strict local corpus loading. No document execution, downloads or event-log reads."""
-import hashlib
 import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
+
+from smartbpm.io_utils import canonical, digest, reject_duplicate_keys
 
 DOMESTIC_SCOPES = frozenset({'domestic', 'declarations_general', 'dataset_general', 'challenge_general'})
 SCOPES = DOMESTIC_SCOPES | {'international_and_permit', 'repository_index'}
@@ -16,22 +17,8 @@ class KnowledgeError(ValueError):
     """A safe, actionable local knowledge error."""
 
 
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
-
-
-def digest(value):
-    return hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
-
-
 def strict_json(text):
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise KnowledgeError('Duplicate JSON key in knowledge data')
-            result[key] = value
-        return result
+    pairs = reject_duplicate_keys(KnowledgeError('Duplicate JSON key in knowledge data'))
     try:
         value = json.loads(text, object_pairs_hook=pairs,
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))

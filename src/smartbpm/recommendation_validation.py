@@ -4,7 +4,8 @@ import re
 
 from jsonschema import Draft202012Validator
 
-from smartbpm.recommendation_evidence import canonical, validate_package
+from smartbpm.io_utils import canonical, reject_duplicate_keys
+from smartbpm.recommendation_evidence import validate_package
 from smartbpm.recommendation_llm import output_schema
 
 from smartbpm.interventions_catalog import CATALOGUE
@@ -21,13 +22,7 @@ class RecommendationError(ValueError):
 def parse_output(text):
     if not isinstance(text, str) or len(text) > 50_000:
         raise RecommendationError('Output is missing or too large')
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise RecommendationError('Duplicate JSON key')
-            result[key] = value
-        return result
+    pairs = reject_duplicate_keys(RecommendationError('Duplicate JSON key'))
     try:
         value = json.loads(text, object_pairs_hook=pairs,
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
