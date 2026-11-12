@@ -10,6 +10,7 @@
 ## Bibliographic entries
 - S2: van Dongen, B. F. (Creator), *BPI Challenge 2020: Domestic Declarations*, 4TU.Centre for Research Data, 26 March 2020. DOI: 10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5.
 - S4: W. van Bakel, R. M. Hulscher, M. Klijs, and M. Sturm, *Following the money: An exploratory research into the process for international declarations using process mining*, BPI Challenge 2020 submission, Utrecht University, 2020. Confirm formal publication metadata before assigning an IEEE bibliography entry.
+  Source URL: https://icpmconference.org/2020/wp-content/uploads/sites/4/2020/10/ICPM_2020_paper_98.pdf. The local copy `SmartBPM_RAG_Codex_Starter/reference_only/ICPM_2020_paper_98.pdf` (1,079,571 bytes) is kept on disk but **not tracked in git** (third-party redistribution rights unconfirmed); download it from the URL above.
 - S1/S3: Cite the organization/repository and stable URL; record retrieval date when using in the thesis.
 
 ## Scope hierarchy

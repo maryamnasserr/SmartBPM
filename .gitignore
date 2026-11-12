@@ -112,3 +112,7 @@ $RECYCLE.BIN/
 /outputs/reports/**/browser/profile_*/
 /outputs/checkpoints/
 *.dmp
+
+# Third-party paper kept locally only (redistribution rights unconfirmed); source URL in
+# SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/01_SOURCE_REGISTER.md
+/SmartBPM_RAG_Codex_Starter/reference_only/*.pdf
