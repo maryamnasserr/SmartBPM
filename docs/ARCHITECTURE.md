@@ -188,7 +188,7 @@ Details: [archive/DAYS30_32_WORKFLOW.md](archive/DAYS30_32_WORKFLOW.md),
 - **Persistence:** the only database is SQLite (recommendations and reviews). Everything else is Parquet, JSON or
   joblib under `data/processed/` and `outputs/`. Generated data is git-ignored; see `scripts/README.md` to
   regenerate it.
-- **Tests:** `tests/` holds 345 tests: 344 run by default, plus 1 `locked` test that is skipped. They include
+- **Tests:** `tests/` holds 344 tests: 343 run by default, plus 1 `locked` test that is skipped. They include
   - synthetic known-answer tests;
   - real-data integration tests (`integration` marker);
   - Streamlit AppTest UI tests, including a sweep over all 12 sections (`tests/test_app_pages.py`);
