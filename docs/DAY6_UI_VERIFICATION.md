@@ -39,7 +39,7 @@ Tests cover existing Day 1-5 analytics and fingerprints, DFG count conservation,
 
 ## Browser verification
 
-Actual dedicated headless Microsoft Edge opened the running app through local CDP. `scripts/archive/verify_day6_browser.py` exercises Main/Detailed modes, all frequencies against the saved validated transition table, activity selection, real wheel zoom/drag pan, filter/reset controls, empty state, research-page navigation and 390px mobile sizing. Live ECharts data, rather than a screenshot alone, is inspected. Screenshots under outputs/reports/browser_checks/day6 are verification evidence; they were opened for visual inspection. Latest results are recorded in verification.json and summarized below.
+Actual dedicated headless Microsoft Edge opened the running app through local CDP. `scripts/archive/verify_day6_browser.py` exercises Main/Detailed modes, all frequencies against the saved validated transition table, activity selection, real wheel zoom/drag pan, filter/reset controls, empty state, research-page navigation and 390px mobile sizing. Live ECharts data, rather than a screenshot alone, is inspected. Screenshots under docs/archive/screenshots/day6 are verification evidence; they were opened for visual inspection. Latest results are recorded in verification.json and summarized below.
 
 During development actual browser bounding-box checks caught small horizontal node overlaps in the detailed graph. Detailed-box widths were reduced and checked again. The main view initially clipped endpoints with full-graph zoom, so main/full zoom settings were separated. A verification-helper selector assumed role=slider, whereas this installed Streamlit uses input[type=range]; the helper was corrected. No application warning was suppressed.
 

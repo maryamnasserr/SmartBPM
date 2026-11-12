@@ -174,7 +174,7 @@ Historical evidence references point to transition, performance-investigation an
 - `tests/test_advanced_xai.py`, updated predictive integration in `tests/test_ml_training.py`.
 - `outputs/models/day11_12`: all six pipelines, separate selected pipeline, schema, hashed manifest, training background, six-model validation predictions, full comparison/calibration/search/fidelity report and permutation values.
 - `outputs/reports/day11_12_*`: human-readable comparison CSV, repeat-level importance/separate-seed results, evidence JSON, runtime/protected hashes and independent audit.
-- `outputs/reports/browser_checks/day11_12`: browser verification JSON, desktop/mobile screenshots and verified downloaded evidence.
+- `docs/archive/screenshots/day11_12`: browser verification JSON, desktop/mobile screenshots and verified downloaded evidence.
 
 Versioned v1 artifacts remain under `outputs/models/day9_10`. Rerunning v2 replaces its own derived artifacts only. Joblib loading is intended for trusted locally generated artifacts, with manifest/data integrity checks; it is not an external model-upload interface.
 

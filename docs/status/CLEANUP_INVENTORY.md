@@ -226,7 +226,7 @@ See `simulation/repeat_scenario.py:26-27` and `:272-288`.
 | `outputs/reports/{day13_15,day17_24}/verified_evidence.json`, `day33/smartbpm_verified_evidence.json` | yes | Three dated evidence snapshots | Day docs | **Archive** with their day reports |
 | `outputs/reports/day13_15/MOCK_generation.json` | yes | Labelled mock fixture | `evaluate_recommendations.py` docs | **Keep** |
 | `outputs/reports/*.csv/*.png/*.json` (Day 2 / Day 6 exploration, e.g. `case_summary.csv` 1.8 MB) | yes | Produced by `run_day2.py` and `run_day6.py` | `tests/test_dashboard.py`, `test_process_mining.py`, `test_performance.py`, `test_scenario_workflow.py` (`preprocessing_report.json`, `initial_eda_summary.json`, `day6_target_definition.json`, `day7_8_*.json`) | **Keep** |
-| `outputs/reports/browser_checks/**` (58 tracked files, 11 MB screenshots/logs) | yes | Old browser evidence | Day docs | **Archive** (or keep for thesis figures; decision) |
+| `docs/archive/screenshots/**` (58 tracked files, 11 MB screenshots/logs) | yes | Old browser evidence | Day docs | **Archive** (or keep for thesis figures; decision) |
 | `outputs/simulations/{baseline,latest_validation,trace_baseline}/`, `outputs/models/day9_10/`, `outputs/models/day11_12/` | no (ignored) | Live artifacts | `app.py` pages, `tests/test_simulation.py`, `test_trace_baseline.py`, `test_ml_training.py`, `test_advanced_xai.py` | **Keep. Do not touch** |
 | `outputs/recommendations/recommendations.sqlite3` | no (ignored) | Production DB: 2 generations (1 real Groq, 1 mock) plus reviews | AI Recommendations, Scenario Comparison | **Keep. Do not touch** |
 | `outputs/recommendations/day32_isolated_verification.sqlite3` | no | Isolated review DB | `verify_day32_workflow.py` | Keep / archive locally |
@@ -334,6 +334,6 @@ remains the reproducible path, and the README must say that.
 | D5 | Regenerating stale scenario exports overwrites tracked thesis evidence. Archive the old ones first? | The thesis text may cite numbers from `day30_32/scenario_comparison.json`; the closed-form Δmean should be unchanged |
 | D6 | `verify_day32_workflow.py` without `--isolated-review` overwrites `outputs/reports/day30_32/scenario_comparison.json` | Do not run it until D5 is settled |
 | D7 | Keep `SmartBPM_RAG_Codex_Starter/reference_only/ICPM_2020_paper_98.pdf` tracked? | Third-party PDF in the repository; check redistribution rights |
-| D8 | `outputs/reports/browser_checks/` screenshots (11 MB tracked): archive, or keep as thesis figures? | Affects repository size and the docs' image links |
+| D8 | `docs/archive/screenshots/` screenshots (11 MB tracked): archive, or keep as thesis figures? | Affects repository size and the docs' image links |
 | D9 | Delete `outputs/checkpoints/*.zip` (pre-git snapshots)? | Superseded by git tags, but they are the only copies of pre-`deda39c` states if anything was never committed |
 | D10 | The deselected `test_actual_dataset_and_exports` reads test-partition rows: keep it deselected permanently, or mark it `@pytest.mark.locked_test` so the default run skips it? | Today it fails the locked-test rule whenever someone runs a bare `pytest` |

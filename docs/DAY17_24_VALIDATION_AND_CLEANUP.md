@@ -153,7 +153,7 @@ Conclusion: baseline execution is ready for investigation, but not validated for
 | `python -m pip check` | **No broken requirements found** |
 | `python scripts/archive/audit_provider_cleanup.py` | **No retired-provider runtime/config references**; installed provider packages absent |
 
-Commands use `.venv/Scripts/python.exe` from the project root. Browser startup initially needed a permitted local-server/browser execution context; the final isolated run succeeded. Evidence is `outputs/reports/browser_checks/day17_24/verification.json` and its two screenshots. This is a browser smoke check, not a complete accessibility audit or user study. The temporary browser profile was removed after the dedicated processes stopped; the main development server and user browser profile were not modified.
+Commands use `.venv/Scripts/python.exe` from the project root. Browser startup initially needed a permitted local-server/browser execution context; the final isolated run succeeded. Evidence is `docs/archive/screenshots/day17_24/verification.json` and its two screenshots. This is a browser smoke check, not a complete accessibility audit or user study. The temporary browser profile was removed after the dedicated processes stopped; the main development server and user browser profile were not modified.
 
 ## Files changed in this stage
 

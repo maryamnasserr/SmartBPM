@@ -58,7 +58,7 @@ AppTest emits a known bare-mode `missing ScriptRunContext` logging warning when 
 
 ## Page and interaction coverage
 
-The actual application was opened in headless Microsoft Edge through its browser debugging interface, rather than relying solely on Streamlit AppTest. Desktop viewport: 1440×1100. Simulated mobile viewport: 390×844. Page screenshots and machine-readable results are under `outputs/reports/browser_checks/uat/`.
+The actual application was opened in headless Microsoft Edge through its browser debugging interface, rather than relying solely on Streamlit AppTest. Desktop viewport: 1440×1100. Simulated mobile viewport: 390×844. Page screenshots and machine-readable results are under `docs/archive/screenshots/uat/`.
 
 | Page | Checks |
 |---|---|
@@ -75,7 +75,7 @@ The actual application was opened in headless Microsoft Edge through its browser
 
 **Final supplemental browser run passed.** Checked frequency filtering to an empty graph while retaining underlying KPIs, maximum edge count, activity focus, Detailed-mode bypass, edge-frequency labels, empty/reselected variant comparisons and actual mobile sidebar navigation. A separate full-cohort CSV download was read back: 10,500 unique case rows and event_count sum 56,437. Supplemental rendered exceptions: zero. Detailed graphs with frequency labels remain crowded; inspected desktop/mobile graph screenshots demonstrate why zoom/pan or hidden labels can be needed.
 
-Final evidence: `outputs/reports/browser_checks/uat/verification.json`, `controls_verification.json`, desktop/mobile page PNGs, `graph_frequency_labels.png`, `graph_mobile.png`, eight main CSV exports under `downloads/`, and the full-cohort summary under `control_downloads/`. Screenshots were directly inspected for the principal page/graph layouts and mobile presentation. Final results are authoritative; intermediate failure captures are retained separately under `intermediate_attempts/`.
+Final evidence: `docs/archive/screenshots/uat/verification.json`, `controls_verification.json`, desktop/mobile page PNGs, `graph_frequency_labels.png`, `graph_mobile.png`, eight main CSV exports under `downloads/`, and the full-cohort summary under `control_downloads/`. Screenshots were directly inspected for the principal page/graph layouts and mobile presentation. Final results are authoritative; intermediate failure captures are retained separately under `intermediate_attempts/`.
 
 Consolidated status: `outputs/reports/uat_verification_summary.json`. Final source hashes were rechecked after QA, server health returned `ok`, the temporary browser profile was removed, and retained browser evidence occupies 6,500,698 bytes (about 6.2 MiB).
 

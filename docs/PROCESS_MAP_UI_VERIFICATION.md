@@ -28,7 +28,7 @@ Nodes are observed activity labels; arrows are directly consecutive events in th
 
 ## PNG audit and reproducibility
 
-No primary dashboard visualization reads saved PNGs. Static exports originate in exploration.save_charts through the explicit Day 2 workflow. Future Day 2 figures are organized under outputs/reports/figures; --no-figures skips them. Historical root-level charts, raw XES, processed Parquet and validated reports remain preserved. Routine dashboard interactions create no PNGs. Browser screenshots are verification evidence under outputs/reports/browser_checks/process_map, not visualization inputs.
+No primary dashboard visualization reads saved PNGs. Static exports originate in exploration.save_charts through the explicit Day 2 workflow. Future Day 2 figures are organized under outputs/reports/figures; --no-figures skips them. Historical root-level charts, raw XES, processed Parquet and validated reports remain preserved. Routine dashboard interactions create no PNGs. Browser screenshots are verification evidence under docs/archive/screenshots/process_map, not visualization inputs.
 
 ## Automated verification
 
@@ -36,7 +36,7 @@ Commands executed with the project .venv Python:
 
 - `python -B -m pytest -q`: **82 passed, zero failed**, one optional PM4Py importer-acceleration warning, 154.97 seconds.
 - `python -B -m pip check`: **No broken requirements found**.
-- `python -B scripts/archive/verify_process_map_ui.py`: actual dedicated headless Edge/CDP verification; evidence and screenshots saved in outputs/reports/browser_checks/process_map.
+- `python -B scripts/archive/verify_process_map_ui.py`: actual dedicated headless Edge/CDP verification; evidence and screenshots saved in docs/archive/screenshots/process_map.
 
 Regression coverage includes independently expected DFG counts, readable/original labels, edge filtering and count preservation, false-edge rejection, singleton/hidden-edge isolation, selected activity statistics, complete activity inventory, layout spacing/aspect and Streamlit controls including all edges and empty threshold. Existing Day 1-5 tests and historical data fingerprints pass. A date-widget warning cleanup caused three failures during development and was fully reverted before the final passing run.
 
