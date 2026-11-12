@@ -48,7 +48,7 @@ Elapsed duration is the last minus first observed timestamp, including waiting a
 
 `tests/test_dashboard.py` checks whole-case filtering, date/duration inclusivity, empty selections, attribute preservation, Parquet validation, chart data, input immutability, original dataset fingerprints and real Streamlit execution with AppTest. AppTest navigates every view and exercises activity/resource/date/duration filters, empty selections and reset.
 
-A separate real-browser check uses a hidden headless Edge instance and Chrome DevTools Protocol through the installed websockets dependency. It is not required to run the app. `scripts/verify_dashboard_browser.py` expects the app at 127.0.0.1:8501 and a dedicated browser debug session on port 9222. It verifies real DOM totals, eight chart views across navigation, pointer drag zoom, keyboard duration filtering, reset, mobile width and absence of rendered exceptions. It does not install or launch browsers itself.
+A separate real-browser check uses a hidden headless Edge instance and Chrome DevTools Protocol through the installed websockets dependency. It is not required to run the app. `scripts/archive/verify_dashboard_browser.py` expects the app at 127.0.0.1:8501 and a dedicated browser debug session on port 9222. It verifies real DOM totals, eight chart views across navigation, pointer drag zoom, keyboard duration filtering, reset, mobile width and absence of rendered exceptions. It does not install or launch browsers itself.
 
 Evidence: outputs/reports/dashboard_browser_verification.json; dashboard_desktop.png; dashboard_activities.png; dashboard_variants.png; dashboard_mobile.png. Screenshots are verification/documentation outputs, never analytical chart inputs.
 

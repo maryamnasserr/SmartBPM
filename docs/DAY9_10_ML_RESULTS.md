@@ -153,7 +153,7 @@ New reusable modules:
 - `src/smartbpm/ml_training.py`: strict feature schema, frozen development loader, sklearn pipelines, limited comparison, prediction, exact explanations and artifact persistence/verification.
 - `src/smartbpm/ml_evaluation.py`: metrics, fixed-grid threshold selection and ROC/PR/reliability diagnostics.
 - `src/smartbpm/ui_predictive.py`: cached, read-only model/validation workbench; no fitting/test evaluation.
-- `scripts/run_day9_10.py`, `scripts/verify_ml_artifacts.py`, `scripts/verify_predictive_browser.py`, `tests/test_ml_training.py`.
+- `scripts/run_day9_10.py`, `scripts/verify_ml_artifacts.py`, `scripts/archive/verify_predictive_browser.py`, `tests/test_ml_training.py`.
 
 Saved model folder `outputs/models/day9_10/`:
 

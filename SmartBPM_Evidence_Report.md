@@ -521,7 +521,7 @@ Its content is **identical** to the `pip freeze` output in Step 1 (verified with
 | joblib | req, lock | 1.6.0 | ml_training, ml_advanced | model persistence | essential runtime |
 | python-dotenv | no | no | none (`.env` is **not** loaded; README says so) | — | absent |
 | jsonschema | req, lock | 4.26.0 | recommendation_evidence, recommendation_validation, recommendation_repository; tests | JSON Schema 2020-12 validation | essential runtime |
-| requests | req, lock | 2.34.2 | `recommendation_llm.py::GroqAdapter`, `scripts/verify_day29_groq.py`, tests (monkeypatched) | Groq HTTPS transport | essential runtime (LLM feature) |
+| requests | req, lock | 2.34.2 | `recommendation_llm.py::GroqAdapter`, `scripts/archive/verify_day29_groq.py`, tests (monkeypatched) | Groq HTTPS transport | essential runtime (LLM feature) |
 | networkx | req, lock (pm4py dependency) | 3.7 | `process_mining_charts.py` | map layout | essential runtime |
 | threadpoolctl | req, lock (sklearn dependency) | 3.7.0 | `scripts/run_day11_12.py` | single-thread determinism | dev/repro script |
 | websockets | req, lock (streamlit dependency) | 17.3 | 15 `scripts/verify_*browser*.py` | CDP browser checks | dev/test |
@@ -919,7 +919,7 @@ Notes on the settings:
 - `LLMClient.generate` retries only on `RetryableProviderError`, which `GroqAdapter` never raises. **The Groq path makes no automatic retries.**
 
 ### 7.3 Environment variables (names only)
-- `GROQ_API_KEY` — read in `recommendation_llm.py::load_config`. Also checked in `scripts/manual/groq_smoke.py` and `scripts/verify_day29_groq.py`.
+- `GROQ_API_KEY` — read in `recommendation_llm.py::load_config`. Also checked in `scripts/manual/groq_smoke.py` and `scripts/archive/verify_day29_groq.py`.
 - `SMARTBPM_RECOMMENDATION_DB` — optional SQLite path override (`ui_recommendations.py::repository_for`, `scripts/run_recommendations.py`).
 - `.env` files are **not** loaded (no python-dotenv). `.env.example` documents the two names above.
 - Tests assert that the legacy names `SMARTBPM_LLM_API_KEY` and `OLLAMA_HOST` cannot activate a provider (`tests/test_recommendations.py::test_legacy_env_and_secrets_cannot_activate_provider`).

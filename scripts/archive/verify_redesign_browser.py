@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 from websockets.sync.client import connect
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 
 def main():
     target=next(p for p in json.load(urlopen('http://127.0.0.1:9222/json/list')) if p['type']=='page')

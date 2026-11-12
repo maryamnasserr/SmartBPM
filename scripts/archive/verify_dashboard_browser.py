@@ -9,7 +9,7 @@ import time
 from urllib.request import urlopen
 from websockets.sync.client import connect
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "outputs/reports"
 
 

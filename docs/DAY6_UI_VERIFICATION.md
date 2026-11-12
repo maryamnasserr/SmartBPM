@@ -39,7 +39,7 @@ Tests cover existing Day 1-5 analytics and fingerprints, DFG count conservation,
 
 ## Browser verification
 
-Actual dedicated headless Microsoft Edge opened the running app through local CDP. `scripts/verify_day6_browser.py` exercises Main/Detailed modes, all frequencies against the saved validated transition table, activity selection, real wheel zoom/drag pan, filter/reset controls, empty state, research-page navigation and 390px mobile sizing. Live ECharts data, rather than a screenshot alone, is inspected. Screenshots under outputs/reports/browser_checks/day6 are verification evidence; they were opened for visual inspection. Latest results are recorded in verification.json and summarized below.
+Actual dedicated headless Microsoft Edge opened the running app through local CDP. `scripts/archive/verify_day6_browser.py` exercises Main/Detailed modes, all frequencies against the saved validated transition table, activity selection, real wheel zoom/drag pan, filter/reset controls, empty state, research-page navigation and 390px mobile sizing. Live ECharts data, rather than a screenshot alone, is inspected. Screenshots under outputs/reports/browser_checks/day6 are verification evidence; they were opened for visual inspection. Latest results are recorded in verification.json and summarized below.
 
 During development actual browser bounding-box checks caught small horizontal node overlaps in the detailed graph. Detailed-box widths were reduced and checked again. The main view initially clipped endpoints with full-graph zoom, so main/full zoom settings were separated. A verification-helper selector assumed role=slider, whereas this installed Streamlit uses input[type=range]; the helper was corrected. No application warning was suppressed.
 
@@ -69,7 +69,7 @@ Final actual Edge run passed: main 7 links; detailed 39 links/17 nodes; every di
 
 ## Files created or modified
 
-Created src/smartbpm/performance.py, src/smartbpm/ui_performance.py, scripts/run_day6.py, scripts/verify_day6_browser.py, tests/test_performance.py, docs/DAY6_ML_PROBLEM_DEFINITION.md and this document. Updated app.py, src/smartbpm/ui_mining.py, src/smartbpm/process_mining_charts.py, tests/test_process_map_ui.py, README.md, PROCESS_MINING_METHODOLOGY.md and DEVELOPMENT_PROGRESS.md. Small artifacts: day6_candidate_targets.csv, day6_target_definition.json, day6_investigation.json and browser_checks/day6 verification JSON/screenshots. Historical verification script and earlier reports remain preserved.
+Created src/smartbpm/performance.py, src/smartbpm/ui_performance.py, scripts/run_day6.py, scripts/archive/verify_day6_browser.py, tests/test_performance.py, docs/DAY6_ML_PROBLEM_DEFINITION.md and this document. Updated app.py, src/smartbpm/ui_mining.py, src/smartbpm/process_mining_charts.py, tests/test_process_map_ui.py, README.md, PROCESS_MINING_METHODOLOGY.md and DEVELOPMENT_PROGRESS.md. Small artifacts: day6_candidate_targets.csv, day6_target_definition.json, day6_investigation.json and browser_checks/day6 verification JSON/screenshots. Historical verification script and earlier reports remain preserved.
 
 Day 6 acceptance criteria met for this local prototype. No model, LLM, recommendation engine or simulation was trained/implemented. Recommended Day 7: review the observational target and eligibility, confirm event-attribute availability, lock splits/features and implement interpretable baselines with leakage tests, known-positive separation and censoring/endpoint sensitivity. Day 7 awaits explicit approval.
 

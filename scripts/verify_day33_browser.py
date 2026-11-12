@@ -3,12 +3,16 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 import time
 from urllib.request import build_opener, ProxyHandler
 
 import pandas as pd
 from websockets.sync.client import connect
-import verify_uat_browser as base
+
+# The shared Edge/Chromium CDP helper was archived with the older browser checks.
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'archive'))
+import verify_uat_browser as base  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -36,7 +36,7 @@ Commands executed with the project .venv Python:
 
 - `python -B -m pytest -q`: **82 passed, zero failed**, one optional PM4Py importer-acceleration warning, 154.97 seconds.
 - `python -B -m pip check`: **No broken requirements found**.
-- `python -B scripts/verify_process_map_ui.py`: actual dedicated headless Edge/CDP verification; evidence and screenshots saved in outputs/reports/browser_checks/process_map.
+- `python -B scripts/archive/verify_process_map_ui.py`: actual dedicated headless Edge/CDP verification; evidence and screenshots saved in outputs/reports/browser_checks/process_map.
 
 Regression coverage includes independently expected DFG counts, readable/original labels, edge filtering and count preservation, false-edge rejection, singleton/hidden-edge isolation, selected activity statistics, complete activity inventory, layout spacing/aspect and Streamlit controls including all edges and empty threshold. Existing Day 1-5 tests and historical data fingerprints pass. A date-widget warning cleanup caused three failures during development and was fully reverted before the final passing run.
 
@@ -48,7 +48,7 @@ Three local Python preparation-plus-inspection samples: median 0.521 s for main 
 
 ## Files and limits
 
-New reusable process_map_data.py, regression tests/test_process_map_ui.py and scripts/verify_process_map_ui.py; updated process_mining_charts.py, ui_mining.py, day2.py, scripts/run_day2.py, mining/Day 2 tests and documentation. Application text encoding was normalized while preserving existing filter behavior.
+New reusable process_map_data.py, regression tests/test_process_map_ui.py and scripts/archive/verify_process_map_ui.py; updated process_mining_charts.py, ui_mining.py, day2.py, scripts/run_day2.py, mining/Day 2 tests and documentation. Application text encoding was normalized while preserving existing filter behavior.
 
 Dense full graphs still have arrow crossings; optional edge labels can overlap, so hover is the default. Pan/zoom and focus are necessary on small screens. Browser coverage is desktop Edge with simulated mobile sizing, not every device/browser. Activity selection uses the linked selector, not node clicks. No deployment or Day 6 work performed.
 

@@ -105,7 +105,7 @@ The cleanup audit was rerun: no retired-provider references in active source/con
 - `app.py`: replaced malformed question-mark journey separators with readable arrows/separators; navigation/calculations retained.
 - `scripts/run_trace_baseline.py`: explicit artifact preparation CLI.
 - `scripts/verify_training_reproducibility.py`: real-data repeated-fit and saved-output verification without artifact replacement.
-- `scripts/verify_baseline_browser.py`: running-server navigation, interactions, simulation/export and layout checks.
+- `scripts/archive/verify_baseline_browser.py`: running-server navigation, interactions, simulation/export and layout checks.
 - `scripts/start_localhost.ps1`: existing-environment hidden server launch, available-port selection, health verification and launch metadata/logs.
 - `tests/test_trace_baseline.py`: calibration, sampling, invalid inputs, reproducibility, artifact integrity, no-holdout/no-intervention guards, missing-state and actual UI tests.
 - `tests/test_simulation.py`: explicitly selects the legacy model before testing its preserved behavior.
@@ -149,7 +149,7 @@ The initial browser runs exposed a genuine local-server ambiguity: an older proc
 
 ### Verified browser and final runtime result
 
-`.\.venv\Scripts\python.exe scripts/verify_baseline_browser.py --url http://localhost:8502 --cdp-port 9233` ? **PASS**. Actual browser checks covered Overview/source totals; Process Discovery/map; real case-ID search; Performance Analysis; Predictive Analytics/saved evaluation; model-data methodology; unavailable AI with real evidence loading; complete-history baseline; legacy model; and returning to the custom run.
+`.\.venv\Scripts\python.exe scripts/archive/verify_baseline_browser.py --url http://localhost:8502 --cdp-port 9233` ? **PASS**. Actual browser checks covered Overview/source totals; Process Discovery/map; real case-ID search; Performance Analysis; Predictive Analytics/saved evaluation; model-data methodology; unavailable AI with real evidence loading; complete-history baseline; legacy model; and returning to the custom run.
 
 A real custom run used **100 synthetic cases, seed 123 and two replications**. All six comparison tabs loaded. Downloaded JSON identified the correct model, validation partition, case count and replication count. Downloaded synthetic CSV contained 100 synthetic case IDs and exactly the event count recorded for the first replication. Custom results survived switching to the legacy model and back. Layout checks at **1366x768** and **1920x1080** found no document overflow or Streamlit exceptions.
 

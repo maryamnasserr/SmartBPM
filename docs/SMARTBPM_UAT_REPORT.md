@@ -4,7 +4,7 @@ Verification date: 20 October 2026 (Africa/Cairo). Scope: existing Days 1–8, b
 
 ## Independent data verification
 
-`scripts/audit_uat_data.py` reads the raw XES with Python's XML parser and independently computes sequences, directed pairs and elapsed durations with Pandas and Counter. It does not import SmartBPM analytical modules. The raw case/activity/timestamp rows match the cleaned Parquet in source order. Original and cleaned file hashes still match the Day 2 provenance report.
+`scripts/archive/audit_uat_data.py` reads the raw XES with Python's XML parser and independently computes sequences, directed pairs and elapsed durations with Pandas and Counter. It does not import SmartBPM analytical modules. The raw case/activity/timestamp rows match the cleaned Parquet in source order. Original and cleaned file hashes still match the Day 2 provenance report.
 
 | Measurement | Independently verified result |
 |---|---:|
@@ -44,7 +44,7 @@ Evidence: `outputs/reports/uat_data_audit.json`. Independent audit execution mea
 | Ambiguous Event-2 “eligible” wording | Performance Investigation called 10,366 cases eligible while ML Preparation showed 9,536 unresolved cases. Both calculations were correct but the different cohorts were easy to confuse. | Label 10,366 as Event-2 snapshots, explain known-positive/overlap inclusion and direct users to the final ML Preparation cohort. Distinguish Day 6 candidate resource/role features from primary features. |
 | Unclear filter time semantics | Case-start date window ends in 2018 while retained cases can have events in 2019. This is correct complete-case filtering. | Add date/duration help text explaining case-start selection, complete histories and elapsed versus active time. |
 
-Source dataset and research methodology were preserved. Changed application files: `app.py`, `src/smartbpm/ui_performance.py`. Regression coverage: `tests/test_uat.py`; existing performance assertions and `scripts/verify_day6_browser.py` were updated for the clearer label.
+Source dataset and research methodology were preserved. Changed application files: `app.py`, `src/smartbpm/ui_performance.py`. Regression coverage: `tests/test_uat.py`; existing performance assertions and `scripts/archive/verify_day6_browser.py` were updated for the clearer label.
 
 ## Automated checks
 

@@ -10,7 +10,7 @@ import pandas as pd
 from websockets.sync.client import connect
 import verify_uat_browser as base
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'outputs/reports/browser_checks/day11_12'
 
 

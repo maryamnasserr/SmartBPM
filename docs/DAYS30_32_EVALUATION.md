@@ -82,7 +82,7 @@ Differences are proposed scenario minus baseline. Intervals are paired t-based M
 - src/smartbpm/ui_performance.py
 - src/smartbpm/prompts/process_analyst_v1.txt
 - scripts/verify_day32_workflow.py (new)
-- scripts/verify_baseline_browser.py
+- scripts/archive/verify_baseline_browser.py
 - tests/test_scenario_workflow.py (new)
 - docs/GROQ_INTEGRATION.md
 - docs/DAYS30_32_WORKFLOW.md (new)

@@ -3,7 +3,7 @@ import importlib.metadata as metadata
 import json
 from pathlib import Path
 import re
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 # Tokens are intentionally present here as inspection criteria, never configuration.
 PATTERN=re.compile(r'ollama|langchain_ollama|ChatOllama|OllamaLLM|SMARTBPM_LLM_PROVIDER|SMARTBPM_LLM_MODEL|OLLAMA_HOST|localhost:11434|/api/generate|/api/chat|qwen3',re.I)
 

@@ -75,7 +75,7 @@ Commands executed from C:\Users\Maryam Nasser\Desktop\SmartBPM with the .venv Py
 - After reset/readability refinements, dashboard/mining tests: 30 passed in 68.12 s.
 - Final full-suite result after all fixes: **72 passed, 0 failed, 1 optional PM4Py warning in 116.95 s**. Dependency check: **No broken requirements found**.
 - python -B scripts/benchmark_dashboard.py: generated the measured runtime report; AppTest emitted its bare-mode ScriptRunContext setup warning, with all timed app runs free of exceptions.
-- python -B scripts/verify_day4_5_browser.py: final real-browser checks passed, including actual downloaded CSV comparison.
+- python -B scripts/archive/verify_day4_5_browser.py: final real-browser checks passed, including actual downloaded CSV comparison.
 - python -B -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8501 --server.fileWatcherType none: application started and served HTTP 200 /_stcore/health. Restarted the owned verification server after module changes to ensure the browser used current code.
 
 Tests use independent small-log oracles for edges/gaps, timestamp ties, self-loops, singleton/empty logs, case boundaries, no false path bridging, variants/durations, repeated labels, invalid inputs, exact exports and lazy charts. Real integration tests check original counts, historical equivalence, cohort consistency and process-map state. Original raw/Parquet fingerprints are checked against Day 2.

@@ -10,7 +10,7 @@ Changes: explicit new-versus-reused UI messages; immediate proposal-counter refr
 
 **BLOCKED, not verified live.** No GROQ_API_KEY was available in the execution process, Windows user environment or machine environment; no local .env existed. Streamlit AppTest loaded actual verified evidence and clicked Generate recommendations. The page displayed the safe missing-key error, had zero UI exceptions, made zero API requests, and saved no live recommendation. Existing storage contained only one mock generation. Therefore there is no actual Groq recommendation whose semantic quality can be claimed verified.
 
-outputs/reports/day29/live_verification.json records this result. scripts/verify_day29_groq.py can be run once after configuring the backend environment. It drives the real page using Streamlit's testing runtime, allows at most one live request, and tests reuse only after success. It is not a standalone prompt demo or a browser-session live verification.
+outputs/reports/day29/live_verification.json records this result. scripts/archive/verify_day29_groq.py can be run once after configuring the backend environment. It drives the real page using Streamlit's testing runtime, allows at most one live request, and tests reuse only after success. It is not a standalone prompt demo or a browser-session live verification.
 
 ## 3. Saved-result reuse
 
@@ -45,8 +45,8 @@ Compact specifications contain the recommendation/evidence identifiers, dataset 
 - src/smartbpm/simulation_interventions.py (new)
 - tests/test_groq_integration.py
 - tests/test_day29.py (new)
-- scripts/verify_baseline_browser.py
-- scripts/verify_day29_groq.py (new)
+- scripts/archive/verify_baseline_browser.py
+- scripts/archive/verify_day29_groq.py (new)
 - docs/GROQ_INTEGRATION.md
 - docs/DAY29_VERIFICATION.md (new)
 - README.md

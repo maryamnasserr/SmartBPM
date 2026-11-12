@@ -26,7 +26,7 @@ From the repository root, using the existing Python 3.12 environment:
 - `outputs/reports/day7_8_runtime.json`: measurements, sizes and unchanged source hashes.
 - `src/smartbpm/ui_ml.py`, `app.py`: read-only ML Preparation navigation section; preparation statistics use the frozen full dataset and are explicitly independent of cohort filters.
 - `tests/test_ml_features.py`: synthetic known-answer, mutation, corruption, reproducibility and actual-data integration tests.
-- `scripts/verify_ml_browser.py`: actual Edge CDP smoke verification; uses Streamlit port 8503 and Edge debugging port 9223.
+- `scripts/archive/verify_ml_browser.py`: actual Edge CDP smoke verification; uses Streamlit port 8503 and Edge debugging port 9223.
 
 Generated processed datasets are ignored by the existing `.gitignore`; regenerate them locally rather than assuming a clone contains them. Reports contain source case identifiers for auditing and should be handled as research data.
 

@@ -6,7 +6,7 @@ import time
 from urllib.request import urlopen
 from websockets.sync.client import connect
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'outputs/reports/browser_checks/uat'
 PAGES={'Overview':'Time across the observed process','Activities & resources':'What happens, and who is recorded?',
        'Variants & repetition':'Paths and repeated work','Case boundaries':'First and last observed activities',

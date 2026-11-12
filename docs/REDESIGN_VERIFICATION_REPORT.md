@@ -24,9 +24,9 @@ Historical views now explain cases, events, paths, chart populations and their i
 
 Source: `data/raw/DomesticDeclarations.xes`. `dataset.py` uses PM4Py to flatten trace attributes; `preprocessing.py` rejects invalid required fields and naive timestamps, normalizes aware timestamps to UTC, preserves all records, and orders by case, timestamp and original source position. The processed Parquet is validated again by `dashboard.load_dashboard_events`. `exploration.describe_process` produces the same summary/table payloads used by KPI cards and dashboard figures. Filters retain whole case histories.
 
-Executed `scripts/audit_uat_data.py`: independent XML records matched processed case/activity/timestamp values in original source order; source and processed fingerprints matched the preprocessing manifest. It independently rebuilt activity sequences, transitions, ML prefix features, temporal splits, overlap exclusions, training-only preprocessing statistics and the duration threshold. Results are in `outputs/reports/uat_data_audit.json`.
+Executed `scripts/archive/audit_uat_data.py`: independent XML records matched processed case/activity/timestamp values in original source order; source and processed fingerprints matched the preprocessing manifest. It independently rebuilt activity sequences, transitions, ML prefix features, temporal splits, overlap exclusions, training-only preprocessing statistics and the duration threshold. Results are in `outputs/reports/uat_data_audit.json`.
 
-Executed `scripts/audit_redesign_metrics.py`: 21 checks passed. Its source is raw XML, independent of application aggregation. Per-metric definitions, independent results, frontend payload values and PASS/FAIL status are recorded in `outputs/reports/redesign_metric_verification.json`.
+Executed `scripts/archive/audit_redesign_metrics.py`: 21 checks passed. Its source is raw XML, independent of application aggregation. Per-metric definitions, independent results, frontend payload values and PASS/FAIL status are recorded in `outputs/reports/redesign_metric_verification.json`.
 
 | Metric | Independent result | Dashboard result | Status |
 |---|---:|---:|---|
@@ -68,8 +68,8 @@ Advanced controls are collapsed and labelled Filter declarations. Defaults inclu
 - `src/smartbpm/ui_case.py`: real declaration search, history, gap calculations, comparison, interpretation and exports.
 - `src/smartbpm/ui_performance.py`: corrected stale implementation-status text.
 - `src/smartbpm/ui_simulation.py`: explicit simulated KPI labels and unavailable-intervention warning.
-- `scripts/audit_redesign_metrics.py`: independent raw-XML comparison to dashboard payloads.
-- `scripts/verify_redesign_browser.py`: rerunnable desktop/laptop rendered-browser smoke checks (execution blocked by the local CDP connection).
+- `scripts/archive/audit_redesign_metrics.py`: independent raw-XML comparison to dashboard payloads.
+- `scripts/archive/verify_redesign_browser.py`: rerunnable desktop/laptop rendered-browser smoke checks (execution blocked by the local CDP connection).
 - `tests/test_redesign.py`: five-page journey, real ID search, empty/reset state and tied/repeated event preservation.
 - Existing UI tests: navigation updated to exercise retained functionality through its new main page and subsection.
 - `outputs/reports/redesign_metric_verification.json` and refreshed UAT report: executed numerical evidence.
@@ -84,8 +84,8 @@ The existing simulation implements baseline validation only. Improved interventi
 
 | Command | Result |
 |---|---|
-| `.\.venv\Scripts\python.exe scripts/audit_uat_data.py` | PASS: source records, fingerprints, transitions and ML cohort/features |
-| `.\.venv\Scripts\python.exe scripts/audit_redesign_metrics.py` | PASS: 21 independent source/dashboard metric checks |
+| `.\.venv\Scripts\python.exe scripts/archive/audit_uat_data.py` | PASS: source records, fingerprints, transitions and ML cohort/features |
+| `.\.venv\Scripts\python.exe scripts/archive/audit_redesign_metrics.py` | PASS: 21 independent source/dashboard metric checks |
 | `.\.venv\Scripts\python.exe scripts/verify_ml_artifacts.py` | PASS: four baseline model families, independent scores and training preprocessing |
 | `.\.venv\Scripts\python.exe scripts/verify_advanced_artifacts.py` | PASS: six families, common/tuned scores, background and protected hashes |
 | `.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_advanced_xai.py` | 193 passed; one optional PM4Py performance dependency warning |
@@ -93,7 +93,7 @@ The existing simulation implements baseline validation only. Improved interventi
 | `.\.venv\Scripts\python.exe -m pytest tests/test_dashboard.py tests/test_uat.py -q` | 13 passed |
 | `.\.venv\Scripts\python.exe -m pytest tests/test_redesign.py -q` | 2 passed: includes all five pages and real-history search/reset |
 | `.\.venv\Scripts\python.exe -m py_compile app.py src/smartbpm/ui_case.py` | PASS |
-| `.\.venv\Scripts\python.exe scripts/verify_redesign_browser.py` | NOT VERIFIED: Edge local debugging endpoint reset/refused connections before DOM assertions could execute |
+| `.\.venv\Scripts\python.exe scripts/archive/verify_redesign_browser.py` | NOT VERIFIED: Edge local debugging endpoint reset/refused connections before DOM assertions could execute |
 
 The initial full test run began before implementation and retained pre-change navigation code in memory while the application changed; it ended with 191 passes and 10 obsolete-navigation failures. All affected navigation tests were updated to select their new parent page and section. The subsequent suite and separate XAI run passed, as reported above. Browser checks remain a limitation, not a passed result. The browser smoke script is retained for rerunning with Streamlit on port 8501 and an available Edge CDP endpoint on 9222. No screenshots were accepted as verification evidence.
 

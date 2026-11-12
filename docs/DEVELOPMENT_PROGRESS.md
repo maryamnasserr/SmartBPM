@@ -143,7 +143,7 @@ User explicitly authorized a Streamlit application with Plotly, functional filte
 
 ### Files and features
 
-Created app.py; src/smartbpm/dashboard.py; src/smartbpm/dashboard_charts.py; tests/test_dashboard.py; .streamlit/config.toml; scripts/verify_dashboard_browser.py; docs/DAY3_APPLICATION.md.
+Created app.py; src/smartbpm/dashboard.py; src/smartbpm/dashboard_charts.py; tests/test_dashboard.py; .streamlit/config.toml; scripts/archive/verify_dashboard_browser.py; docs/DAY3_APPLICATION.md.
 Updated README.md, requirements.txt and this log.
 Generated outputs/reports/dashboard_browser_verification.json and dashboard_desktop.png, dashboard_activities.png, dashboard_variants.png, dashboard_mobile.png. These screenshots document the UI and are never chart inputs. Earlier reports remain intact.
 
@@ -241,7 +241,7 @@ From C:\Users\Maryam Nasser\Desktop\SmartBPM using .venv/Scripts/python.exe with
 - Final python -B -m pytest -q: **72 passed, 0 failed, 1 optional PM4Py performance warning in 116.95 s**.
 - python -B -m pip check: **No broken requirements found**.
 - python -B scripts/benchmark_dashboard.py: runtime report generated; AppTest bare-mode setup emitted missing ScriptRunContext warning, no app exceptions.
-- python -B scripts/verify_day4_5_browser.py: final actual Edge run passed.
+- python -B scripts/archive/verify_day4_5_browser.py: final actual Edge run passed.
 
 Unit tests use independent small-log expectations for DFG counts/gaps, ties, singleton/empty logs, self-loops, boundaries/no false bridging, variants/durations, repeated labels, invalid inputs, exact CSV exports and lazy charts. Integration tests compare actual totals, historical numerical artifacts, filter consistency and state changes. Existing tests all still pass.
 

@@ -141,7 +141,7 @@ This real case demonstrates complete-case filters, repeat handling, historical d
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe scripts/audit_uat_data.py
+.\.venv\Scripts\python.exe scripts/archive/audit_uat_data.py
 ```
 
 The independent audit recomputes results directly from the raw XML and cleaned rows rather than importing SmartBPM analytical helpers. It also compares the ML export and train-only preprocessing statistics. It writes `outputs/reports/uat_data_audit.json` without changing the source data.

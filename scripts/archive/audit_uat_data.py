@@ -7,7 +7,7 @@ import time
 import xml.etree.ElementTree as ET
 import pandas as pd
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 CASE,ACT,TIME='case:concept:name','concept:name','time:timestamp'
 
 

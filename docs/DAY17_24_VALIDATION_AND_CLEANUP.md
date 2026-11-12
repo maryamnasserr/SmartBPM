@@ -32,7 +32,7 @@ The working tree was inspected before edits and contained the previous redesign'
 | `.env.example` | `SMARTBPM_LLM_PROVIDER`, `SMARTBPM_LLM_BASE_URL`, `SMARTBPM_LLM_MODEL`, key/budget/retry/context/price settings tied to old setup | Replaced with no-provider startup guidance and optional local review database path; no real secrets read or changed |
 | `scripts/run_recommendations.py` | Default implicit mock generation and opt-in live run | Default/status is local only; `--live` returns an explicit unavailable error; evidence export is supported without generation |
 | `tests/test_recommendations.py` | Native payload/model-list assertions, response mocks and environment-provider configuration | Migrated transport cases to injected adapters; retained context limits, bounded retry/rate-limit handling, redaction, usage/pricing, malformed response, schema, grounding, persistence and review checks |
-| `scripts/verify_recommendations_browser.py` | Browser-driven mock generation and review | Updated for real evidence, unconfigured notice, disabled generation and laptop/desktop checks. Review persistence remains covered with isolated AppTest fixtures |
+| `scripts/archive/verify_recommendations_browser.py` | Browser-driven mock generation and review | Updated for real evidence, unconfigured notice, disabled generation and laptop/desktop checks. Review persistence remains covered with isolated AppTest fixtures |
 | `README.md`, `docs/DAY13_15_LLM_RECOMMENDATIONS.md` | Active local-model installation/configuration instructions and stale feature status | Replaced with current no-provider workflow, architecture and future integration steps |
 | `docs/DEVELOPMENT_PROGRESS.md`, `docs/DAY16_17_BASELINE_SIMULATION.md`, `src/smartbpm/ui_simulation.py` | Ancillary discontinued-provider references | Updated wording/status; analytical and simulation logic preserved |
 | `outputs/reports/day13_15/provider_status.json` | Historical failed local-provider check | Preserved as an immutable historical observation, not read as current configuration |
@@ -43,7 +43,7 @@ The full-project search also covered hidden project configuration, dependency fi
 
 ## Independent dataset and process validation
 
-Executed `scripts/audit_analytical_foundation.py` against the actual XML. Expected values use independent XML parsing, per-case arithmetic, Counter and NumPy; actual values use the functions feeding the frontend. All 15 checks passed. `scripts/audit_redesign_metrics.py` additionally passed 21 metric comparisons.
+Executed `scripts/audit_analytical_foundation.py` against the actual XML. Expected values use independent XML parsing, per-case arithmetic, Counter and NumPy; actual values use the functions feeding the frontend. All 15 checks passed. `scripts/archive/audit_redesign_metrics.py` additionally passed 21 metric comparisons.
 
 | Recalculated source observation | Result |
 |---|---:|
@@ -142,16 +142,16 @@ Conclusion: baseline execution is ready for investigation, but not validated for
 | `python -m pytest tests/test_provider_readiness.py -q` (added after full-suite collection) | **4 passed**; real schemas/evidence, all pages with provider HTTP blocked, default CLI, stale-environment isolation |
 | `python -m pytest tests/test_recommendations.py -q` | **44 passed**; injected adapters, retries, response validation, redaction, schemas, grounding, review/persistence and unconfigured UI |
 | `python scripts/audit_analytical_foundation.py` | **15 independent checks passed** |
-| `python scripts/audit_redesign_metrics.py` | **21 metric checks passed** |
+| `python scripts/archive/audit_redesign_metrics.py` | **21 metric checks passed** |
 | `python scripts/verify_ml_artifacts.py` | **PASS**, independent baseline metrics/preprocessing |
 | `python scripts/verify_advanced_artifacts.py` | **PASS**, six families/common+tuned metrics, background/permutation/protected hashes |
 | `python scripts/evaluate_recommendations.py` | **9/9 fixture/adversarial validator cases passed**; no real provider called |
 | `python scripts/run_recommendations.py --status` | Correct unconfigured status; no network call |
 | `python scripts/run_recommendations.py --export-evidence outputs/reports/day17_24/verified_evidence.json` | Successful real evidence export; zero unavailable sources; no recommendations generated |
 | `python scripts/run_baseline_simulation.py --validation-only --cases 1000 --replications 3 --seed 42` | Executed successfully; analytical acceptance **FAIL** as detailed above |
-| `python scripts/verify_recommendations_browser.py` with isolated local Streamlit and headless Edge | **PASS**: fresh server, unconfigured notice, evidence inspector/export control, disabled generation, no UI exceptions, 1366x768 and 1920x1080 without document overflow |
+| `python scripts/archive/verify_recommendations_browser.py` with isolated local Streamlit and headless Edge | **PASS**: fresh server, unconfigured notice, evidence inspector/export control, disabled generation, no UI exceptions, 1366x768 and 1920x1080 without document overflow |
 | `python -m pip check` | **No broken requirements found** |
-| `python scripts/audit_provider_cleanup.py` | **No retired-provider runtime/config references**; installed provider packages absent |
+| `python scripts/archive/audit_provider_cleanup.py` | **No retired-provider runtime/config references**; installed provider packages absent |
 
 Commands use `.venv/Scripts/python.exe` from the project root. Browser startup initially needed a permitted local-server/browser execution context; the final isolated run succeeded. Evidence is `outputs/reports/browser_checks/day17_24/verification.json` and its two screenshots. This is a browser smoke check, not a complete accessibility audit or user study. The temporary browser profile was removed after the dedicated processes stopped; the main development server and user browser profile were not modified.
 
@@ -162,9 +162,9 @@ Commands use `.venv/Scripts/python.exe` from the project root. Browser startup i
 - `src/smartbpm/ui_recommendations.py`: evidence/export/review UI, unconfigured notice, disabled generation and hidden archived fixtures.
 - `src/smartbpm/ui_simulation.py`: provider-neutral missing-artifact wording only; no simulation calculations changed.
 - `scripts/run_recommendations.py`: local status and evidence export instead of implicit fixture generation.
-- `scripts/verify_recommendations_browser.py`: no-provider browser workflow.
+- `scripts/archive/verify_recommendations_browser.py`: no-provider browser workflow.
 - `scripts/audit_analytical_foundation.py`: independent source-record, gap, case, path, filter and readiness checks.
-- `scripts/audit_provider_cleanup.py`: reproducible reference/dependency inventory without reading credentials or VCS/binary history.
+- `scripts/archive/audit_provider_cleanup.py`: reproducible reference/dependency inventory without reading credentials or VCS/binary history.
 - `tests/test_recommendations.py`: migrated provider-specific tests to injection; preserved validator/review coverage.
 - `tests/test_provider_readiness.py`: new no-provider startup, CLI, schema and isolation regressions.
 - `.env.example`, `README.md`, `docs/DAY13_15_LLM_RECOMMENDATIONS.md`, `docs/DAY16_17_BASELINE_SIMULATION.md`, `docs/DEVELOPMENT_PROGRESS.md`: removed active old-provider setup and documented current scope.
@@ -174,6 +174,6 @@ No source files were deleted; obsolete provider-specific implementation/configur
 
 ## Remaining textual references and limitations
 
-The source/config/template scan contains no retired-provider integration. References intentionally remain in negative regression fixtures, `scripts/audit_provider_cleanup.py` search criteria, this audit report and historical `outputs/reports/day13_15/provider_status.json`; the recoverable ZIP and Git history also preserve the original implementation. These are not executable configuration or setup instructions. The detailed scan is `outputs/reports/day17_24/provider_cleanup_audit.json`. No claim is made that every historical textual reference has been erased.
+The source/config/template scan contains no retired-provider integration. References intentionally remain in negative regression fixtures, `scripts/archive/audit_provider_cleanup.py` search criteria, this audit report and historical `outputs/reports/day13_15/provider_status.json`; the recoverable ZIP and Git history also preserve the original implementation. These are not executable configuration or setup instructions. The detailed scan is `outputs/reports/day17_24/provider_cleanup_audit.json`. No claim is made that every historical textual reference has been erased.
 
 SmartBPM starts and its tested historical, process, performance, ML, baseline-simulation and evidence/review workflows operate without the retired server or installed SDK. Live recommendations are intentionally unavailable. Generalization on the locked ML test, real recommendation quality, causal interpretation, business completeness and scenario efficacy remain unverified. The failed baseline criteria are an explicit scientific limitation requiring further work; they were not hidden or relaxed.

@@ -53,7 +53,7 @@ Existing SQLite review/history storage remains authoritative. Compact interventi
 To verify Groq through the actual Streamlit page using its testing runtime (not the standalone scripts/manual/groq_smoke.py), with a backend key available:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/verify_day29_groq.py
+.\.venv\Scripts\python.exe scripts/archive/verify_day29_groq.py
 ```
 
 This one-shot script permits at most one live completion request. It checks saved-result reuse only after success, records safe status in outputs/reports/day29/live_verification.json, and never retries a failed request. Without credentials it exercises the missing-key message and explicitly reports that live verification is blocked. Successful generations persist in the normal recommendation repository; the script does not approve them for you.

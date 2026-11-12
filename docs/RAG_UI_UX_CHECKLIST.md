@@ -33,9 +33,9 @@ not evidence of a product rendering defect. See
 Reproduce on a working browser environment:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/verify_rag_browser.py
+.\.venv\Scripts\python.exe scripts/archive/verify_rag_browser.py
 # Optional Chrome:
-.\.venv\Scripts\python.exe scripts/verify_rag_browser.py --browser 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+.\.venv\Scripts\python.exe scripts/archive/verify_rag_browser.py --browser 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 ```
 
 The script launches only its own hidden processes, removes the backend Groq key,
