@@ -1,4 +1,4 @@
-﻿"""Bounded backend Groq transport and provider-independent completion contract."""
+"""Bounded backend Groq transport and provider-independent completion contract."""
 from dataclasses import dataclass, field
 import json
 import logging
@@ -118,15 +118,34 @@ class GroqAdapter:
 
 
 
+PROMPT_VERSION = '2.0'
+PROMPT_FILE = 'prompts/process_analyst_v2.txt'
+
+
 def output_schema():
-    return json.loads((ASSETS/'schemas/recommendations-v1.json').read_text())
+    """Recommendation schema v1; its intervention enums must equal the executable catalogue."""
+    from smartbpm import interventions_catalog as catalogue
+    schema = json.loads((ASSETS/'schemas/recommendations-v1.json').read_text())
+    item = schema['properties']['recommendations']['items']['properties']
+    if item['intervention_type']['enum'] != catalogue.types() or item['parameter']['enum'] != catalogue.parameters():
+        raise RuntimeError('Recommendation schema enums differ from the intervention catalogue')
+    return schema
+
+
+def system_prompt():
+    """Rendered system prompt: the allowed-change paragraph comes from the catalogue."""
+    from smartbpm import interventions_catalog as catalogue
+    template = (ASSETS/PROMPT_FILE).read_text(encoding='utf-8')
+    if template.count('{ALLOWED_INTERVENTIONS}') != 1:
+        raise RuntimeError('Prompt template must contain exactly one catalogue placeholder')
+    return template.replace('{ALLOWED_INTERVENTIONS}', catalogue.prompt_paragraph())
 
 
 def messages_for(package, maximum, *, rag=None):
     # Bounded aggregate facts only: no raw histories, personal IDs or file contents.
     facts = [{'evidence_id': e['evidence_id'], 'kind': e['kind'], 'facts': e['facts'],
               'activities': e['activities']} for e in package['evidence']]
-    prompt = (ASSETS/'prompts/process_analyst_v1.txt').read_text()
+    prompt = system_prompt()
     payload = {
         'maximum_recommendations': maximum, 'dataset_identifier': package['dataset_identifier'],
         'dataset_sha256': package['dataset_sha256'], 'scope': package['scope'],

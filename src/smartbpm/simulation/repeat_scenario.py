@@ -68,8 +68,8 @@ def validate_mixture(model):
     return model
 
 
-def calibrate(root, target, scope, dataset_sha256):
-    """Verify data hashes and use exactly the recommendation's whole-case scope."""
+def load_scope(root, scope, dataset_sha256):
+    """Verify data hashes and return exactly the recommendation's whole-case scope."""
     root = Path(root)
     source = root/'data/processed/domestic_declarations_cleaned.parquet'
     audit = json.loads((root/'outputs/reports/preprocessing_report.json').read_text())
@@ -88,6 +88,12 @@ def calibrate(root, target, scope, dataset_sha256):
     provenance = {'dataset_sha256': current, 'scope': scope,
                   'source_sha256': audit['source_sha256'],
                   'population': 'All verified historical cases in recommendation scope; retrospective only'}
+    return events, provenance
+
+
+def calibrate(root, target, scope, dataset_sha256):
+    """Verify data hashes and use exactly the recommendation's whole-case scope."""
+    events, provenance = load_scope(root, scope, dataset_sha256)
     return fit_mixture(events, target, provenance), profile(events)
 
 
@@ -223,6 +229,16 @@ def baseline_check(model, reference, number=5000, seeds=(30001,30002,30003,30004
     _design(number, seeds)
     observed = deepcopy(reference)
     observed['metrics']['target_repetition_rate'] = model['baseline_probability']
+    return fidelity_check(model, observed, lambda seed: draw_histories(model, number, seed, model['baseline_probability']),
+                          number, seeds, ASSUMPTIONS)
+
+
+def fidelity_check(model, observed, draw, number, seeds, assumptions):
+    """Exact census reconstruction plus Monte Carlo sampling checks for any template-weighted baseline.
+
+    `model` needs ['trace']['templates'], ['target_activity'] and ['model_id']; `draw(seed)` returns
+    template indices for the baseline arm. This is in-sample fidelity, never predictive validation.
+    """
     # Weighted histories reproduce the empirical population exactly. Expanding
     # integer weights here tests every distribution, not only selected averages.
     census = np.repeat(np.arange(len(model['trace']['templates'])), [t['count'] for t in model['trace']['templates']])
@@ -231,7 +247,7 @@ def baseline_check(model, reference, number=5000, seeds=(30001,30002,30003,30004
     reconstruction_ok = all(abs(v) < 1e-12 for v in exact.values()) and all(abs(observed['metrics'][k]-reconstructed['metrics'][k]) < 1e-10 for k in observed['metrics'])
     per_seed = []
     for seed in seeds:
-        sampled = sampled_profile(model, draw_histories(model, number, seed, model['baseline_probability']))
+        sampled = sampled_profile(model, draw(seed))
         errors = distances(observed, sampled)
         checks = {}
         for name, limit in CRITERIA.items():
@@ -250,13 +266,13 @@ def baseline_check(model, reference, number=5000, seeds=(30001,30002,30003,30004
             'reconstruction_ok':reconstruction_ok, 'reconstruction_distances':exact,
             'historical_metrics':observed['metrics'], 'cases_per_replication':number, 'seeds':list(seeds),
             'per_replication':per_seed, 'all_sampling_criteria_met':all(c['passed'] for r in per_seed for c in r['acceptance'].values()),
-            'assumptions':ASSUMPTIONS}
+            'assumptions':assumptions}
 
 
-def paired_comparison(per_seed, analytic):
+def paired_comparison(per_seed, analytic, metrics=SCENARIO_METRICS):
     """Monte Carlo paired summaries placed next to their exact analytic values."""
     comparison = []
-    for metric in SCENARIO_METRICS:
+    for metric in metrics:
         a = [r['baseline'][metric] for r in per_seed]; b = [r['scenario'][metric] for r in per_seed]
         delta = mc_summary(np.asarray(b)-np.asarray(a))
         mean_a,mean_b = float(np.mean(a)),float(np.mean(b))

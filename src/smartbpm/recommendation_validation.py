@@ -7,10 +7,10 @@ from jsonschema import Draft202012Validator
 from smartbpm.recommendation_evidence import canonical, validate_package
 from smartbpm.recommendation_llm import output_schema
 
-INTERVENTIONS = {
-    'repeat_probability_adjustment': ('repeated_activity_probability', 'repetition'),
-    'observed_gap_scale_adjustment': ('observed_gap_hours', 'observed_gap'),
-}
+from smartbpm.interventions_catalog import CATALOGUE
+
+# Derived from the executable catalogue: type -> (parameter, required evidence kind).
+INTERVENTIONS = {name: (item['parameter'], item['evidence_kind']) for name, item in CATALOGUE.items()}
 DIRECTION = 'Hypothesized reduction in observed case duration; not evaluated'
 
 

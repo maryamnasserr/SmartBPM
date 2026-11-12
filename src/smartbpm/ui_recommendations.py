@@ -169,28 +169,30 @@ def render_recommendations(root, activities):
             st.write({'intervention': rec['intervention_type'], 'parameter': rec['parameter'],
                       'target': rec['target_activity'], 'affected_activities': rec['affected_activities']})
             st.dataframe(rec['proposed_scenarios'], hide_index=True, width='stretch')
-            st.caption('Repetition adjustments support retrospective mixture sensitivity only. Observed-gap adjustments are unsupported and cannot be approved for simulation. No causal duration benefit is estimated.')
+            from smartbpm import interventions_catalog as catalogue
+            st.caption('Executable as: ' + catalogue.entry(rec['intervention_type'])['mechanism'] + ' No causal duration benefit is estimated.')
             with st.form('review_' + rid):
                 notes = st.text_area('Review notes', value=record['review_notes'], key='notes_' + rid, max_chars=2000)
                 decision = st.selectbox('Review decision', ['pending', 'approved', 'rejected'],
                     index=['pending', 'approved', 'rejected'].index(record['review_status']), key='decision_' + rid)
                 checked = st.checkbox('I reviewed the evidence, assumptions, risks, and process-owner feasibility requirements', key='checked_' + rid)
                 if st.form_submit_button('Save review'):
-                    if decision == 'approved' and rec['intervention_type'] != 'repeat_probability_adjustment':
-                        st.error('This intervention type is unsupported for simulation. Keep pending or reject it.')
-                    elif decision == 'approved' and (not checked or not notes.strip()):
+                    if decision == 'approved' and (not checked or not notes.strip()):
                         st.error('Approval requires the review checkbox and review notes.')
                     else:
-                        repository.review(rid, decision, notes)
-                        st.rerun()
+                        try:
+                            repository.review(rid, decision, notes)
+                        except ValueError as exc:
+                            st.error(str(exc) + '. Keep it pending or reject it.')
+                        else:
+                            st.rerun()
             with st.expander('Review history'):
                 st.write(record['review_history'])
     st.markdown('### Approved hypotheses and simulation hand-off')
     st.caption('Approved real-model hypotheses with a supported intervention type can be run as retrospective reweighting scenarios in Simulation & Comparison. Exports below contain no simulation results.')
     approved = [r for r in records if r['review_status'] == 'approved']
     st.button('Continue to Simulation & Comparison', on_click=go_to_scenarios,
-              disabled=not any(not r['generation']['metadata']['mock'] and
-                  r['content']['intervention_type'] == 'repeat_probability_adjustment' for r in approved),
+              disabled=not any(not r['generation']['metadata']['mock'] for r in approved),
               help='Use an approved supported real-model hypothesis for retrospective comparison.')
     if approved:
         st.dataframe([{'id': r['recommendation_id'], 'title': r['content']['title'],
@@ -198,9 +200,8 @@ def render_recommendations(root, activities):
             'mock': r['generation']['metadata']['mock']} for r in approved], hide_index=True, width='stretch')
     else:
         st.caption('No approved recommendations yet.')
-    from smartbpm.simulation_interventions import approved_specs
-    from smartbpm.simulation.repeat_scenario import ENGINE
-    specs = approved_specs(repository, engine=ENGINE)
+    from smartbpm.simulation_interventions import executable_specs
+    specs = executable_specs(repository)
     st.download_button('Export approved intervention specifications',
                        canonical(specs), file_name='smartbpm_intervention_specs.json',
                        mime='application/json', disabled=not specs)

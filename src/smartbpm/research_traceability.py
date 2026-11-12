@@ -18,20 +18,33 @@ def build_traceability(record, model, report):
     # This descriptive context is measured after generation, never retroactively
     # described as evidence supplied to/cited by the original LLM recommendation.
     groups = {}
-    for repeated in (False,True):
+    if model.get('engine') == 'observed-gap-scaling-1.0':
+        from smartbpm.simulation.gap_scenario import edge_positions
+        def member(template):
+            return bool(edge_positions(template['activities'], model['source_activity'], model['target_activity']))
+        names, method = ('contains_edge', 'no_edge'), 'Weighted historical case spans conditional on containing the cited transition in the exact calibrated scope.'
+    else:
+        def member(template):
+            return template['activities'].count(model['target_activity']) > 1
+        names, method = ('repeated', 'not_repeated'), 'Weighted historical case spans conditional on target repetition in the exact calibrated scope.'
+    for flag in (False, True):
         durations = []
         for template in model['trace']['templates']:
-            if (template['activities'].count(model['target_activity'])>1) == repeated:
+            if member(template) == flag:
                 durations.extend([sum(template['gaps_ns'])/86_400_000_000_000]*template['count'])
         if not durations:
-            raise ValueError('Research trace requires both repetition groups')
-        groups['repeated' if repeated else 'not_repeated'] = {
+            if names[0] == 'repeated':
+                raise ValueError('Research trace requires both repetition groups')
+            groups[names[0] if flag else names[1]] = {'cases':0,'mean_recorded_span_days':None,'median_recorded_span_days':None}
+            continue
+        groups[names[0] if flag else names[1]] = {
             'cases':len(durations),'mean_recorded_span_days':float(np.mean(durations)),
             'median_recorded_span_days':float(np.median(durations))}
     supplied_ml = [e['evidence_id'] for e in package['evidence'] if e['kind'] in ML_KINDS]
     cited_ml = [e['evidence_id'] for e in record['evidence_provenance'] if e['kind'] in ML_KINDS]
     assets = Path(__file__).parent
-    names = ['scenario_service.py','research_traceability.py','simulation/repeat_scenario.py',
+    files = ['scenario_service.py','research_traceability.py','simulation/repeat_scenario.py',
+             'simulation/gap_scenario.py','interventions_catalog.py',
              'simulation/evaluation.py','recommendation_validation.py','schemas/recommendations-v1.json']
     trace = {
         'trace_version':'1.0',
@@ -40,7 +53,7 @@ def build_traceability(record, model, report):
                     'evidence_package_id':package['package_id'],
                     'cited_findings':deepcopy(record['evidence_provenance'])},
         'performance_context':{'target_activity':model['target_activity'],'groups':groups,
-            'method':'Weighted historical case spans conditional on target repetition in the exact calibrated scope.',
+            'method':method,
             'provided_to_original_llm':False,'cited_by_original_recommendation':False,
             'interpretation':'Additional descriptive context only. Association does not establish avoidability, causation or time saved.'},
         'ML_relationship':{'supplied_evidence_ids':supplied_ml,'cited_evidence_ids':cited_ml,
@@ -68,7 +81,7 @@ def build_traceability(record, model, report):
             'baseline_validation_sha256':digest(report['baseline_validation']),
             'comparison_sha256':digest(report['comparison'])},
         'limitations':deepcopy(report['assumptions']),
-        'code_sha256':{name:file_hash(assets/name) for name in names},
+        'code_sha256':{name:file_hash(assets/name) for name in files},
     }
     if record['generation']['metadata'].get('rag') is not None:
         # Exact historical source snapshot, never retroactively replaced by today's KB.

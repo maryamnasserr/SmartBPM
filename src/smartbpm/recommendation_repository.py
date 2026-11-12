@@ -109,12 +109,17 @@ class RecommendationRepository:
         record = next((r for r in self.recommendations() if r['recommendation_id'] == recommendation_id), None)
         if record is None:
             raise ValueError('Unknown recommendation')
-        if status == 'approved' and record['content']['intervention_type'] != 'repeat_probability_adjustment':
-            raise ValueError('This intervention is unsupported for simulation; keep pending or reject it')
         if status == 'approved':
-            supporting = [e for e in record['evidence_provenance'] if e['kind'] == 'repetition' and e['facts'].get('activity') == record['content']['target_activity']]
-            if len(supporting) != 1 or not 0 < supporting[0]['facts'].get('cases', 0) < supporting[0]['facts'].get('cohort_cases', 0):
-                raise ValueError('Simulation approval requires both repeated and nonrepeated historical cases')
+            from smartbpm import interventions_catalog as catalogue
+            kind = record['content']['intervention_type']
+            if kind not in catalogue.CATALOGUE:
+                raise ValueError('This intervention is unsupported for simulation; keep pending or reject it')
+            item = catalogue.entry(kind)
+            supporting = [e for e in record['evidence_provenance'] if e['kind'] == item['evidence_kind']
+                          and e['facts'].get(item['evidence_target_field']) == record['content']['target_activity']]
+            problem = 'Simulation approval requires exactly one binding finding; unsupported' if len(supporting) != 1                 else catalogue.binding_problem(kind, supporting[0])
+            if problem:
+                raise ValueError(problem)
         if status == 'approved' and not notes.strip():
             raise ValueError('Approval requires notes confirming evidence, assumptions and feasibility were reviewed')
         with self.connect() as db:

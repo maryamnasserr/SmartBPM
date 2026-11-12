@@ -5,6 +5,7 @@ from threading import Lock
 
 from smartbpm.recommendation_evidence import fingerprint, validate_package
 from smartbpm.recommendation_validation import RecommendationError, validate_output
+from smartbpm.recommendation_llm import PROMPT_VERSION, system_prompt
 
 # Bound memory and coalesce simultaneous identical clicks across Streamlit sessions
 # in this process. SQLite remains the immutable persistence authority.
@@ -18,8 +19,9 @@ def generate_recommendations(package, client, repository, maximum=1, *, return_s
     config = asdict(client.config)
     config.pop('api_key', None)
     # Credentials and transport details never enter persisted request identity.
-    prompt_hash = fingerprint((Path(__file__).parent/'prompts/process_analyst_v1.txt').read_text())
+    prompt_hash = fingerprint(system_prompt())
     contract_hash = fingerprint([(Path(__file__).parent/'schemas/recommendations-v1.json').read_text(),
+                                 (Path(__file__).parent/'interventions_catalog.py').read_text(),
                                  (Path(__file__).parent/'recommendation_validation.py').read_text()])
     key = fingerprint([package['package_id'], config, maximum, prompt_hash, contract_hash])
     if rag is not None:
@@ -50,7 +52,7 @@ def _generate(package, client, repository, maximum, return_status, rag, key, pro
                 raise RecommendationError('Model output failed validation. No recommendations saved. Review the evidence and explicitly try again.') from None
             continue
         repository.log_validation(key, True, 'Schema, evidence references, activities, parameters and conservative safety checks passed; semantic human review required')
-        metadata.update(validation_contract_sha256=contract_hash, prompt_version='1.0', prompt_sha256=prompt_hash, schema_version='1.0',
+        metadata.update(validation_contract_sha256=contract_hash, prompt_version=PROMPT_VERSION, prompt_sha256=prompt_hash, schema_version='1.0',
             validation_attempts=attempt+1, usage_by_attempt=usages, configured_temperature=client.config.temperature,
             total_estimated_cost=sum(costs) if all(c is not None for c in costs) else None,
             quality_status='mechanically_validated_human_review_required')
