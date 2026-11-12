@@ -143,11 +143,17 @@ def render_results(report,events):
         file_name='smartbpm_baseline_validation.json',mime='application/json')
 
 
+TRACE_METHOD='Complete-history baseline'
+LEGACY_METHOD='Legacy (for comparison only)'
+
+
 def render_simulation(root):
-    method=st.radio('Baseline method', ['Complete-history baseline','Legacy transition model'],
+    # The complete-history baseline is the default (index 0); the legacy transition model is kept
+    # only so its frozen, failed validation can be compared. No model logic differs by label.
+    method=st.radio('Baseline method', [TRACE_METHOD,LEGACY_METHOD],index=0,
         horizontal=True,key='simulation_method',
-        help='The complete-history baseline preserves recorded path/timing relationships. The legacy transition model and frozen results remain accessible.')
-    if method=='Legacy transition model':
+        help='The complete-history baseline preserves recorded path/timing relationships. The legacy transition model and its frozen results remain available for comparison only.')
+    if method==LEGACY_METHOD:
         render_legacy_simulation(root)
         return
     render_trace_simulation(Path(root))

@@ -114,6 +114,7 @@ def test_real_ui_runs_replays_and_switches_to_legacy():
     app.sidebar.radio[0].set_value('Simulation & Comparison').run()
     assert not app.exception
     assert app.radio(key='simulation_method').value=='Complete-history baseline'
+    assert app.radio(key='simulation_method').options==['Complete-history baseline','Legacy (for comparison only)']
     assert len(app.metric)==7 and len(app.get('plotly_chart'))>=6
     app.number_input(key='trace_number').set_value(100)
     app.number_input(key='trace_seed').set_value(123)
@@ -122,7 +123,7 @@ def test_real_ui_runs_replays_and_switches_to_legacy():
     first=app.session_state['trace_current']['events'].copy()
     next(b for b in app.button if b.label=='Run baseline simulation').click().run()
     pd.testing.assert_frame_equal(first,app.session_state['trace_current']['events'])
-    app.radio(key='simulation_method').set_value('Legacy transition model').run()
+    app.radio(key='simulation_method').set_value('Legacy (for comparison only)').run()
     assert not app.exception and len(app.metric)==7
     app.radio(key='simulation_method').set_value('Complete-history baseline').run()
     assert not app.exception and app.metric[0].value=='100'

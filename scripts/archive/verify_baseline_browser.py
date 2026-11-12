@@ -117,7 +117,7 @@ def main():
             assert csv['synthetic'].all() and csv['case:concept:name'].nunique()==100
             assert len(csv)==export['first_replication_profile']['metrics']['events']
             results['checks']['real_simulation_exports_read_back']=True
-            nav('Legacy transition model','EVENT-LOG-CALIBRATED STOCHASTIC PROCESS SIMULATION')
+            nav('Legacy (for comparison only)','EVENT-LOG-CALIBRATED STOCHASTIC PROCESS SIMULATION')
             nav('Complete-history baseline','A. Baseline process')
             b.wait("document.querySelector('[data-testid=stMetricValue]').innerText==='100'",seconds=120)
             results['checks']['custom_run_survives_method_navigation']=True
