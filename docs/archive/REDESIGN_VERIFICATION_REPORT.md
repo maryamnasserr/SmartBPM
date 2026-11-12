@@ -1,6 +1,6 @@
 # SmartBPM redesign and verification report
 
-> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](../README.md) and [PROGRESS.md](../status/PROGRESS.md).
 
 ## Scope and checkpoint
 
@@ -97,5 +97,5 @@ The existing simulation implements baseline validation only. Improved interventi
 
 The initial full test run began before implementation and retained pre-change navigation code in memory while the application changed; it ended with 191 passes and 10 obsolete-navigation failures. All affected navigation tests were updated to select their new parent page and section. The subsequent suite and separate XAI run passed, as reported above. Browser checks remain a limitation, not a passed result. The browser smoke script is retained for rerunning with Streamlit on port 8501 and an available Edge CDP endpoint on 9222. No screenshots were accepted as verification evidence.
 
-Final targeted run after page-specific limitations: `python -m pytest tests/test_redesign.py tests/test_uat.py -q` ? 4 passed. The timeline presentation was subsequently added and the redesign journey tests rerun (result recorded below).
+Final targeted run after page-specific limitations: `python -m pytest tests/test_redesign.py tests/test_uat.py -q` → 4 passed. The timeline presentation was subsequently added and the redesign journey tests rerun (result recorded below).
 `python -m pytest tests/test_redesign.py -q` after the interactive timeline addition: 2 passed. Final compile checks and `git diff --check` passed.

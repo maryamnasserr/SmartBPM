@@ -1,6 +1,6 @@
 # Development progress
 
-> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](../README.md) and [PROGRESS.md](../status/PROGRESS.md).
 
 Current development day: Combined Days 11–12, completed and verified on 2026-10-21 (Africa/Cairo).
 Next approved task: none; waiting for explicit approval before further features.
@@ -92,7 +92,7 @@ User explicitly approved Day 2 only. Inspected the Day 1 structure, reusable loa
 
 ### Files created or modified
 
-Created src/smartbpm/preprocessing.py (mapping, timestamp validation, XML audit, quality checks, deterministic ordering), src/smartbpm/exploration.py (observed process statistics/tables/charts), src/smartbpm/day2.py (orchestration and preservation checks), scripts/run_day2.py, tests/test_day2.py and docs/DAY2_METHODOLOGY.md.
+Created src/smartbpm/preprocessing.py (mapping, timestamp validation, XML audit, quality checks, deterministic ordering), src/smartbpm/exploration.py (observed process statistics/tables/charts), src/smartbpm/day2.py (orchestration and preservation checks), scripts/run_day2.py, tests/test_day2.py and docs/archive/DAY2_METHODOLOGY.md.
 Modified src/smartbpm/dataset.py only to support optional keyword validation, retaining strict Day 1 behavior by default. Modified README.md, requirements.txt and this progress log.
 
 Generated data/processed/domestic_declarations_cleaned.parquet; outputs/reports/data_quality_report.json, preprocessing_report.json, initial_eda_summary.json; nine CSV tables and seven PNG charts, whose names are listed in the EDA summary and methodology. Existing Day 1 reports preserved. No Git commit made.
@@ -143,7 +143,7 @@ User explicitly authorized a Streamlit application with Plotly, functional filte
 
 ### Files and features
 
-Created app.py; src/smartbpm/dashboard.py; src/smartbpm/dashboard_charts.py; tests/test_dashboard.py; .streamlit/config.toml; scripts/archive/verify_dashboard_browser.py; docs/DAY3_APPLICATION.md.
+Created app.py; src/smartbpm/dashboard.py; src/smartbpm/dashboard_charts.py; tests/test_dashboard.py; .streamlit/config.toml; scripts/archive/verify_dashboard_browser.py; docs/archive/DAY3_APPLICATION.md.
 Updated README.md, requirements.txt and this log.
 Generated outputs/reports/dashboard_browser_verification.json and dashboard_desktop.png, dashboard_activities.png, dashboard_variants.png, dashboard_mobile.png. These screenshots document the UI and are never chart inputs. Earlier reports remain intact.
 
@@ -215,7 +215,7 @@ Added variant duration statistics/selection/distributions, repeated activity/app
 
 ### Files and reproducibility
 
-Created src/smartbpm/process_mining.py, process_mining_charts.py, ui_mining.py; tests/test_process_mining.py; scripts/benchmark_dashboard.py, verify_day4_5_browser.py; docs/PROCESS_MINING_METHODOLOGY.md and DAY4_5_VERIFICATION.md.
+Created src/smartbpm/process_mining.py, process_mining_charts.py, ui_mining.py; tests/test_process_mining.py; scripts/benchmark_dashboard.py, verify_day4_5_browser.py; docs/archive/PROCESS_MINING_METHODOLOGY.md and DAY4_5_VERIFICATION.md.
 Modified app.py, src/smartbpm/dashboard.py, dashboard_charts.py, exploration.py, README.md and this progress log. Dependencies unchanged; no new packages needed.
 Generated small day5_transitions.csv, day5_variant_performance.csv, day5_repetition_groups.csv, day5_mining_summary.json under outputs/reports. Recorded baseline/after/runtime measurement JSON and day4_5 browser JSON/screenshots. All original raw/processed data and earlier validated outputs preserved. Data fingerprint integration tests still match Day 2. New screenshots document actual UI verification; they are not chart inputs.
 
@@ -292,7 +292,7 @@ Verification: baseline **91 passed**, one optional PM4Py warning, **211.12 s**, 
 
 Actual headless Edge browser verification passed: ML metrics 9,536 / 11.105428240741 / 333 and three tables; explicit no-trained-model message; existing Overview, Process Mining SVG, Performance Investigation, activities/resources, variants/repetition, boundaries and case explorer all rendered; **zero rendered exceptions**. Simulated mobile document and viewport both **390px**. Desktop/mobile screenshots inspected directly. ML navigation measured **1.130 s**. Evidence: `docs/archive/screenshots/day7_8/verification.json`, `ml_desktop.png`, `ml_mobile.png`. Initial sandboxed Edge startup/debugging connections failed; launching the dedicated hidden browser outside the sandbox succeeded. No browser failure is being presented as a successful check.
 
-See [DAY7_8_ML_PREPARATION.md](DAY7_8_ML_PREPARATION.md) for the full artifact inventory, methodology and limitations. Remaining concerns: observed endpoints cannot certify actual completion or prompt label ingestion; unknown censoring, source-order ties, singleton and endpoint-purging selection, historical research-design inspection of holdouts, and unverified resource/role availability. No causal optimization benefit or predictive performance claimed. Next step after approval: timing/prevalence baselines and an interpretable classifier with train-only fitting and validation-based selection. Days 7–8 stop here; no final classifier, recommendation engine, simulation, LLM or agent trained/implemented.
+See [DAY7_8_ML_PREPARATION.md](../DAY7_8_ML_PREPARATION.md) for the full artifact inventory, methodology and limitations. Remaining concerns: observed endpoints cannot certify actual completion or prompt label ingestion; unknown censoring, source-order ties, singleton and endpoint-purging selection, historical research-design inspection of holdouts, and unverified resource/role availability. No causal optimization benefit or predictive performance claimed. Next step after approval: timing/prevalence baselines and an interpretable classifier with train-only fitting and validation-based selection. Days 7–8 stop here; no final classifier, recommendation engine, simulation, LLM or agent trained/implemented.
 
 ## Full application QA before Day 9: completed (20 October 2026)
 
@@ -302,7 +302,7 @@ Fixed the reproducible duplicate-default/session-state warning on filter reset b
 
 Actual Edge main and supplemental browser suites passed, including every page at desktop/simulated-mobile widths, filter/reset/calendar/duration interactions, refresh, activity/case/variant selectors, Main/Detailed exact counts, wheel zoom/drag pan, graph visibility/labels/focus, empty variant comparisons, mobile sidebar navigation and CSV downloads/read-back. Zero rendered exceptions; main suite captured no browser-console errors. Mobile document and viewport both 390px on all eight pages. Screenshots inspected. Intermediate automation timing/selector/context issues were resolved and disclosed in the report.
 
-Created `docs/SMARTBPM_USER_TESTING_GUIDE.md` with every-page instructions and a full real-case walkthrough for declaration 108210 (18 events, 11 activities, 33.81275463 observed days). Created `docs/SMARTBPM_UAT_REPORT.md`, independent audit and browser helpers/results; README links both guides. Evidence is in `outputs/reports/uat_data_audit.json` and `docs/archive/screenshots/uat/`. Temporary QA browser profile removed after checks; Streamlit remains at http://localhost:8504.
+Created `docs/archive/SMARTBPM_USER_TESTING_GUIDE.md` with every-page instructions and a full real-case walkthrough for declaration 108210 (18 events, 11 activities, 33.81275463 observed days). Created `docs/archive/SMARTBPM_UAT_REPORT.md`, independent audit and browser helpers/results; README links both guides. Evidence is in `outputs/reports/uat_data_audit.json` and `docs/archive/screenshots/uat/`. Temporary QA browser profile removed after checks; Streamlit remains at http://localhost:8504.
 
 Ready for the next authorized thesis development step with documented limits: censoring/completion uncertainty, event arrival-time uncertainty, source-order ties, selection/purging bias, dense graph navigation and single-browser/simulated-mobile coverage. No guarantee of zero defects or production readiness. No classifier trained, recommendations/simulation added, or Day 9 work begun. Stop here awaiting the user's next instruction.
 
@@ -322,7 +322,7 @@ Expanded full-suite run: 181 passed, one optional PM4Py warning, in 458.04 secon
 
 Real Edge browser automation disconnected before completing the page workflow. Later browser verification was blocked when the workspace drive ran out of disk space. Only temporary Edge profiles created for this task were removed, and the dedicated QA app/browser processes were stopped. No browser workflow pass is claimed; screenshots/layout/download checks remain incomplete. No source dataset or model was removed. No local model downloads are required by the current application.
 
-Created docs/DAY13_15_LLM_RECOMMENDATIONS.md with architecture, grounding, provider configuration, exact Windows setup/live-check commands, review/evaluation methodology, simulation contract and limitations. Updated README to reflect implementation versus live-verification status. Stop at this stage; Days 16–17 simulation remains unimplemented.
+Created docs/archive/DAY13_15_LLM_RECOMMENDATIONS.md with architecture, grounding, provider configuration, exact Windows setup/live-check commands, review/evaluation methodology, simulation contract and limitations. Updated README to reflect implementation versus live-verification status. Stop at this stage; Days 16–17 simulation remains unimplemented.
 
 ## Days 16–17: baseline simulator implemented and evaluated; scientific acceptance not met (24 October 2026)
 
@@ -338,6 +338,6 @@ Diagnostics show a changing historical route mixture and different tail behavior
 
 The new page provides explicit controls, saved final versus validation-only custom runs, seven KPIs, interactive distribution/behavior comparisons, error/Monte Carlo tables, synthetic cases and exports. Schema-compatible recommendation handoffs remain separate and unapplied. Saved local calibration/split/event artifacts are ignored under outputs/simulations/baseline; concise design/selection/holdout/provenance/test reports are under outputs/reports/day16_17. CLI: scripts/run_baseline_simulation.py (verified reuse on identical design; different final design refused), or --validation-only for exploratory controls.
 
-Final full suite: 201 passed, zero failed, one optional PM4Py warning, 496.24 s. pip check passed. Real Edge verified navigation, warning, validation-only custom run, all comparison tabs, downloaded JSON read-back and 390px no-overflow; screenshots inspected. A numeric-input hydration race in the first browser harness attempt was corrected with readiness waits; final verification passed. All 20 original raw/processed/ML file hashes remain unchanged. No dependency download, ML retraining or LLM call was performed. Temporary task-created browser profiles are cleaned after QA. Documentation: docs/DAY16_17_BASELINE_SIMULATION.md and README updated.
+Final full suite: 201 passed, zero failed, one optional PM4Py warning, 496.24 s. pip check passed. Real Edge verified navigation, warning, validation-only custom run, all comparison tabs, downloaded JSON read-back and 390px no-overflow; screenshots inspected. A numeric-input hydration race in the first browser harness attempt was corrected with readiness waits; final verification passed. All 20 original raw/processed/ML file hashes remain unchanged. No dependency download, ML retraining or LLM call was performed. Temporary task-created browser profiles are cleaned after QA. Documentation: docs/archive/DAY16_17_BASELINE_SIMULATION.md and README updated.
 
 Days 16–17 engineering deliverables are implemented, with failed scientific acceptance transparently recorded. Software interfaces prepare for Days 18–20, but scientifically defensible scenario comparison remains blocked by baseline mismatch. Stop here: no improved scenarios or unrelated features are implemented. No commit or push performed.

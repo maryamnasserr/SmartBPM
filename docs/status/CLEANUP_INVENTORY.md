@@ -7,7 +7,7 @@ or rewritten.** Every row below is a *proposal* awaiting approval.
 - AST import graph over `app.py`, `src/`, `scripts/` and `tests/`, with reachability from `app.py`.
 - A per-definition word-boundary grep of every top-level function and class in `src/smartbpm/`.
 - AST body hashing plus `difflib` similarity for duplicate detection.
-- A link and path checker over `README.md`, `docs/**` and `SmartBPM_Evidence_Report.md`.
+- A link and path checker over `README.md`, `docs/**` and `docs/status/EVIDENCE_REPORT_2026-11-12.md`.
 - `importlib.metadata` reverse-dependency resolution in `.venv`.
 - Read-only (`mode=ro`) metadata reads of `outputs/recommendations/recommendations.sqlite3`.
 
@@ -35,7 +35,7 @@ module, a script or a test, and only one top-level function is unreferenced. Mos
 | A5 | Strict "duplicate JSON key" `object_pairs_hook` | `rag_knowledge.py:28-34` (raises `KnowledgeError`); `recommendation_validation.py:24-30` (raises `RecommendationError`); similarity 0.99 | **Merge** into one helper that takes the exception class | Low |
 | A6 | Two scenario engines with parallel APIs | `simulation/repeat_scenario.py` and `simulation/gap_scenario.py` both have `calibrate`, `analytic_expectation`, `baseline_check` and `compare`; similarity 0.94 / 0.92 / 0.79 / 0.98. `gap_scenario.py:16-17` already imports `_design`, `exact_profile`, `fidelity_check`, `load_scope`, `paired_comparison`, `sampled_profile` and `synthetic_events` from `repeat_scenario`. The relative-change check is duplicated: `gap_scenario.py:79-82` `_check_change` and inline at `repeat_scenario.py:294-295` | **Keep both** (gap_scenario is in scope). Optionally later, move the shared helpers into `simulation/scenario_common.py` so `gap_scenario` stops importing the private `_design`, and reuse `_check_change` in `repeat_scenario` | Low/medium. `tests/test_scenario_workflow.py` monkeypatches module-level names (`scenario_service.py:9` comment) |
 | A7 | Two parallel temporal **baselines**: legacy transition model vs trace bootstrap | Legacy: `simulation/model.py`, `simulation/engine.py` and `simulation/workflow.py`, with artifacts in `outputs/simulations/baseline/` and `outputs/reports/day16_17/`. Trace: `simulation/trace_bootstrap.py` and `simulation/trace_workflow.py`, with artifacts in `outputs/simulations/trace_baseline/`. The UI toggle is at `ui_simulation.py:148-152` ("Legacy transition model") | **Keep both** in code; they are the thesis's documented comparison. **Decision needed:** hide the legacy option from the UI or keep it | Medium. 17 tests in `tests/test_simulation.py` depend on the legacy path |
-| A8 | Research-only structural what-if | `simulation/structural_repeat.py`, imported only by `scripts/audit_scientific_gaps.py` and `tests/test_scientific_gaps.py`; not reachable from `app.py` | **Keep**. It is research evidence cited in `docs/SCIENTIFIC_GAP_RESULTS.md` | — |
+| A8 | Research-only structural what-if | `simulation/structural_repeat.py`, imported only by `scripts/audit_scientific_gaps.py` and `tests/test_scientific_gaps.py`; not reachable from `app.py` | **Keep**. It is research evidence cited in `docs/archive/SCIENTIFIC_GAP_RESULTS.md` | — |
 | A9 | Prompt v1 vs v2 | `prompts/process_analyst_v1.txt` is no longer loaded: `recommendation_llm.py:121-122` uses `PROMPT_FILE='prompts/process_analyst_v2.txt'`. **Both stored generations record `prompt_version: '1.0'`**: `GEN-66277cbe…` (real Groq) and `GEN-938826aa…` (mock), read from `recommendations.sqlite3` in read-only mode | **Keep v1** for provenance of stored generations, or move it to `prompts/archive/` and reference it from the docs. **Keep v2** (in scope) | Low |
 | A10 | ML v1 (Days 9–10) vs v2 (Days 11–12) | Both are live, but not both in the app. `ui_predictive.py:53` and `recommendation_evidence.py:117-138` load `outputs/models/day11_12`. `day9_10` is loaded only by `ml_training.load_validation_bundle` (`ml_training.py:252-255`), which `scripts/run_day11_12.py:24`, `scripts/verify_ml_artifacts.py:34` and `tests/test_ml_training.py:166` call | **Keep**. v2 is regenerated from v1, and the locked test set means no retraining | — |
 | A11 | Browser-script helpers copy-pasted (identical AST bodies) | `command`/`evaluate`/`wait_for`/`screenshot`/`navigate` are identical in `scripts/archive/verify_dashboard_browser.py:22-50` and `scripts/archive/verify_day4_5_browser.py:26-54`. `command`/`wait`/`photo`/`click_label` are identical in `scripts/archive/verify_day6_browser.py:17-40` and `scripts/archive/verify_process_map_ui.py:17-40`. `js` is identical in 5 files (`verify_day6_browser`, `verify_ml_browser`, `verify_process_map_ui`, `verify_redesign_browser`, `verify_uat_browser`). `command` is 7× with ≥0.87 similarity. 8 newer scripts already `import verify_uat_browser as base` | **Archive** the browser scripts as a group (see c) instead of refactoring them | Low |
@@ -55,7 +55,7 @@ Checks: the AST import graph plus a grep of each top-level name across `app.py`,
 | B4 | `smartbpm.day2` module | Not reachable from `app.py`. Used by `scripts/run_day2.py` and `tests/test_day2.py`; it is the data-prep pipeline | used | **Keep**. A rename to `pipeline.py` is optional (decision) |
 | B5 | `smartbpm.simulation.structural_repeat` | Not reachable from `app.py`; used by script and test (A8) | used | **Keep** |
 | B6 | Functions used only by scripts and tests (the offline pipeline) | `dataset.profile_dataset`; `ml_features.fit_preprocessor` / `transform_features` / `build_dataset` / `feature_dictionary`; `ml_training.train_compare` / `save_artifacts`; `ml_advanced.fit_advanced` / `save_bundle`; `ml_xai.importance_stability`; `simulation.workflow.run_baseline`; `simulation.trace_workflow.prepare_trace_baseline`; `structural_repeat.fit_operator` / `apply_operator` | used | **Keep**. These are the reproducibility pipeline |
-| B7 | Stale bytecode | `__pycache__/test_groq.cpython-312.pyc` at the repo root, for a file moved to `scripts/manual/groq_smoke.py` (`docs/PROGRESS.md` step 1). Ignored by git | certain | **Delete locally** |
+| B7 | Stale bytecode | `__pycache__/test_groq.cpython-312.pyc` at the repo root, for a file moved to `scripts/manual/groq_smoke.py` (`docs/status/PROGRESS.md` step 1). Ignored by git | certain | **Delete locally** |
 | B8 | Stale package docstring | `src/smartbpm/simulation/__init__.py:1` says "Baseline-only … simulation", but the package now holds two scenario engines | certain | **Fix** the wording |
 | B9 | Gap engine not wired to UI | `scenario_service.py:13-16` supports `gap_scenario.ENGINE`, but `ui_scenarios.py:31` filters `approved_specs(..., engine=ENGINE)` (repetition only) and `:38` says gap recommendations "cannot run". No test imports `gap_scenario` directly | certain | Not unused code: an **unfinished feature**. **Decision**: wire it into `ui_scenarios.py` and add a known-answer test, or keep it backend-only |
 
@@ -94,7 +94,7 @@ Browser scripts **must move as a group**: 8 of them `import verify_uat_browser a
 | `benchmark_dashboard.py` | 50 | Timing benchmark | 2 docs | **manual** | Optional |
 | `verify_day32_workflow.py` | 98 | Real-data UI workflow; `--isolated-review` | README | **manual** + **merge** with day33 (A12) | ⚠ Without `--isolated-review` it **overwrites** `outputs/reports/day30_32/scenario_comparison.json` (line 86) and writes `outputs/simulations/day32_*_SYNTHETIC.csv` (line 90) |
 | `verify_day33_workflow.py` | 142 | Read-only AppTest + download payloads | 1 doc | **merge** into the above, or **archive** | Overlaps day32 |
-| `manual/groq_smoke.py` | 44 | Live Groq smoke test | `docs/GROQ_INTEGRATION.md` | **keep in manual** — ⚠ broken | Imports the `groq` SDK, which is **not installed** (`pip show groq` → not found) and deliberately not in requirements (`docs/PROGRESS.md` step 1). **Decision:** rewrite on `recommendation_llm.GroqAdapter` (no new dependency) or archive |
+| `manual/groq_smoke.py` | 44 | Live Groq smoke test | `docs/archive/GROQ_INTEGRATION.md` | **keep in manual** — ⚠ broken | Imports the `groq` SDK, which is **not installed** (`pip show groq` → not found) and deliberately not in requirements (`docs/status/PROGRESS.md` step 1). **Decision:** rewrite on `recommendation_llm.GroqAdapter` (no new dependency) or archive |
 | `verify_day29_groq.py` | 63 | One-shot Day 29 page check | 2 docs | **archive** | Day-specific; reads `GROQ_API_KEY` and can make a live request if the key is set |
 | `analyze_repeat_context.py` | 53 | Post-design repeat/timestamp context | 1 doc | **archive** | One-time analysis |
 | `audit_provider_cleanup.py` | 44 | Inventory retired provider references | 1 doc | **archive** | One-time (Days 17–24) |
@@ -122,7 +122,7 @@ The browser scripts need a local Edge with CDP and never ran in CI. Per-page smo
 AppTest page sweep used in `docs/status/BASELINE_2026-11-13.md` §4. That would be a proposed new test,
 `tests/test_app_pages.py`, needing no new dependency.
 
-## d) Docs (`docs/`: 39 files, `README.md`, root `SmartBPM_Evidence_Report.md`)
+## d) Docs (`docs/`: 39 files, `README.md`, root `docs/status/EVIDENCE_REPORT_2026-11-12.md`)
 
 **Target end state:**
 - `README.md`
@@ -135,12 +135,12 @@ AppTest page sweep used in `docs/status/BASELINE_2026-11-13.md` §4. That would 
 
 | Referencing file | Missing target | Note |
 |---|---|---|
-| `README.md:162` | `scripts/reproduce_results.py` | Planned in roadmap step 10 (`docs/PROGRESS.md:55`), never created |
-| `docs/PROGRESS.md:55` | `scripts/reproduce_results.py` | Same |
+| `README.md:162` | `scripts/reproduce_results.py` | Planned in roadmap step 10 (`docs/status/PROGRESS.md:55`), never created |
+| `docs/status/PROGRESS.md:55` | `scripts/reproduce_results.py` | Same |
 | `docs/README.md` (index) | `LOCKED_TEST_PROTOCOL.md`, `RAG_SOURCE_CANDIDATES.md`, `INTERVENTION_CATALOGUE.md`, `BASELINE_VALIDATION.md`, `LLM_AB_EVALUATION.md`, `GOLDEN_PATH.md` | **6 broken links** in the index table |
-| `docs/RAG_ARCHITECTURE.md` | `data/rag_knowledge/knowledge_records.json` | Typo: the real file is `.jsonl` |
-| `docs/audit/AUDIT_REPORT_2026-11-11.md` | `docs/BASELINE_VALIDATION.md`, `scripts/evaluate_llm_ab.py`, `scripts/golden_path.py`, `scripts/reproduce_results.py`, `scripts/validate_baselines.py`, `src/smartbpm/llm_cassette.py`, `tests/test_golden_path.py`, `tests/test_llm_cassette.py`, `tests/test_reproduce.py`, `tests/test_validate_baselines.py` | Roadmap proposals, not claims. Acceptable in an archived audit |
-| `SmartBPM_Evidence_Report.md` | `docs/LOCKED_TEST_PROTOCOL.md`, `tests/test_gap_scenario.py`, `scripts/reproduce_results.py`, `data/rag_knowledge/knowledge_records.json` | It reports these as missing, which is correct |
+| `docs/archive/RAG_ARCHITECTURE.md` | `data/rag_knowledge/knowledge_records.json` | **Correction (2026-11-13): false positive.** The doc correctly says `.jsonl`; the checker matched `.json` before `.jsonl` |
+| `docs/status/AUDIT_REPORT_2026-11-11.md` | `docs/BASELINE_VALIDATION.md`, `scripts/evaluate_llm_ab.py`, `scripts/golden_path.py`, `scripts/reproduce_results.py`, `scripts/validate_baselines.py`, `src/smartbpm/llm_cassette.py`, `tests/test_golden_path.py`, `tests/test_llm_cassette.py`, `tests/test_reproduce.py`, `tests/test_validate_baselines.py` | Roadmap proposals, not claims. Acceptable in an archived audit |
+| `docs/status/EVIDENCE_REPORT_2026-11-12.md` | `docs/LOCKED_TEST_PROTOCOL.md`, `tests/test_gap_scenario.py`, `scripts/reproduce_results.py`, `data/rag_knowledge/knowledge_records.json` | It reports these as missing, which is correct |
 | `README.md:122` | `outputs/reports/verified_evidence.json` | OK: this is the output path of an export command |
 
 ### d2. Content defects in the README (fix)
@@ -150,7 +150,7 @@ AppTest page sweep used in `docs/status/BASELINE_2026-11-13.md` §4. That would 
 | `README.md:19` | "**Import and validate XES event logs**" implies an import/upload feature. In reality, no `file_uploader` exists in `app.py` or `src/` (grep). The XES is read offline from the fixed path `data/raw/DomesticDeclarations.xes` by `scripts/run_day2.py` and `scripts/inspect_dataset.py`. `README.md:29` itself says "not a live prediction service for newly uploaded cases" | Reword: "Offline, script-based validation of the BPI 2020 Domestic Declarations XES file; no in-app upload" |
 | `README.md:191` | "The current run passed **260** regression tests" | Current: **330 collected / 329 passed / 1 deselected** (`docs/status/BASELINE_2026-11-13.md`). Replace with a pointer to `docs/status/` |
 | `README.md:162` | Points to the non-existent `scripts/reproduce_results.py` | Remove the sentence, or create the script (out of scope) |
-| `README.md:176` | Mojibake: "Simulation & Comparison **?** Scenario Comparison" (a lost `→`) | Fix the character. The same issue appears in `docs/DAYS30_32_WORKFLOW.md:1`, `docs/DAY9_10_ML_RESULTS.md:3` and `docs/DAY16_17_BASELINE_SIMULATION.md:63` |
+| `README.md:176` | Mojibake: "Simulation & Comparison **?** Scenario Comparison" (a lost `→`) | Fix the character. The same issue appears in `docs/archive/DAYS30_32_WORKFLOW.md:1`, `docs/archive/DAY9_10_ML_RESULTS.md:3` and `docs/archive/DAY16_17_BASELINE_SIMULATION.md:63` |
 | `README.md:13,176` | Mentions only repetition hypotheses | Still correct for the UI (B9). Add one line: gap scaling exists in the backend but is not executable in the UI |
 | `README.md:109,112,146,152` | Three different ports: 8510, 8501 and auto | Use one |
 | `README.md:165-169, 186-195` | Appended "Groq recommendations", "Day 33" and "Scientific alignment" patch sections, with "This supersedes earlier statements…" | Restructure into the single README (keep the user-facing content, move the history to status/archive) |
@@ -161,45 +161,45 @@ AppTest page sweep used in `docs/status/BASELINE_2026-11-13.md` §4. That would 
 |---|---:|---|---|---|
 | `README.md` | 195 | 11-11 | **fix** | See d2. Slim to overview, setup, run and links to the 3 docs |
 | `docs/README.md` | 39 | 11-11 | **fix** | Shrink to a 6-line index of the target docs; drop the 6 broken links |
-| `docs/PROGRESS.md` | 60 | 11-11 | move to `docs/status/` | Current work log; fix the `reproduce_results.py` mention |
-| `docs/audit/AUDIT_REPORT_2026-11-11.md` | 278 | 11-11 | move to `docs/status/` (or archive) | Dated audit; roadmap references are labelled as plans |
-| `SmartBPM_Evidence_Report.md` (root) | ~1,500 | snapshot | move to `docs/status/EVIDENCE_REPORT_2026-11-12.md` | Dated read-only audit; does not belong at the repo root |
-| `docs/DAY2_METHODOLOGY.md` | 61 | 10-24 | **merge → ARCHITECTURE** (data prep) + LIMITATIONS | Methodology is still current |
-| `docs/PROCESS_MINING_METHODOLOGY.md` | 52 | 10-24 | **merge → ARCHITECTURE** (process mining, metric definitions) | Current |
-| `docs/DAY6_ML_PROBLEM_DEFINITION.md` | 101 | 10-24 | **merge → ARCHITECTURE** (ML target/eligibility) | Current definitions |
+| `docs/status/PROGRESS.md` | 60 | 11-11 | move to `docs/status/` | Current work log; fix the `reproduce_results.py` mention |
+| `docs/status/AUDIT_REPORT_2026-11-11.md` | 278 | 11-11 | move to `docs/status/` (or archive) | Dated audit; roadmap references are labelled as plans |
+| `docs/status/EVIDENCE_REPORT_2026-11-12.md` (root) | ~1,500 | snapshot | move to `docs/status/EVIDENCE_REPORT_2026-11-12.md` | Dated read-only audit; does not belong at the repo root |
+| `docs/archive/DAY2_METHODOLOGY.md` | 61 | 10-24 | **merge → ARCHITECTURE** (data prep) + LIMITATIONS | Methodology is still current |
+| `docs/archive/PROCESS_MINING_METHODOLOGY.md` | 52 | 10-24 | **merge → ARCHITECTURE** (process mining, metric definitions) | Current |
+| `docs/archive/DAY6_ML_PROBLEM_DEFINITION.md` | 101 | 10-24 | **merge → ARCHITECTURE** (ML target/eligibility) | Current definitions |
 | `docs/DAY7_8_ML_PREPARATION.md` | 88 | 10-24 | **merge → ARCHITECTURE** (split, leakage) | Holds the frozen threshold (`repeat_scenario.py:25` cites it) |
-| `docs/DAY9_10_ML_RESULTS.md` | 184 | 10-24 | **merge** numbers → ARCHITECTURE/LIMITATIONS, then archive | Thesis numbers; keep the original in the archive |
-| `docs/DAY11_12_ADVANCED_ML_XAI.md` | 193 | 10-24 | **merge** → ARCHITECTURE (ML/XAI) + LIMITATIONS, then archive | Same |
-| `docs/ML_PREFINAL_AUDIT.md` | 66 | 11-08 | **merge → LIMITATIONS** | ML limits |
-| `docs/DAY13_15_LLM_RECOMMENDATIONS.md` | 35 | 11-11 | **merge → ARCHITECTURE** (recommendations) | Already rewritten as "current configuration" |
-| `docs/GROQ_INTEGRATION.md` | 61 | 11-11 | **merge → ARCHITECTURE** + USER_GUIDE (setup) | Line 42 "Observed-gap interventions … remain unsupported" is half-true now: approvable, not UI-executable |
-| `docs/RAG_ARCHITECTURE.md` | 120 | 11-08 | **merge → ARCHITECTURE** | Fix the `.json` → `.jsonl` typo |
-| `docs/RAG_SOURCES.md` | 32 | 11-08 | **merge → ARCHITECTURE** (appendix: sources) | Provenance table |
-| `docs/RAG_EVALUATION.md` | 70 | 11-08 | **merge → LIMITATIONS** (evaluation protocol / not yet run live) | |
-| `docs/RAG_LIMITATIONS.md` | 40 | 11-08 | **merge → LIMITATIONS** | |
-| `docs/RAG_SOURCE_AUDIT.md` | 105 | 11-08 | archive | One-time audit; `README.md:43` links to it, so update the link |
-| `docs/RAG_TEST_REPORT.md` | 133 | 11-08 | archive | Point-in-time test report |
-| `docs/RAG_UI_UX_CHECKLIST.md` | 71 | 11-08 | archive | Point-in-time checklist |
-| `docs/DAY16_17_BASELINE_SIMULATION.md` | 160 | 11-08 | **merge → ARCHITECTURE** (legacy baseline) + LIMITATIONS, then archive | |
-| `docs/BASELINE_SIMULATION_IMPLEMENTATION.md` | 159 | 11-11 | **merge → ARCHITECTURE** (trace baseline), then archive | Has a "historical" banner |
-| `docs/DAYS30_32_WORKFLOW.md` | 90 | 11-08 | **merge → ARCHITECTURE** (scenario workflow) + USER_GUIDE | Fix mojibake |
-| `docs/SCENARIO_ANALYTIC_EXPECTATION.md` | 36 | 11-11 | **merge → ARCHITECTURE** (closed-form) | Current |
-| `docs/DAYS30_32_EVALUATION.md` | 116 | 11-08 | archive (key numbers → LIMITATIONS) | Results tied to stale exports (see e) |
-| `docs/SCIENTIFIC_METHODS_AND_LIMITS.md` | 65 | 11-08 | **merge → LIMITATIONS** (primary source) | |
-| `docs/SCIENTIFIC_GAP_RESULTS.md` | 129 | 11-08 | **merge** claim ledger → LIMITATIONS, then archive | Thesis claim ledger |
-| `docs/RESEARCH_ALIGNMENT_AUDIT.md` | 38 | 11-08 | archive | "Stage 1 (before corrective implementation)" |
-| `docs/SMARTBPM_USER_TESTING_GUIDE.md` | 149 | 10-24 | **merge → USER_GUIDE** and extend | Covers only 8 historical sections; **missing** Predictive Analytics, AI Recommendations, Process Simulation and Scenario Comparison (0 mentions); uses port 8504 |
-| `docs/DAY3_APPLICATION.md` | 59 | 10-24 | **merge** interface/filter contract → USER_GUIDE, then archive | |
-| `docs/DAY33_MANUAL_CHECKLIST.md` | 16 | 11-08 | **merge → USER_GUIDE** (manual checks), then archive | |
-| `docs/DAY4_5_VERIFICATION.md` | 105 | 10-24 | archive | Day report |
-| `docs/DAY6_UI_VERIFICATION.md` | 76 | 10-24 | archive | Day report |
-| `docs/PROCESS_MAP_UI_VERIFICATION.md` | 55 | 10-24 | archive | Day report |
-| `docs/REDESIGN_VERIFICATION_REPORT.md` | 101 | 11-11 | archive | Has a "historical" banner |
-| `docs/SMARTBPM_UAT_REPORT.md` | 98 | 10-24 | archive | UAT record |
-| `docs/DAY17_24_VALIDATION_AND_CLEANUP.md` | 179 | 11-11 | archive | Has a "historical" banner |
-| `docs/DAY29_VERIFICATION.md` | 86 | 11-08 | archive | Day report |
-| `docs/DAY33_VERIFICATION.md` | 105 | 11-08 | archive | Day report |
-| `docs/DEVELOPMENT_PROGRESS.md` | 343 | 11-11 | archive | Superseded by `PROGRESS.md` (its own banner says so) |
+| `docs/archive/DAY9_10_ML_RESULTS.md` | 184 | 10-24 | **merge** numbers → ARCHITECTURE/LIMITATIONS, then archive | Thesis numbers; keep the original in the archive |
+| `docs/archive/DAY11_12_ADVANCED_ML_XAI.md` | 193 | 10-24 | **merge** → ARCHITECTURE (ML/XAI) + LIMITATIONS, then archive | Same |
+| `docs/archive/ML_PREFINAL_AUDIT.md` | 66 | 11-08 | **merge → LIMITATIONS** | ML limits |
+| `docs/archive/DAY13_15_LLM_RECOMMENDATIONS.md` | 35 | 11-11 | **merge → ARCHITECTURE** (recommendations) | Already rewritten as "current configuration" |
+| `docs/archive/GROQ_INTEGRATION.md` | 61 | 11-11 | **merge → ARCHITECTURE** + USER_GUIDE (setup) | Line 42 "Observed-gap interventions … remain unsupported" is half-true now: approvable, not UI-executable |
+| `docs/archive/RAG_ARCHITECTURE.md` | 120 | 11-08 | **merge → ARCHITECTURE** | (no typo: see the d1 correction) |
+| `docs/archive/RAG_SOURCES.md` | 32 | 11-08 | **merge → ARCHITECTURE** (appendix: sources) | Provenance table |
+| `docs/archive/RAG_EVALUATION.md` | 70 | 11-08 | **merge → LIMITATIONS** (evaluation protocol / not yet run live) | |
+| `docs/archive/RAG_LIMITATIONS.md` | 40 | 11-08 | **merge → LIMITATIONS** | |
+| `docs/archive/RAG_SOURCE_AUDIT.md` | 105 | 11-08 | archive | One-time audit; `README.md:43` links to it, so update the link |
+| `docs/archive/RAG_TEST_REPORT.md` | 133 | 11-08 | archive | Point-in-time test report |
+| `docs/archive/RAG_UI_UX_CHECKLIST.md` | 71 | 11-08 | archive | Point-in-time checklist |
+| `docs/archive/DAY16_17_BASELINE_SIMULATION.md` | 160 | 11-08 | **merge → ARCHITECTURE** (legacy baseline) + LIMITATIONS, then archive | |
+| `docs/archive/BASELINE_SIMULATION_IMPLEMENTATION.md` | 159 | 11-11 | **merge → ARCHITECTURE** (trace baseline), then archive | Has a "historical" banner |
+| `docs/archive/DAYS30_32_WORKFLOW.md` | 90 | 11-08 | **merge → ARCHITECTURE** (scenario workflow) + USER_GUIDE | Fix mojibake |
+| `docs/archive/SCENARIO_ANALYTIC_EXPECTATION.md` | 36 | 11-11 | **merge → ARCHITECTURE** (closed-form) | Current |
+| `docs/archive/DAYS30_32_EVALUATION.md` | 116 | 11-08 | archive (key numbers → LIMITATIONS) | Results tied to stale exports (see e) |
+| `docs/archive/SCIENTIFIC_METHODS_AND_LIMITS.md` | 65 | 11-08 | **merge → LIMITATIONS** (primary source) | |
+| `docs/archive/SCIENTIFIC_GAP_RESULTS.md` | 129 | 11-08 | **merge** claim ledger → LIMITATIONS, then archive | Thesis claim ledger |
+| `docs/archive/RESEARCH_ALIGNMENT_AUDIT.md` | 38 | 11-08 | archive | "Stage 1 (before corrective implementation)" |
+| `docs/archive/SMARTBPM_USER_TESTING_GUIDE.md` | 149 | 10-24 | **merge → USER_GUIDE** and extend | Covers only 8 historical sections; **missing** Predictive Analytics, AI Recommendations, Process Simulation and Scenario Comparison (0 mentions); uses port 8504 |
+| `docs/archive/DAY3_APPLICATION.md` | 59 | 10-24 | **merge** interface/filter contract → USER_GUIDE, then archive | |
+| `docs/archive/DAY33_MANUAL_CHECKLIST.md` | 16 | 11-08 | **merge → USER_GUIDE** (manual checks), then archive | |
+| `docs/archive/DAY4_5_VERIFICATION.md` | 105 | 10-24 | archive | Day report |
+| `docs/archive/DAY6_UI_VERIFICATION.md` | 76 | 10-24 | archive | Day report |
+| `docs/archive/PROCESS_MAP_UI_VERIFICATION.md` | 55 | 10-24 | archive | Day report |
+| `docs/archive/REDESIGN_VERIFICATION_REPORT.md` | 101 | 11-11 | archive | Has a "historical" banner |
+| `docs/archive/SMARTBPM_UAT_REPORT.md` | 98 | 10-24 | archive | UAT record |
+| `docs/archive/DAY17_24_VALIDATION_AND_CLEANUP.md` | 179 | 11-11 | archive | Has a "historical" banner |
+| `docs/archive/DAY29_VERIFICATION.md` | 86 | 11-08 | archive | Day report |
+| `docs/archive/DAY33_VERIFICATION.md` | 105 | 11-08 | archive | Day report |
+| `docs/archive/DEVELOPMENT_PROGRESS.md` | 343 | 11-11 | archive | Superseded by `PROGRESS.md` (its own banner says so) |
 | `SmartBPM_RAG_Codex_Starter/**` (10 md + jsonl + PDF) | — | 11-08 | **keep** in place (decision) | RAG source and provenance material referenced by `README.md:40` and the RAG docs. Includes a third-party PDF (`reference_only/ICPM_2020_paper_98.pdf`), so confirm redistribution is acceptable |
 
 **Outdated test counts.** Every quoted count is point-in-time: 34, 53, 82, 91, 114, 116, 134, 142, 181, 184, 201, 205,
@@ -218,10 +218,10 @@ See `simulation/repeat_scenario.py:26-27` and `:272-288`.
 
 | Path | Tracked | Finding | Consumers | Action |
 |---|---|---|---|---|
-| `outputs/reports/day30_32/scenario_comparison.json` (225 KB) | yes | **Stale.** Engine `historical-repeat-mixture-1.0`. The `comparison` metrics are only mean, median, p95, average events, target repetition and repetition: **no p90, no share_above_threshold, no `analytic_expectation`** | `scripts/audit_scientific_gaps.py:148` (reads it as "previous"); `docs/RESEARCH_ALIGNMENT_AUDIT.md:20`; `docs/SCIENTIFIC_GAP_RESULTS.md:87` | **Archive** as historical Days 30–32 evidence; **regenerate later** through the scenario service from the existing approved recommendation (no Groq call) |
+| `outputs/reports/day30_32/scenario_comparison.json` (225 KB) | yes | **Stale.** Engine `historical-repeat-mixture-1.0`. The `comparison` metrics are only mean, median, p95, average events, target repetition and repetition: **no p90, no share_above_threshold, no `analytic_expectation`** | `scripts/audit_scientific_gaps.py:148` (reads it as "previous"); `docs/archive/RESEARCH_ALIGNMENT_AUDIT.md:20`; `docs/archive/SCIENTIFIC_GAP_RESULTS.md:87` | **Archive** as historical Days 30–32 evidence; **regenerate later** through the scenario service from the existing approved recommendation (no Groq call) |
 | `outputs/reports/day30_32/isolated_review/scenario_comparison.json` | yes | **Byte-identical duplicate** of the above | — | **Archive/delete** the duplicate |
-| `outputs/reports/day33/smartbpm_scenario_comparison.json` (+ `.csv`, `smartbpm_*_SYNTHETIC.csv`, ~2 MB) | yes | **Stale** (same missing fields) | `docs/DAY33_VERIFICATION.md:58`, `docs/RESEARCH_ALIGNMENT_AUDIT.md:21` | **Regenerate later** / archive with the Day 33 docs |
-| `outputs/reports/scientific_audit/traced_comparison.json` (235 KB) | yes | **Stale.** It has `research_trace` but no `analytic_expectation`, p90 or share | `docs/ML_PREFINAL_AUDIT.md:52`, `docs/SCIENTIFIC_GAP_RESULTS.md:87` | **Regenerate later** by running `scripts/audit_scientific_gaps.py` |
+| `outputs/reports/day33/smartbpm_scenario_comparison.json` (+ `.csv`, `smartbpm_*_SYNTHETIC.csv`, ~2 MB) | yes | **Stale** (same missing fields) | `docs/archive/DAY33_VERIFICATION.md:58`, `docs/archive/RESEARCH_ALIGNMENT_AUDIT.md:21` | **Regenerate later** / archive with the Day 33 docs |
+| `outputs/reports/scientific_audit/traced_comparison.json` (235 KB) | yes | **Stale.** It has `research_trace` but no `analytic_expectation`, p90 or share | `docs/archive/ML_PREFINAL_AUDIT.md:52`, `docs/archive/SCIENTIFIC_GAP_RESULTS.md:87` | **Regenerate later** by running `scripts/audit_scientific_gaps.py` |
 | `outputs/simulations/day32_{baseline,scenario}_SYNTHETIC.csv` | no (ignored) | Written by `verify_day32_workflow.py:90` | none | Delete locally |
 | `outputs/reports/{day13_15,day17_24}/verified_evidence.json`, `day33/smartbpm_verified_evidence.json` | yes | Three dated evidence snapshots | Day docs | **Archive** with their day reports |
 | `outputs/reports/day13_15/MOCK_generation.json` | yes | Labelled mock fixture | `evaluate_recommendations.py` docs | **Keep** |

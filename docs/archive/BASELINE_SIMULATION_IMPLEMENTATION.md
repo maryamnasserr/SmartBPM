@@ -1,6 +1,6 @@
 # Baseline simulation, integration and localhost report
 
-> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](../README.md) and [PROGRESS.md](../status/PROGRESS.md).
 
 ## A. Implementation summary and inspection
 

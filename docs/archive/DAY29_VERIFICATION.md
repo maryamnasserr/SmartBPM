@@ -47,8 +47,8 @@ Compact specifications contain the recommendation/evidence identifiers, dataset 
 - tests/test_day29.py (new)
 - scripts/archive/verify_baseline_browser.py
 - scripts/archive/verify_day29_groq.py (new)
-- docs/GROQ_INTEGRATION.md
-- docs/DAY29_VERIFICATION.md (new)
+- docs/archive/GROQ_INTEGRATION.md
+- docs/archive/DAY29_VERIFICATION.md (new)
 - README.md
 
 Generated evidence: outputs/reports/day29/, Day 29 JUnit XML reports, and localhost/browser verification runtime artifacts. Other pre-existing modifications are not attributed to this task.

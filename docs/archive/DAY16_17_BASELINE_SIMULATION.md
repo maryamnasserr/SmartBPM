@@ -60,7 +60,7 @@ Selected order **2**, model ID `0fdd9284361ab50e596e1d1738241f7829df31184f1a7c80
 
 ### Independent simulation holdout
 
-Generated **2,000 cases per replication ? 10 replications**, or **20,000 synthetic cases** in the final audit. The saved event log is the first replication, not all replications concatenated. Validation seeds were 16001?16005; final holdout seeds were 17001?17010.
+Generated **2,000 cases per replication × 10 replications**, or **20,000 synthetic cases** in the final audit. The saved event log is the first replication, not all replications concatenated. Validation seeds were 16001–16005; final holdout seeds were 17001–17010.
 
 | Metric | Historical holdout | Synthetic replication mean | Absolute error | Relative error | Monte Carlo mean 95% interval |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -120,11 +120,11 @@ The historical holdout contains 1,191 cases and 6,663 events. Event/activity/tra
 
 ### Diagnosis and limitations
 
-The previous-activity enhancement slightly improves validation score but does not resolve the discrepancies. The training mixture differs sharply from later permitted periods: the four-event submitted ? supervisor ? payment request ? payment handled variant occurs in 1,392 of 3,272 training cases, whereas later validation is dominated by administration/budget-owner routes. Training has 56 variants, validation 16 and holdout 18. Detailed counts are in `population_diagnostics.json`. This is a descriptive distribution shift, not evidence of a known organizational policy change.
+The previous-activity enhancement slightly improves validation score but does not resolve the discrepancies. The training mixture differs sharply from later permitted periods: the four-event submitted → supervisor → payment request → payment handled variant occurs in 1,392 of 3,272 training cases, whereas later validation is dominated by administration/budget-owner routes. Training has 56 variants, validation 16 and holdout 18. Detailed counts are in `population_diagnostics.json`. This is a descriptive distribution shift, not evidence of a known organizational policy change.
 
 Training mean/median/P95 are approximately 10.307/7.096/26.882 days; validation values are 8.112/7.181/15.056. A stationary transition model retains the earlier mixture. Endpoint purging and the frozen ML-training maturity boundary also constrain later durations, so historical selection effects contribute to the comparison. Empirical independent gap draws cannot reproduce all within-case timing dependence, calendar effects or unobserved heterogeneity. No observations were clipped to make the tails match.
 
-The simulator is implemented and reproducible, but its current population/model mismatch is a scientific blocker for credible improved-scenario claims. Do not tune against this already inspected holdout. A later methodological revision needs training/validation-only design and a genuinely untouched evaluation strategy, or an explicit exploratory label. Days 18?20 intervention logic has not been implemented.
+The simulator is implemented and reproducible, but its current population/model mismatch is a scientific blocker for credible improved-scenario claims. Do not tune against this already inspected holdout. A later methodological revision needs training/validation-only design and a genuinely untouched evaluation strategy, or an explicit exploratory label. Days 18–20 intervention logic has not been implemented.
 
 ### Algorithms, artifacts and reproducibility
 

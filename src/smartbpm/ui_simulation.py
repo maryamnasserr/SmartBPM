@@ -83,7 +83,7 @@ def render_legacy_simulation(root):
     render_results(report,events)
     st.download_button('Export model configuration and provenance (JSON)',canonical({'model':model,'frozen_selection':bundle['frozen']}),
         file_name='smartbpm_baseline_model.json',mime='application/json')
-    st.caption('Baseline only. Approved recommendation scenarios are not imported or applied. See docs/DAY16_17_BASELINE_SIMULATION.md.')
+    st.caption('Baseline only. Approved recommendation scenarios are not imported or applied. See docs/archive/DAY16_17_BASELINE_SIMULATION.md.')
 
 
 def render_results(report,events):

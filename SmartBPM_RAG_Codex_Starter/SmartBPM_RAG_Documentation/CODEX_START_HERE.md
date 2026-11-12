@@ -37,8 +37,8 @@ Add an optional, auditable retrieval step immediately before the existing Groq r
 - Implement in small phases; stop after audit if source rights or scientific applicability are unresolved and report the blocker.
 
 ## Expected deliverables
-- `docs/RAG_SOURCE_AUDIT.md`
+- `docs/archive/RAG_SOURCE_AUDIT.md`
 - Validated source/passage loader and retriever
 - Optional RAG integration and Streamlit sources panel
 - Retrieval + recommendation regression tests
-- `docs/RAG_EVALUATION.md` with a baseline comparison and honest limitations
+- `docs/archive/RAG_EVALUATION.md` with a baseline comparison and honest limitations

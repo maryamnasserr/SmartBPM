@@ -1,6 +1,6 @@
 # Day 17-24 analytical validation and provider cleanup
 
-> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+> **Historical point-in-time report.** Statements about provider/Groq availability, test counts and simulation support describe the state when this was written and are partly superseded. Current status: [docs/README.md](../README.md) and [PROGRESS.md](../status/PROGRESS.md).
 
 ## Implementation status
 
@@ -33,8 +33,8 @@ The working tree was inspected before edits and contained the previous redesign'
 | `scripts/run_recommendations.py` | Default implicit mock generation and opt-in live run | Default/status is local only; `--live` returns an explicit unavailable error; evidence export is supported without generation |
 | `tests/test_recommendations.py` | Native payload/model-list assertions, response mocks and environment-provider configuration | Migrated transport cases to injected adapters; retained context limits, bounded retry/rate-limit handling, redaction, usage/pricing, malformed response, schema, grounding, persistence and review checks |
 | `scripts/archive/verify_recommendations_browser.py` | Browser-driven mock generation and review | Updated for real evidence, unconfigured notice, disabled generation and laptop/desktop checks. Review persistence remains covered with isolated AppTest fixtures |
-| `README.md`, `docs/DAY13_15_LLM_RECOMMENDATIONS.md` | Active local-model installation/configuration instructions and stale feature status | Replaced with current no-provider workflow, architecture and future integration steps |
-| `docs/DEVELOPMENT_PROGRESS.md`, `docs/DAY16_17_BASELINE_SIMULATION.md`, `src/smartbpm/ui_simulation.py` | Ancillary discontinued-provider references | Updated wording/status; analytical and simulation logic preserved |
+| `README.md`, `docs/archive/DAY13_15_LLM_RECOMMENDATIONS.md` | Active local-model installation/configuration instructions and stale feature status | Replaced with current no-provider workflow, architecture and future integration steps |
+| `docs/archive/DEVELOPMENT_PROGRESS.md`, `docs/archive/DAY16_17_BASELINE_SIMULATION.md`, `src/smartbpm/ui_simulation.py` | Ancillary discontinued-provider references | Updated wording/status; analytical and simulation logic preserved |
 | `outputs/reports/day13_15/provider_status.json` | Historical failed local-provider check | Preserved as an immutable historical observation, not read as current configuration |
 
 The full-project search also covered hidden project configuration, dependency files, generation scripts, tests and documentation; no Docker/compose configuration was found. Numeric matches for `11434` inside analytical CSV case IDs were false positives and were not altered. There were no packages exclusive to the discontinued provider in `requirements.txt`, `pyproject.toml` or installed package metadata. Consequently no package uninstall or dependency-file edit was necessary. The shared `requests` dependency is required by Streamlit and remains. Installed metadata confirmed that Ollama, its LangChain adapter, LangChain, langchain-groq and Groq are absent.
@@ -167,7 +167,7 @@ Commands use `.venv/Scripts/python.exe` from the project root. Browser startup i
 - `scripts/archive/audit_provider_cleanup.py`: reproducible reference/dependency inventory without reading credentials or VCS/binary history.
 - `tests/test_recommendations.py`: migrated provider-specific tests to injection; preserved validator/review coverage.
 - `tests/test_provider_readiness.py`: new no-provider startup, CLI, schema and isolation regressions.
-- `.env.example`, `README.md`, `docs/DAY13_15_LLM_RECOMMENDATIONS.md`, `docs/DAY16_17_BASELINE_SIMULATION.md`, `docs/DEVELOPMENT_PROGRESS.md`: removed active old-provider setup and documented current scope.
+- `.env.example`, `README.md`, `docs/archive/DAY13_15_LLM_RECOMMENDATIONS.md`, `docs/archive/DAY16_17_BASELINE_SIMULATION.md`, `docs/archive/DEVELOPMENT_PROGRESS.md`: removed active old-provider setup and documented current scope.
 - This report and generated analytical/cleanup/browser reports: execution evidence. Older redesign edits remain uncommitted and preserved; they are not attributed to this cleanup stage.
 
 No source files were deleted; obsolete provider-specific implementation/configuration/setup content was removed in place. Requirements, schemas, prompt template, process/ML calculations and baseline engine were preserved.

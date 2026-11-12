@@ -1,6 +1,6 @@
 # Day 6: ML problem definition
 
-Days 7–8 implementation update: the target, training-only threshold and chronological boundaries below were reproduced unchanged. The final unresolved, overlap-purged ML dataset contains 9,536 cases. The 10,366 count below describes Event-2 reachability, including 333 already-known positives; overlap exclusions must account for their 23-case intersection. See [DAY7_8_ML_PREPARATION.md](DAY7_8_ML_PREPARATION.md). Resource/role attributes are sensitivity-only in the implemented primary design because ingestion availability remains unverified.
+Days 7–8 implementation update: the target, training-only threshold and chronological boundaries below were reproduced unchanged. The final unresolved, overlap-purged ML dataset contains 9,536 cases. The 10,366 count below describes Event-2 reachability, including 333 already-known positives; overlap exclusions must account for their 23-case intersection. See [DAY7_8_ML_PREPARATION.md](../DAY7_8_ML_PREPARATION.md). Resource/role attributes are sensitivity-only in the implemented primary design because ingestion availability remains unverified.
 
 ## Investigated historical problems
 

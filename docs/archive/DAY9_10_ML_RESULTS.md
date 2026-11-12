@@ -1,6 +1,6 @@
 # Days 9–10: explainable predictive analytics
 
-This document records the frozen Day 9?10 stage. The current six-model dashboard and advanced XAI are documented in [Days 11?12](DAY11_12_ADVANCED_ML_XAI.md); original v1 results and artifacts remain preserved.
+This document records the frozen Day 9–10 stage. The current six-model dashboard and advanced XAI are documented in [Days 11–12](DAY11_12_ADVANCED_ML_XAI.md); original v1 results and artifacts remain preserved.
 
 Implemented and verified 20–21 October 2026 (Africa/Cairo). SmartBPM now has a functional **Predictive Analytics** validation workbench with saved sklearn models, real validation-case risks, mathematically checked explanations and interactive Plotly diagnostics. It is not a live organizational prediction service. No recommendation engine, simulation, LLM, agent or Day 11 feature was implemented.
 

@@ -90,9 +90,9 @@ The selected Days 30-32 report contained literal question marks where ranges/arr
 
 - scripts/verify_day33_workflow.py (new): reproducible read-only UI and payload verification.
 - scripts/verify_day33_browser.py (new): bounded browser/CDP/download checks with honest failure recording.
-- docs/DAYS30_32_EVALUATION.md: report character fixes only.
-- docs/DAY33_VERIFICATION.md (new): this report.
-- docs/DAY33_MANUAL_CHECKLIST.md (new): remaining real-browser checks.
+- docs/archive/DAYS30_32_EVALUATION.md: report character fixes only.
+- docs/archive/DAY33_VERIFICATION.md (new): this report.
+- docs/archive/DAY33_MANUAL_CHECKLIST.md (new): remaining real-browser checks.
 - .gitignore: disposable Day 33 browser profiles.
 - README.md: links to this report and checklist.
 

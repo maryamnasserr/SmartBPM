@@ -58,4 +58,4 @@ To verify Groq through the actual Streamlit page using its testing runtime (not 
 
 This one-shot script permits at most one live completion request. It checks saved-result reuse only after success, records safe status in outputs/reports/day29/live_verification.json, and never retries a failed request. Without credentials it exercises the missing-key message and explicitly reports that live verification is blocked. Successful generations persist in the normal recommendation repository; the script does not approve them for you.
 
-Current scenario definitions, validation scope and remaining scientific limitations: [Days 30?32 workflow](DAYS30_32_WORKFLOW.md).
+Current scenario definitions, validation scope and remaining scientific limitations: [Days 30–32 workflow](DAYS30_32_WORKFLOW.md).

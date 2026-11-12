@@ -43,7 +43,7 @@ def main():
     port,cdp=free_port(),free_port()
     edge=Path(args.browser)
     if not edge.is_file():
-        raise RuntimeError('Edge unavailable; use docs/RAG_UI_UX_CHECKLIST.md')
+        raise RuntimeError('Edge unavailable; use docs/archive/RAG_UI_UX_CHECKLIST.md')
     environment=os.environ.copy();environment.pop('GROQ_API_KEY',None)
     environment['SMARTBPM_RECOMMENDATION_DB']=str(OUT/'isolated.sqlite3')
     flags=getattr(subprocess,'CREATE_NO_WINDOW',0)

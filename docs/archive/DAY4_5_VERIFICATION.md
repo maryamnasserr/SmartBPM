@@ -9,9 +9,9 @@ Verified on 2026-10-20 (Africa/Cairo). Scope: application quality, measured perf
 - Added exact variant duration summaries/selection/comparisons, repeated approval/rejection-label subsets and repetition-duration comparisons. No causal claims or invented service/queue times.
 - Optimized sequence extraction without changing analytical values; builds only charts needed by the current page. Existing bounded load/cohort/analysis caches remain; added bounded discovery caching.
 
-Created: src/smartbpm/process_mining.py, process_mining_charts.py, ui_mining.py; tests/test_process_mining.py; scripts/benchmark_dashboard.py and verify_day4_5_browser.py; docs/PROCESS_MINING_METHODOLOGY.md and this report.
+Created: src/smartbpm/process_mining.py, process_mining_charts.py, ui_mining.py; tests/test_process_mining.py; scripts/benchmark_dashboard.py and verify_day4_5_browser.py; docs/archive/PROCESS_MINING_METHODOLOGY.md and this report.
 
-Modified: app.py; src/smartbpm/dashboard.py, dashboard_charts.py, exploration.py; README.md; docs/DEVELOPMENT_PROGRESS.md. No dependencies added or changed.
+Modified: app.py; src/smartbpm/dashboard.py, dashboard_charts.py, exploration.py; README.md; docs/archive/DEVELOPMENT_PROGRESS.md. No dependencies added or changed.
 
 New small analytical artifacts: outputs/reports/day5_transitions.csv, day5_variant_performance.csv, day5_repetition_groups.csv, day5_mining_summary.json. Measurements: day4_5_performance_baseline.json, day4_5_performance_after.json, day4_5_runtime_benchmark.json. Browser evidence: day4_5_browser_verification.json and day4_5_{desktop,activities,variants,process_map,mobile}.png. Screenshots are verification artifacts, never chart inputs. Earlier outputs and original/processed datasets remain preserved.
 

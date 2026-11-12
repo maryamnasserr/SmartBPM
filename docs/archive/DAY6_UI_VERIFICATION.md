@@ -69,7 +69,7 @@ Final actual Edge run passed: main 7 links; detailed 39 links/17 nodes; every di
 
 ## Files created or modified
 
-Created src/smartbpm/performance.py, src/smartbpm/ui_performance.py, scripts/run_day6.py, scripts/archive/verify_day6_browser.py, tests/test_performance.py, docs/DAY6_ML_PROBLEM_DEFINITION.md and this document. Updated app.py, src/smartbpm/ui_mining.py, src/smartbpm/process_mining_charts.py, tests/test_process_map_ui.py, README.md, PROCESS_MINING_METHODOLOGY.md and DEVELOPMENT_PROGRESS.md. Small artifacts: day6_candidate_targets.csv, day6_target_definition.json, day6_investigation.json and browser_checks/day6 verification JSON/screenshots. Historical verification script and earlier reports remain preserved.
+Created src/smartbpm/performance.py, src/smartbpm/ui_performance.py, scripts/run_day6.py, scripts/archive/verify_day6_browser.py, tests/test_performance.py, docs/archive/DAY6_ML_PROBLEM_DEFINITION.md and this document. Updated app.py, src/smartbpm/ui_mining.py, src/smartbpm/process_mining_charts.py, tests/test_process_map_ui.py, README.md, PROCESS_MINING_METHODOLOGY.md and DEVELOPMENT_PROGRESS.md. Small artifacts: day6_candidate_targets.csv, day6_target_definition.json, day6_investigation.json and browser_checks/day6 verification JSON/screenshots. Historical verification script and earlier reports remain preserved.
 
 Day 6 acceptance criteria met for this local prototype. No model, LLM, recommendation engine or simulation was trained/implemented. Recommended Day 7: review the observational target and eligibility, confirm event-attribute availability, lock splits/features and implement interpretable baselines with leakage tests, known-positive separation and censoring/endpoint sensitivity. Day 7 awaits explicit approval.
 

@@ -1,196 +1,147 @@
-
 # SmartBPM
 
 **Designing an AI-Augmented Business Process Management Platform**
 
-Bachelor Thesis · Business Informatics · German International University (GIU)  
+Bachelor Thesis · Business Informatics · German International University (GIU)
 **Author:** Maryam Nasser Mosaad
 
-## Description
+## Overview
 
-SmartBPM is a Python-based research prototype that helps users explore historical business process event logs, investigate process performance, and examine predictive insights through an interactive web dashboard. It combines process mining, machine learning, and explainable AI (XAI) to support evidence-based process analysis.
+SmartBPM is a Python/Streamlit research prototype for evidence-based analysis of a business process. It works on
+one **fixed event log**: the BPI Challenge 2020 *Domestic Declarations* log, prepared once by offline scripts. The
+app has no log upload or import.
 
-The current implementation analyzes the BPI Challenge 2020 Domestic Declarations event log. Groq generates validated evidence-grounded recommendations, with persistent human review and explicit request/cache controls. Approved repetition hypotheses can be evaluated with a retrospective empirical-mixture simulator and paired comparison. Legacy temporal baselines still fail several validation criteria; causal intervention effects and reliable future prediction are not established.
+| Capability | What it does |
+|---|---|
+| Process exploration | Cohort filters, case explorer, activities, resources, variants, repetition and case boundaries |
+| Process mining | Interactive directly-follows process map, transition gaps, variant performance and repetition analysis (PM4Py) |
+| Performance & ML | Long-case investigation; early long-span risk models (logistic regression, decision tree, random forest, gradient boosting) with saved **historical validation** results; the final test set is **locked** |
+| Explainable AI | Permutation importance and exact grouped Shapley explanations on the six original features |
+| AI recommendations | Verified evidence → one explicit Groq request (`openai/gpt-oss-20b`) → strict validation → human review in SQLite. Optional local RAG grounding |
+| Simulation & comparison | Complete-history baseline simulation (with the legacy model kept for comparison) and paired baseline-vs-scenario runs for approved recommendations, with an exact closed-form expectation |
 
-## Implemented Features
+Everything except AI generation works offline without credentials. For how it is built see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a page-by-page guide see [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
-| Feature | Description |
-| --- | --- |
-| Data preparation | Import and validate XES event logs; audit timestamps and data quality; generate processed Parquet data. |
-| Interactive dashboard | Explore cases, activities, resources, process durations, and individual case histories using filters and charts. |
-| Process mining | Explore directly-follows relationships, interactive process maps, variants, transitions, and repeated activities. |
-| Performance analysis | Investigate case-duration distributions, repetition patterns, and longer-running cases. |
-| Predictive machine learning | Compare historical validation results for baseline models, Logistic Regression, Decision Tree, Random Forest, and Gradient Boosting. |
-| Explainable AI | Inspect feature importance and case-level explanations for saved predictions. |
-| Data export | Download supported analytical reports and results. |
-| AI recommendations | Retrieve verified evidence, validate structured improvement hypotheses, approve/reject with notes, and export approved scenario inputs. Generation uses backend Groq on explicit action; unchanged inputs reuse saved results. Archived test fixtures are hidden by default and explicitly labelled. |
-| Baseline process simulation | Run a limited whole-history bootstrap preserving recorded paths/gaps, inspect development-validation errors and retain the original transition model. Neither model supports validated improvement claims. |
+## Pipeline
 
-**Prediction scope:** The model estimates whether a case's total observed duration exceeds a training-derived threshold, using information available after its second recorded event. The dashboard presents saved validation results; it is not a live prediction service for newly uploaded cases.
-
-## Optional evidence-grounded RAG
-
-On **AI Recommendations**, enable **Ground recommendations with documented process knowledge (RAG)**,
-load verified evidence, and review the retrieved sources before explicitly generating.
-Five reviewed short official-context passages add scope-aware grounding; process measurements
-remain separate. RAG is optional, uses local deterministic retrieval, and adds no runtime dependency.
-Saved recommendations retain validated citations and their historical source snapshot through
-review and export. Human approval and retrospective simulation assumptions are unchanged.
-
-The original extracted material stays in `SmartBPM_RAG_Codex_Starter/`; approved normalized
-runtime records live in `data/rag_knowledge/`. Unverified notebook findings and international-only
-paper results are excluded from domestic factual retrieval. Source rights and scientific limits
-are documented in [the readiness audit](docs/RAG_SOURCE_AUDIT.md).
-
-See [architecture](docs/RAG_ARCHITECTURE.md), [sources](docs/RAG_SOURCES.md),
-[evaluation](docs/RAG_EVALUATION.md), [test report](docs/RAG_TEST_REPORT.md),
-[UI/browser checklist](docs/RAG_UI_UX_CHECKLIST.md) and [limitations](docs/RAG_LIMITATIONS.md).
-No live Groq calls or comparative quality claims were used to validate this integration.
-The reserved 2,001-case final ML test remains locked; saved models are not retrained.
-
-```powershell
-# Local retrieval evaluation only; no provider request:
-.\.venv\Scripts\python.exe scripts/evaluate_rag.py
-# New RAG tests use mocked completions:
-.\.venv\Scripts\python.exe -m pytest tests/test_rag_knowledge.py tests/test_rag_integration.py tests/test_rag_ui.py tests/test_rag_evaluation.py -q
+```
+data/raw/DomesticDeclarations.xes
+  └─ scripts/run_day2.py ─────────────► data/processed/*cleaned.parquet ──► app (Overview, Discovery, Performance)
+       └─ scripts/run_day6.py, prepare_ml_dataset.py ─► ML-ready data
+            └─ scripts/run_day9_10.py, run_day11_12.py ─► outputs/models/ (frozen) ──► Predictive Analytics
+       └─ scripts/run_trace_baseline.py ─► outputs/simulations/ ──► Process Simulation
+  app: evidence → Groq → validation → human review → Scenario Comparison
 ```
 
-## Tech Stack
+Every script, its order and whether it writes outputs or retrains is listed in [scripts/README.md](scripts/README.md).
+The `run_dayN.py` names are kept because the thesis cites them.
 
-| Area | Technology |
-| --- | --- |
-| Programming language | Python 3.12 |
-| Web application | Streamlit |
-| Data processing | pandas, NumPy, PyArrow / Parquet |
-| Process mining | PM4Py |
-| Machine learning | scikit-learn |
-| Explainability | Permutation importance and project-implemented Shapley explanations |
-| Visualization | Plotly, Streamlit ECharts, Matplotlib |
-| Testing | pytest, Streamlit AppTest |
-| Data format | XES event log; generated Parquet, CSV, and JSON outputs |
-| LLM integration | Groq HTTPS API, openai/gpt-oss-20b; no LangChain dependency |
+## Quick start (Windows PowerShell)
 
-## Launch SmartBPM
-
-The following commands are for **Windows PowerShell**, run from the repository root. Python **3.12** and the Windows `py` launcher are required. The dataset and generated model artifacts are not included in a fresh clone.
-
-### 1. Install dependencies
+Run all commands from the repository root. Python **3.12** and the `py` launcher are required.
 
 ```powershell
+# 1. Create .venv with the exact pinned environment (requirements-lock.txt)
 powershell -ExecutionPolicy Bypass -File scripts/bootstrap_env.ps1
-```
 
-This recreates `.venv` on the current machine and installs the exact pinned versions from `requirements-lock.txt`
-(add `-Direct` to install from `requirements.txt` instead). A `.venv` folder copied from another computer does not work,
-because its launcher points to that computer's Python installation.
-
-### 2. Add and prepare the dataset
-
-Place the original `DomesticDeclarations.xes` file in `data/raw/`, then run:
-
-```powershell
-New-Item -ItemType Directory -Force data/raw | Out-Null
+# 2. Put the dataset in data/raw/ (see "Data" below), then prepare it
 .\.venv\Scripts\python.exe scripts/inspect_dataset.py
 .\.venv\Scripts\python.exe scripts/run_day2.py --no-figures
-```
 
-The historical exploration dashboard can be started after this step. To enable the saved ML and XAI views on a fresh setup, also generate their artifacts in order:
-
-```powershell
+# 3. Only on a fresh clone without saved artifacts: build the ML and simulation artifacts
 .\.venv\Scripts\python.exe scripts/run_day6.py
 .\.venv\Scripts\python.exe scripts/prepare_ml_dataset.py
 .\.venv\Scripts\python.exe scripts/run_day9_10.py
 .\.venv\Scripts\python.exe scripts/run_day11_12.py
-```
-
-### 3. Start the application
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8510
-```
-
-Open **http://localhost:8510** in your browser, or use the address shown in the terminal. Press `Ctrl+C` to stop the server.
-
-## Recommendation evidence and integration readiness
-
-Open **AI Recommendations** to load real process/ML evidence, inspect provenance and export selected verified findings. Set GROQ_API_KEY in the backend environment, then explicitly click Generate recommendations. There are no automatic connection probes, retries or fixture recommendations. Saved reviews and exports remain available. Archived MOCK fixtures are hidden unless explicitly selected and are excluded from real-model exports.
-
-```powershell
-# Local configuration status only; no provider request:
-.\.venv\Scripts\python.exe scripts/run_recommendations.py --status
-# Export real analytical evidence; does not generate recommendations:
-.\.venv\Scripts\python.exe scripts/run_recommendations.py --export-evidence outputs/reports/verified_evidence.json
-# Evaluate validators with explicitly labelled test fixtures:
-.\.venv\Scripts\python.exe scripts/evaluate_recommendations.py
-```
-
-Analytics, saved reviews and simulation do not need credentials. Live generation requires GROQ_API_KEY in the backend environment; .env files are not automatically loaded. `.env.example` documents names only. Transport uses the existing requests dependency with a 30-second timeout, 2048-token output cap and no retries. No LangChain is required. See [recommendation architecture](docs/DAY13_15_LLM_RECOMMENDATIONS.md) and [analytical validation and cleanup report](docs/DAY17_24_VALIDATION_AND_CLEANUP.md).
-
-## Baseline Process Simulation
-
-Open **Simulation & Comparison**. The default **Complete-history baseline** samples complete training declaration histories with replacement, preserving their paths and elapsed-gap vectors. It estimates no service times, queues, employee capacity or arrivals. Recorded endpoints are not verified business completion. The **Legacy transition model** and its frozen results remain available.
-
-Both use the restricted frozen ML-training population and existing chronological simulation partitions. The new model is a post-legacy-holdout revision compared only with development validation, not a fresh independent holdout. It passes computational/calibration checks but still fails several distribution and upper-tail tolerances. No improved-scenario or real-world benefit is claimed.
-
-```powershell
-# Prepare the limited baseline and its actual development-validation comparison:
 .\.venv\Scripts\python.exe scripts/run_trace_baseline.py
-# Optional: run the preserved legacy model against simulation validation only:
-.\.venv\Scripts\python.exe scripts/run_baseline_simulation.py --validation-only --cases 1000 --replications 3 --seed 42
-# Verify actual real-data ML training without replacing saved models:
-.\.venv\Scripts\python.exe scripts/verify_training_reproducibility.py
 ```
 
-The page supports case count, seed, replications, execution, historical/simulated comparisons, errors/uncertainty, synthetic case inspection and exports. Missing artifacts show a concrete generation command without substitute results. Custom runs do not modify the frozen legacy model or evaluate the final ML test. No LLM/provider is required.
+- **Dependency files:**
+  - `requirements.txt` lists the 14 direct runtime packages.
+  - `requirements-dev.txt` adds pytest.
+  - `requirements-lock.txt` is the full pinned set (60 packages) and the reproducible default.
+  - `bootstrap_env.ps1 -Direct` installs `requirements-dev.txt` instead.
+- **Portability:** a `.venv` copied from another computer does not work. Recreate it.
+- **Saved models:** step 3 retrains models. Skip it when `outputs/models/` already exists; the saved models are
+  frozen.
 
-To start a hidden local server using the existing environment, select an available port starting at 8501, and verify its health:
+## Run the app
 
 ```powershell
-.\scripts\start_localhost.ps1
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
 ```
 
-For a foreground VS Code terminal, use `.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501`. See [baseline model, actual results, tests and localhost report](docs/BASELINE_SIMULATION_IMPLEMENTATION.md), [earlier provider cleanup and analytical validation](docs/DAY17_24_VALIDATION_AND_CLEANUP.md), and [legacy baseline methodology](docs/DAY16_17_BASELINE_SIMULATION.md).
+Open **http://localhost:8501**. `.streamlit/config.toml` also sets port 8501.
 
-## Verification
+- **Hidden server:** `.\scripts\start_localhost.ps1` starts a hidden server on 8501, or the next free port, and checks
+  its health.
+- **AI generation:** set the key in the same terminal before starting:
+  `$env:GROQ_API_KEY = Read-Host -MaskInput` (PowerShell 7).
+  - Generation runs only when you click **Generate recommendations**.
+  - Unchanged inputs reuse the saved result without contacting Groq.
+  - `.env` files are not loaded, and the key is never stored.
+
+## Tests
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests -q
+.\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe scripts/evaluate_recommendations.py
 ```
 
-The current full-suite count and every verification result are recorded in [docs/PROGRESS.md](docs/PROGRESS.md). Counts quoted in historical day reports are point-in-time. For a single command that re-derives every thesis number from saved artifacts (no network, no retraining, locked test untouched), run `.\.venv\Scripts\python.exe scripts/reproduce_results.py`. Documentation index: [docs/README.md](docs/README.md).
+- **Count:** **344 tests: 343 pass and 1 is skipped** (status 2026-11-13; the pre-cleanup baseline was 330).
+- **Skipped test:** marked `locked`, because it reads rows of the reserved final ML test partition. It runs only
+  with `pytest -m locked`.
+- **No live Groq calls:** Groq traffic is mocked in every test.
+- **UI coverage:** `tests/test_app_pages.py` renders all 12 app sections with Streamlit AppTest.
+- **History:** current results are recorded in [docs/status/](docs/status/).
 
+A single "reproduce all thesis numbers" script (`scripts/reproduce_results.py`) is **planned for Day 1 Block 2** and
+does not exist yet.
 
-### Groq recommendations
+## Data
 
-The AI Recommendations page now uses the backend Groq integration. See
-[local setup, data flow and limitations](docs/GROQ_INTEGRATION.md).
-This supersedes earlier statements that live generation is unconfigured.
+| Item | Value |
+|---|---|
+| Dataset | B. F. van Dongen, *BPI Challenge 2020: Domestic Declarations*, 4TU.ResearchData, 2020 |
+| DOI | [10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5](https://doi.org/10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5) |
+| File | `data/raw/DomesticDeclarations.xes` (not in git; download it from the DOI) |
+| Expected SHA-256 | `b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f` |
+| Content | 10,500 cases · 56,437 events · 17 activities · 99 variants |
 
-Day 29 execution evidence, live-access limitations, and simulation blockers: [verification report](docs/DAY29_VERIFICATION.md).
+Check the file with `Get-FileHash data\raw\DomesticDeclarations.xes -Algorithm SHA256` before preparing it.
+`run_day2.py` records the source hash in `outputs/reports/preprocessing_report.json`. Later loaders (dashboard
+evidence, ML, simulation) fail closed if the raw or processed files no longer match the recorded hashes.
+Processed data, models and simulations are generated locally and git-ignored.
 
+## Limitations
 
-## Approved scenarios and comparison
+In short:
+- One historical log with completion timestamps only.
+- Elapsed spans include waiting.
+- ML results are historical validation only; the test set is locked.
+- One real LLM generation, and RAG has not been used live.
+- The simulations replay or reweight recorded histories. They are not queueing models, both temporal baselines fail
+  validation, and no causal time savings are estimated.
+- Observed-gap scenarios are backend-only until Day 2.
 
-Open **AI Recommendations**, inspect the evidence and assumptions, and approve a supported repetition hypothesis with review notes and the confirmation checkbox. Then open **Simulation & Comparison ? Scenario Comparison**, select the approved recommendation and scenario, and run the paired experiment. Pending, rejected, mock, unsupported and stale-evidence interventions cannot execute.
+Full list: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-The new historical-repeat-mixture model changes only the case-level repetition probability. A relative change of -0.30 multiplies the actual calibrated probability by 0.70. Conditional observed path/gap distributions remain fixed. This is retrospective composition sensitivity; differences in sampled spans are not estimates of time saved by preventing the same case's repeat. The baseline reconstructs its own scoped historical population; that is not independent or temporal validation, and does not supersede the failed legacy models.
+## Project structure
 
-The page exports comparison JSON/CSV and first-replication synthetic event logs. See [architecture, methodology and reproducibility](docs/DAYS30_32_WORKFLOW.md) and [actual research evaluation](docs/DAYS30_32_EVALUATION.md). For an isolated UI demonstration using a saved real Groq recommendation without approving the production record:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/verify_day32_workflow.py --isolated-review
 ```
-
-This makes no Groq request. To use an already human-approved production recommendation, omit --isolated-review. No script silently supplies human approval to the production database.
-
-
-## Day 33 demonstration verification
-
-See [executed interface, workflow and export checks](docs/DAY33_VERIFICATION.md) and the [remaining manual browser checklist](docs/DAY33_MANUAL_CHECKLIST.md). The current run passed 260 regression tests and the real-data AppTest/export-payload verifier. Actual browser rendering and download clicks remain unverified because the local CDP session was unavailable.
-
-
-## Scientific alignment and gap audit
-
-See the [objective/evidence matrix](docs/RESEARCH_ALIGNMENT_AUDIT.md), [fixed-design results and thesis claim ledger](docs/SCIENTIFIC_GAP_RESULTS.md), and [updated methods and limits](docs/SCIENTIFIC_METHODS_AND_LIMITS.md). A train-supported recency correction still fails four unchanged criteria and was not adopted. A separate research-only endpoint-preserving repeat operator exposes structural assumptions and unverified bypasses; it is not a production causal-duration simulator. Existing mixture results and approvals are preserved. New comparison JSON exports include research_trace, including an explicit absence of an ML link when none was cited.
+app.py                     Streamlit entry point: sidebar, filters, Overview and Discovery sections
+src/smartbpm/              analytics, ML, LLM/RAG and simulation packages; ui_*.py page renderers
+  simulation/              baselines (trace bootstrap, legacy) and scenario engines (repetition, gap)
+  prompts/, schemas/       LLM prompt templates and JSON schemas
+scripts/                   pipeline and verification scripts (see scripts/README.md)
+  manual/                  live Groq smoke check (requires --live and GROQ_API_KEY)
+  archive/                 one-time browser checks and audits
+tests/                     pytest suite (AppTest UI tests, mocked Groq)
+data/raw/                  original XES (git-ignored)
+data/processed/            prepared Parquet (git-ignored)
+data/rag_knowledge/        reviewed RAG passages and source manifest
+outputs/                   reports (tracked), models/simulations/recommendation DB (git-ignored)
+docs/                      ARCHITECTURE, USER_GUIDE, LIMITATIONS, status/ (dated status), archive/ (history)
+SmartBPM_RAG_Codex_Starter/ RAG source package and source register
+```

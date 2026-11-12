@@ -114,7 +114,7 @@ A defensible thesis claim is that SmartBPM integrates observational process/ML e
 
 ## Reviewable changes and reproduction
 
-1. Audit/design first: docs/RESEARCH_ALIGNMENT_AUDIT.md and scientific_audit/design.json.
+1. Audit/design first: docs/archive/RESEARCH_ALIGNMENT_AUDIT.md and scientific_audit/design.json.
 2. Research kernel: src/smartbpm/simulation/structural_repeat.py; independent-of-calibration invariant and feasibility tests. Production engine allowlist remains unchanged.
 3. Trace correction: src/smartbpm/research_traceability.py and a small addition to src/smartbpm/scenario_service.py. No numerical mixture parameter changed.
 4. Experiments/context: scripts/audit_scientific_gaps.py and scripts/analyze_repeat_context.py; tests/test_scientific_gaps.py.

@@ -84,9 +84,9 @@ Differences are proposed scenario minus baseline. Intervals are paired t-based M
 - scripts/verify_day32_workflow.py (new)
 - scripts/archive/verify_baseline_browser.py
 - tests/test_scenario_workflow.py (new)
-- docs/GROQ_INTEGRATION.md
-- docs/DAYS30_32_WORKFLOW.md (new)
-- docs/DAYS30_32_EVALUATION.md (new)
+- docs/archive/GROQ_INTEGRATION.md
+- docs/archive/DAYS30_32_WORKFLOW.md (new)
+- docs/archive/DAYS30_32_EVALUATION.md (new)
 
 Generated verification artifacts are in outputs/reports/day30_32/ and the Day 30-32 JUnit XML files. Synthetic first-replication CSVs are in ignored outputs/simulations/. The isolated recommendation database remains in ignored outputs/recommendations/. These are actual calculated results. Other pre-existing dirty files are not attributed to this task.
 

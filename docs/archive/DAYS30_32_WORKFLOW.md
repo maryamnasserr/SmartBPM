@@ -1,4 +1,4 @@
-# Days 30?32: approved recommendation simulation
+# Days 30–32: approved recommendation simulation
 
 ## Architecture
 
@@ -58,7 +58,7 @@ The earlier temporal failures reflect mismatch between restricted early training
 
 ## Paired experiment and outcomes
 
-For every synthetic case and replication, both arms use the same two uniforms: one for group choice and one for within-group history choice. Cases staying in the same group sample the identical history. Seeds are explicit distinct unsigned integers; 2?20 replications and 100?5000 cases per replication are allowed.
+For every synthetic case and replication, both arms use the same two uniforms: one for group choice and one for within-group history choice. Cases staying in the same group sample the identical history. Seeds are explicit distinct unsigned integers; 2–20 replications and 100–5000 cases per replication are allowed.
 
 Compare target and any-activity repetition fractions, event count per case, observed spans (mean/median/P95), and transition shares. The table reports baseline, proposed scenario, signed scenario-minus-baseline difference, percentage difference when baseline is nonzero, replication SD and paired t-based Monte Carlo confidence interval. Fractions and percentage points are labelled separately. Intervals condition on this fixed empirical model and exclude calibration, model and implementation uncertainty.
 
@@ -72,7 +72,7 @@ From the existing project environment in PowerShell:
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8510
 ```
 
-Open http://localhost:8510. Generate or reuse a recommendation on AI Recommendations, inspect the evidence, approve a supported repetition hypothesis with notes, then choose Simulation & Comparison ? Scenario Comparison. Select the recommendation and its approved scenario, review the probability change, configure case count/seed/replications and click Run baseline and approved scenario. Results are computed only on that action; changed inputs or revoked approval hide old results.
+Open http://localhost:8510. Generate or reuse a recommendation on AI Recommendations, inspect the evidence, approve a supported repetition hypothesis with notes, then choose Simulation & Comparison → Scenario Comparison. Select the recommendation and its approved scenario, review the probability change, configure case count/seed/replications and click Run baseline and approved scenario. Results are computed only on that action; changed inputs or revoked approval hide old results.
 
 Exports include complete comparison/validation/assumption JSON, a comparison CSV, and baseline/scenario synthetic event CSVs from the first replication. The summary metrics average all replications. No historical log is edited.
 

@@ -493,7 +493,7 @@ cloudpickle==3.1.2
 
 ### 2.3 Lock file `requirements-lock.txt`
 
-Its content is **identical** to the `pip freeze` output in Step 1 (verified with `diff`: no difference). It holds the same 60 packages as `requirements.txt` in alphabetical order. `docs/PROGRESS.md` (Step 1) says it was created with `pip freeze`.
+Its content is **identical** to the `pip freeze` output in Step 1 (verified with `diff`: no difference). It holds the same 60 packages as `requirements.txt` in alphabetical order. `docs/status/PROGRESS.md` (Step 1) says it was created with `pip freeze`.
 
 ### 2.4 Dependency table
 
@@ -510,7 +510,7 @@ Its content is **identical** to the `pip freeze` output in Step 1 (verified with
 | streamlit | req, lock | 1.66.0 | app.py, all `ui_*.py`, several verify scripts, tests (AppTest) | dashboard | essential runtime |
 | plotly | req, lock | 7.1.0 | dashboard_charts, process_mining_charts, ui_case, ui_performance, ui_predictive, ui_scenarios, ui_simulation, ui_xai | charts | essential runtime |
 | matplotlib | req, lock (also a pm4py dependency) | 3.11.2 | `exploration.py::save_charts` only | optional static PNGs (`run_day2.py --no-figures` skips them) | optional |
-| groq | **not declared** | **not installed** | `scripts/manual/groq_smoke.py` only | manual SDK smoke test | missing from declarations (deliberate per `docs/PROGRESS.md` Step 1; the app calls Groq via `requests`) |
+| groq | **not declared** | **not installed** | `scripts/manual/groq_smoke.py` only | manual SDK smoke test | missing from declarations (deliberate per `docs/status/PROGRESS.md` Step 1; the app calls Groq via `requests`) |
 | openai | no | no | none | — | absent |
 | shap | no | no | none (custom Shapley in `ml_xai.py`) | — | absent |
 | simpy | no | no | none | — | absent |
@@ -1050,7 +1050,7 @@ The copy `outputs/recommendations/day32_isolated_verification.sqlite3` has the s
 
 **Facts:**
 - The production DB holds exactly **1** real LLM generation, produced without RAG.
-- Its approval notes indicate the approval was relayed from a chat ("Human approval received in chat"), not typed by a reviewer in the dashboard's review form. This interpretation is also stated in `docs/audit/AUDIT_REPORT_2026-11-11.md` §e #6. Who wrote the row is UNCLEAR from the DB alone.
+- Its approval notes indicate the approval was relayed from a chat ("Human approval received in chat"), not typed by a reviewer in the dashboard's review form. This interpretation is also stated in `docs/status/AUDIT_REPORT_2026-11-11.md` §e #6. Who wrote the row is UNCLEAR from the DB alone.
 
 ---
 
@@ -1116,7 +1116,7 @@ All 10 have `license_checked: False`.
 - **Groq-only vs Groq+RAG:**
   - The harness only **prepares** paired request messages (`prepare_pair`, `'executed': False`, ratings null, 8-item rubric).
   - No `paired_study` exists in any saved output.
-  - `docs/RAG_EVALUATION.md` line 30: "No comparative outputs have been generated. Ratings and conclusions remain null."
+  - `docs/archive/RAG_EVALUATION.md` line 30: "No comparative outputs have been generated. Ratings and conclusions remain null."
   - `docs/README.md` links `LLM_AB_EVALUATION.md`, which does **NOT EXIST**.
   - Status: **PLANNED / NOT RUN.**
 - `outputs/reports/rag/default_context_budget.json`:
@@ -1276,7 +1276,7 @@ All 10 have `license_checked: False`.
 
 These saved files **predate** the closed-form step. They contain no `analytic_expectation` and no p90 or `share_above_threshold` rows.
 
-**Closed-form expectation** for the same case. Source: `docs/SCENARIO_ANALYTIC_EXPECTATION.md`. Group means: 23.0379 days (repeated) vs 10.2884 days (not repeated).
+**Closed-form expectation** for the same case. Source: `docs/archive/SCENARIO_ANALYTIC_EXPECTATION.md`. Group means: 23.0379 days (repeated) vs 10.2884 days (not repeated).
 - The real-data test `tests/test_scenario_workflow.py::test_real_closed_form_matches_audit_value` **passed** in this run. It asserts only the mean difference (−0.3712 ± 1e-4), the baseline mean 11.525722, and p = 1,019/10,500.
 - The remaining rows below are copied from the doc and are not asserted by a real-data test.
 
@@ -1484,7 +1484,7 @@ Categories: data, PM = process mining, ML, XAI, Rec = recommendation, LLM, RAG, 
 | RAG | PARTIAL / EXPERIMENTAL | `rag_*.py`, `data/rag_knowledge/`; `outputs/reports/rag/retrieval_evaluation.json` | 5 passages from 1 source. Lexical only. 0 real RAG generations. A/B comparison PLANNED and not run. |
 | Human review | IMPLEMENTED | `recommendation_repository.py::review`, `ui_recommendations.py` (form plus checkbox); append-only `reviews` table | The only real approval's notes indicate it was relayed from chat. The MOCK fixture is marked approved in the DB. |
 | Simulation (baseline) | IMPLEMENTED; **fails out-of-sample validation** | `simulation/model.py`, `engine.py`, `trace_bootstrap.py`, `evaluation.py`, `workflow.py`, `trace_workflow.py`, `ui_simulation.py`; `day16_17/holdout.json` (9/15), `trace_baseline/validation.json` (8/15) | No DES (arrivals, queues, resources). No passing temporal validation. Consolidated validation doc missing (`BASELINE_VALIDATION.md`). |
-| Scenario engine: repetition mixture | IMPLEMENTED (retrospective reweighting with exact closed form) | `repeat_scenario.py`, `scenario_service.py`, `ui_scenarios.py`; `day30_32/scenario_comparison.json`; `docs/SCENARIO_ANALYTIC_EXPECTATION.md` | Only in-sample fidelity. Saved outputs predate the analytic fields. |
+| Scenario engine: repetition mixture | IMPLEMENTED (retrospective reweighting with exact closed form) | `repeat_scenario.py`, `scenario_service.py`, `ui_scenarios.py`; `day30_32/scenario_comparison.json`; `docs/archive/SCENARIO_ANALYTIC_EXPECTATION.md` | Only in-sample fidelity. Saved outputs predate the analytic fields. |
 | Scenario engine: observed-gap scaling | BACKEND-ONLY / EXPERIMENTAL [UNCOMMITTED] | `simulation/gap_scenario.py`, `interventions_catalog.py`, `scenario_service._engine_functions` | No tests, no UI route, no saved results; `ui_scenarios.LABELS` lacks its metric. |
 | Structural repeat operator | EXPERIMENTAL (research only) | `simulation/structural_repeat.py`, `scripts/audit_scientific_gaps.py` | Not in UI. No causal effect identified (`scientific_audit/summary.json`). |
 | Baseline-vs-improved comparison | IMPLEMENTED for repetition (paired MC plus analytic) | `repeat_scenario.py::compare`, `paired_comparison`; `ui_scenarios.py` | Differences are composition effects, not causal savings. Baseline validity is in-sample only. |
@@ -1501,10 +1501,10 @@ Categories: data, PM = process mining, ML, XAI, Rec = recommendation, LLM, RAG, 
 |---|---|---|
 | 1 | Is the uncommitted work (catalogue, prompt v2, gap engine) intended for the thesis? It changes what the LLM may propose and what can be approved, but the UI cannot run gap scenarios and the code is untested. | The author's intent; a commit; tests such as a `tests/test_gap_scenario.py` known-answer test and a catalogue-equals-schema test. |
 | 2 | Does the deselected `test_actual_dataset_and_exports` still pass? | Running it, which loads test-partition rows (only if the author accepts that). Not run here per the rules. |
-| 3 | Who entered the production approval of GEN-66277cbe…-REC-1? The notes say "Human approval received in chat". | Author statement; `docs/DAYS30_32_EVALUATION.md` §C (cited by the previous audit). |
+| 3 | Who entered the production approval of GEN-66277cbe…-REC-1? The notes say "Human approval received in chat". | Author statement; `docs/archive/DAYS30_32_EVALUATION.md` §C (cited by the previous audit). |
 | 4 | Will the locked test be run, and under what protocol? The protocol doc is referenced but missing. | A `docs/LOCKED_TEST_PROTOCOL.md` and a script output with `test_evaluated: true`. |
 | 5 | How was `outputs/rag_audit_tools/pypdf` used? | A doc or script referencing it. None found by grep in `docs/*.md` or `*.py`. |
 | 6 | Why is `cloudpickle` pinned when nothing in the environment requires or imports it? | Author or commit history (it was added together with scikit-learn/joblib/threadpoolctl at the end of `requirements.txt`). |
-| 7 | Are the median, P90, P95, share-above-threshold, events and repetition rows of the closed-form table in `docs/SCENARIO_ANALYTIC_EXPECTATION.md` covered by a real-data test? | `tests/test_scenario_workflow.py::test_real_closed_form_matches_audit_value` (lines 218–229, passed) asserts only: repeated cases 1,019, cohort 10,500, closed-form Δmean ≈ −0.3712 (±1e-4), baseline mean 11.525722 (±1e-6), and threshold equality. The other KPI values are covered only by synthetic hand-computed tests. A real-data assertion for each row would settle it. |
+| 7 | Are the median, P90, P95, share-above-threshold, events and repetition rows of the closed-form table in `docs/archive/SCENARIO_ANALYTIC_EXPECTATION.md` covered by a real-data test? | `tests/test_scenario_workflow.py::test_real_closed_form_matches_audit_value` (lines 218–229, passed) asserts only: repeated cases 1,019, cohort 10,500, closed-form Δmean ≈ −0.3712 (±1e-4), baseline mean 11.525722 (±1e-6), and threshold equality. The other KPI values are covered only by synthetic hand-computed tests. A real-data assertion for each row would settle it. |
 | 8 | Were the real-browser verifications ever passed? | `outputs/reports/day33/summary.json` (`browser_passed: false`) and the `docs/archive/screenshots` logs. A fresh run of `scripts/verify_day33_browser.py` would settle it. |
 | 9 | Groq-only vs Groq+RAG quality. | Execution of the prepared pairs from `scripts/evaluate_rag.py --evidence …` with live calls (requires authorisation), plus rubric ratings. |
