@@ -152,6 +152,7 @@ def test_schema_and_leakage_reject_corruption(log,problem):
 
 
 @pytest.mark.integration
+@pytest.mark.locked
 def test_actual_dataset_and_exports():
     source=ROOT/'data/processed/domestic_declarations_cleaned.parquet'
     events=pd.read_parquet(source)
