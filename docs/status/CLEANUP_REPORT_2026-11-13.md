@@ -30,7 +30,8 @@
 | 13 | `f52fc12` | docs(scripts): add scripts/README.md mapping each script to its stage |
 | 14 | `2ebc866` | config: standardise Streamlit on port 8501 |
 | 15 | `2f14266` | docs: consolidate into README, ARCHITECTURE, USER_GUIDE, LIMITATIONS |
-| 16 | (this file) | docs(status): cleanup report for Day 1 Block 1 |
+| 16 | `6dc332e` | docs(status): cleanup report for Day 1 Block 1 (committed with placeholders) |
+| 17 | (this commit) | docs(status): fill in final verification in cleanup report |
 
 ## Test counts
 
@@ -38,7 +39,7 @@
 |---|---|---|
 | Before (baseline, `pre-cleanup`) | `pytest -q --deselect tests/test_ml_features.py::test_actual_dataset_and_exports` | 329 passed, 1 deselected, 1 warning (330 collected) |
 | After code group (commit 8) | `pytest -q` | 343 passed, 1 skipped (locked), 1 warning |
-| Final (HEAD) | `pytest -q` | FINAL_PYTEST |
+| Final (HEAD) | `pytest -q` | **343 passed, 1 skipped (locked), 1 warning in 378.5 s**, exit 0 |
 
 The count rose by 14 new tests:
 - `tests/test_app_pages.py`: 1
@@ -47,7 +48,7 @@ The count rose by 14 new tests:
 
 The previously deselected test is now `locked`: skipped by default and run only with `pytest -m locked`.
 - The 1 warning is PM4Py's optional-accelerator notice (`r4pm`).
-- `pip check`: FINAL_PIPCHECK.
+- `pip check`: `No broken requirements found.`
 - Focused tests were run after every commit, and the full suite after the code group and at the end.
 
 ## What changed, by decision or action
@@ -137,4 +138,18 @@ The previously deselected test is now `locked`: skipped by default and run only 
 
 ## Final verification
 
-FINAL_VERIFICATION
+| Check | Result |
+|---|---|
+| `.venv\Scripts\python.exe -m pip check` | No broken requirements found |
+| `pytest -q` (full) | 343 passed, 1 skipped (`locked`), 1 warning (PM4Py `r4pm` notice) |
+| All-sections AppTest (`pytest tests/test_app_pages.py`) | 1 passed (12/12 sections, no exception, no `st.error`) |
+| `streamlit run app.py --server.port 8501 --server.headless true` | `Uvicorn server started on :::8501`; `GET /_stcore/health` → `ok`; `GET /` → 200 |
+| Markdown link check over all tracked `*.md` | 0 links to missing files. Plain path mentions: 50, i.e. the 46 listed above plus 4 in this report, which names the missing plan file, the removed duplicate, the planned script and the frozen doc's old script path |
+| Frozen provenance | `docs/DAY7_8_ML_PREPARATION.md` SHA-256 `cf9eacb7…` matches `outputs/models/day11_12/manifest.json`; git blob equals `pre-cleanup` |
+
+Notes:
+- **Initial tag mistake.** The first version of this report (commit `6dc332e`) was committed with unfilled
+  placeholders because a fill-in script aborted. The local tag `day1-block1-clean` was moved to the corrected commit.
+  It had not been pushed.
+- **Network exposure.** Without `--server.address 127.0.0.1`, Streamlit listens on all network interfaces (it printed
+  LAN and external URLs). For local-only use, add `--server.address 127.0.0.1`.
