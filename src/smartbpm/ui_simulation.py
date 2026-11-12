@@ -1,5 +1,4 @@
 """Baseline-only Streamlit workbench; custom runs never evaluate final holdout."""
-import json
 from pathlib import Path
 
 import numpy as np

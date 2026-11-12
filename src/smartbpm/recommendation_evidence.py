@@ -2,8 +2,6 @@
 import json
 from pathlib import Path
 
-import pandas as pd
-
 from smartbpm.dashboard import C, load_dashboard_events, prepare_dashboard
 from smartbpm.process_mining import discover_transitions, variant_performance
 from smartbpm.io_utils import canonical, digest as fingerprint, file_hash as sha256

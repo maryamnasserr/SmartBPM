@@ -11,7 +11,6 @@ from smartbpm.ml_features import feature_matrix
 from smartbpm.ml_training import (TARGET,explain_case,
     predict_probability,global_explanation)
 from smartbpm.ml_advanced import load_advanced_bundle,NAMES
-from smartbpm.ml_xai import local_explanation
 from smartbpm.ui_xai import render_xai,render_contributions,cached_local
 from smartbpm.ml_evaluation import evaluate,diagnostics
 

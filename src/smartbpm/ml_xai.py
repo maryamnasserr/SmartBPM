@@ -9,7 +9,6 @@ import pandas as pd
 from sklearn.inspection import permutation_importance
 from smartbpm.ml_features import FEATURES,feature_matrix
 from smartbpm.ml_training import checked_features,predict_probability,C,TARGET
-from smartbpm.ml_evaluation import evaluate
 
 LABELS={'first_activity':'First activity','second_activity':'Second activity','prefix_elapsed_hours':'Prefix elapsed hours',
         'utc_month':'UTC month','utc_weekday':'UTC weekday','utc_hour':'UTC hour'}

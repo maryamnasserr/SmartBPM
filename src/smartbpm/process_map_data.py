@@ -1,5 +1,4 @@
 ﻿"""Auditable display labels, isolation explanations and selected-activity statistics."""
-import pandas as pd
 from smartbpm.preprocessing import Columns
 C=Columns()
 

@@ -55,10 +55,6 @@ def engines():
     return sorted({item['engine'] for item in CATALOGUE.values()})
 
 
-def engine_for(intervention_type):
-    return entry(intervention_type)['engine']
-
-
 def parameters():
     return [item['parameter'] for item in CATALOGUE.values()]
 
