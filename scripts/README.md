@@ -31,7 +31,7 @@ Run every script from the repository root with the project interpreter, for exam
 | Script | What it does | Safety |
 |---|---|---|
 | `evaluate_recommendations.py` | Validator evaluation on real evidence plus labelled MOCK/adversarial outputs → overwrites `outputs/reports/day13_15/{verified_evidence,evaluation,evaluation_cases,validation_report}.json` | writes outputs |
-| `evaluate_rag.py` | Offline lexical-retrieval evaluation → `outputs/reports/rag/retrieval_evaluation.json`; never calls Groq | writes outputs |
+| `evaluate_rag.py` | Groq-only vs Groq+RAG study over the 5 selections in `outputs/eval/evidence_selections.json`. **Default `--dry-run`**: builds and validates the 10 requests and prints token estimates, sending nothing. `--live --max-calls N` (N ≤ 10, needs `GROQ_API_KEY`): no retries, stops on 429/401/403, skips stored results, saves raw responses to `outputs/eval/live_<UTC>/`. `--retrieval-eval`: legacy offline retrieval metrics | read-only (dry-run) / **live LLM** with `--live` |
 | `verify_ml_artifacts.py` | Independent rank/count re-computation of v1 validation metrics (no sklearn metrics) → `outputs/reports/day9_10_independent_verification.json` | writes a report |
 | `verify_advanced_artifacts.py` | Same for v2; imports `verify_ml_artifacts.py` → `outputs/reports/day11_12_independent_verification.json` | writes a report |
 | `audit_ml_leakage.py` | Read-only leakage, artifact and XAI audit of the saved models (train/validation only, test reads refused); prints JSON (see `docs/status/ML_AUDIT_2026-11-13.md`) | read-only |
