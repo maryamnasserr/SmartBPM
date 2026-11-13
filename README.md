@@ -14,7 +14,7 @@ app has no log upload or import.
 | Capability | What it does |
 |---|---|
 | Process exploration | Cohort filters, case explorer, activities, resources, variants, repetition and case boundaries |
-| Process mining | Interactive directly-follows process map, transition gaps, variant performance and repetition analysis (PM4Py) |
+| Process mining | Interactive directly-follows process map, transition gaps, **high-delay transitions** (where recorded waiting accumulates), variant performance and repetition analysis (PM4Py) |
 | Performance & ML | Long-case investigation; early long-span risk models (logistic regression, decision tree, random forest, gradient boosting) with saved **historical validation** results; the final test set is **locked** |
 | Explainable AI | Permutation importance and exact grouped Shapley explanations on the six original features |
 | AI recommendations | Verified evidence → one explicit Groq request (`openai/gpt-oss-20b`) → strict validation → human review in SQLite. Optional local RAG grounding |
@@ -109,7 +109,8 @@ network calls and fits no models.
 | Stage | Checks | Status |
 |---|---|---|
 | `data` | Cases, events, activity types, variants, DFG edges, transition occurrences, date range, case-duration mean/median/p90 and SHA-256 of every processed Parquet (`expected_data.json`) | implemented |
-| `process`, `ml`, `recommendations`, `scenarios` | — | print "not implemented yet" and exit 0 |
+| `process` | Top-10 high-delay transitions of the full log: frequency, cases, mean/median/p95 gap hours, total delay, share (`expected_process.json`) | implemented |
+| `ml`, `recommendations`, `scenarios` | — | print "not implemented yet" and exit 0 |
 
 Current values beside the previously reported ones: [docs/status/DATA_STATS_2026-11-13.md](docs/status/DATA_STATS_2026-11-13.md).
 `--write-expected` rewrites an expected file from the current values. Use it only after a verified, intended change.

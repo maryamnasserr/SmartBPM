@@ -28,6 +28,11 @@ Status items tied to the 2-day plan are marked **(Day 2)**.
 
 ## Process mining and performance
 
+- **High-delay transitions:**
+  - They measure elapsed time between consecutive *recorded* events. That covers waiting, unrecorded work and
+    observation effects, not service or queue time.
+  - A large share shows where cases wait, not why. They are not causal bottlenecks.
+  - Rare transitions are hidden below 30 occurrences, but they still count in the share denominator.
 - **The map is a DFG:** it shows observed adjacency only. There are no gateways, concurrency, conformance or causal
   dependencies.
 - **Associations only:** variant and repetition comparisons are associations. Repetition is not proof of rework,

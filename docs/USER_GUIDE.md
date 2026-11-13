@@ -51,6 +51,15 @@ The AI generation step needs `GROQ_API_KEY` in the same terminal before starting
   case repetition flags (CSV).
 - **Read it as:** arrows are observed directly-follows pairs, not causal dependencies. Activities hidden from the
   current map are listed under *Activities outside this view*.
+- **High-delay transitions tab:** ranks transitions by how much recorded waiting they contribute.
+  - **Controls:** **Show top N transitions** (default 10), **Rank by** (*Total delay contribution* or *P95 gap*) and
+    **Minimum occurrences** (default 30).
+  - **Shows:** a bar chart of total recorded delay, and a table with hour units in its headers. The top row is
+    *Request Payment → Payment Handled* at 29.65% of all waiting.
+  - **Scope:** an info box says whether the table covers the full dataset or the current filter.
+  - **Export:** *Export high-delay transitions (CSV)*.
+  - **Read it as:** elapsed time between recorded events, not active work time. A high value shows where cases wait,
+    not why.
 
 ### Activities & resources
 - **Shows:** bar charts of *Activity frequency* and *Resource frequency*, each with an *Inspect … counts* table.

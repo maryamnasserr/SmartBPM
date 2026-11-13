@@ -77,6 +77,32 @@ other section is a `render_*` function in a `ui_*.py` module. Analytical logic n
   They affect historical views only, never the frozen ML, recommendation or simulation populations.
 - Metric dictionary: [archive/PROCESS_MINING_METHODOLOGY.md](archive/PROCESS_MINING_METHODOLOGY.md).
 
+### High-delay transitions
+
+`process_mining.high_delay_transitions()` is built on `discover_transitions()`, with no second adjacency extraction.
+
+- **Definition:** for each directly-follows transition A → B within a case, gap = timestamp(B) − timestamp(A) in
+  hours. It is elapsed time between recorded events, **not active processing time**: the log has completion
+  timestamps only.
+- **Per transition:**
+  - frequency (occurrences) and distinct cases;
+  - mean, median and p95 gap (pandas linear quantile);
+  - total delay contribution = sum of gaps in hours, and its % share of all recorded waiting in the cohort.
+- **Share denominator:** the sum of gaps over every transition, including those hidden by the filter. Over a full
+  cohort it equals the sum of all case spans: 2,904,482 h for the full log.
+- **Ranking:** total delay by default, or p95. Ties go by frequency, then name.
+- **Minimum frequency:** 30 occurrences by default, so sparse edges do not dominate p95.
+- **Interpretation:** a high value shows where cases wait, not why. It is not called bottleneck detection, and no
+  cause is inferred.
+- **Where it is used:**
+  - UI: the *High-delay transitions* tab under Process Discovery → Process map. It follows the sidebar filters and
+    states the scope. The process map is not highlighted.
+  - Evidence: the optional package field `high_delay_transitions` (package schema 1.1; top 10, aggregates only; not
+    yet sent to the LLM).
+  - Reproducibility: `reproduce_results.py --stage process`.
+- **Gap-engine mapping:** `transition_label` / `parse_transition_label` / `gap_engine_reference` map the label
+  "A → B" to the observed-gap engine's `source_activity` / `target_activity`.
+
 ## 4. Machine learning (frozen; validation only)
 
 | Item | Value |
