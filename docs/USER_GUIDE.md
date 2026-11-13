@@ -161,6 +161,54 @@ approved but are **backend-only until Day 2**.
 - **Read it as:** this is retrospective sensitivity. Differences come from sampling a different mix of historical
   cases, not from time saved inside a case.
 
+## How to run the live evaluation
+
+The evaluation compares **Groq-only** and **Groq + RAG** recommendations for 5 fixed evidence selections:
+10 requests, under prompt version 2.2. The 10 earlier calls under prompt 2.1 are a pilot. They are excluded from the
+comparison and do not block anything ([status/PILOT_V2_1_2026-11-13.md](status/PILOT_V2_1_2026-11-13.md)).
+
+**Rehearse first.** This sends nothing and asks for no key:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_gated_live.ps1 -DryRun
+```
+
+**Run it live.** From the repository root, in Windows PowerShell 5.1 or PowerShell 7:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_gated_live.ps1
+```
+
+What the script does:
+1. **Status.** It prints the state of the 10 requests. If all are answered, it stops without asking for a key.
+2. **Key.** It asks for your Groq key with hidden input. The key must start with `gsk_`; otherwise nothing is sent.
+   The key lives only in this process's environment and is never shown, logged or saved.
+3. **Step 1.** It removes `outputs\eval\LIVE_RUNS_PAUSED` and sends the SEL-A requests (both arms) that are still
+   remaining, 70 s apart.
+4. **Gate.** If **neither** SEL-A request is valid, it stops: *"Gate failed: no SEL-A request passed. The remaining 8
+   were NOT sent."*
+5. **Step 3.** Otherwise it waits 70 s and sends the remaining requests (at most 8), 70 s apart. This takes about
+   9 minutes.
+6. **Always,** also after an error or `Ctrl+C`: it removes the key from the session and recreates the pause file.
+7. **Final table.** It prints selection, arm and state (valid / invalid / remaining), plus how many requests were sent,
+   valid, invalid and remaining.
+
+**Rules built in:**
+- **Each request is answered at most once.** Invalid answers are recorded, not re-sent; only an explicit
+  `--retry-invalid` sends one retry, which is reported separately.
+- **The run stops at once if Groq refuses it:** rate limit (429) or authentication (401/403), shown as exit code 4.
+- **While `outputs\eval\LIVE_RUNS_PAUSED` exists,** `evaluate_rag.py --live` refuses to send anything.
+
+**Check the state at any time** (no key needed):
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py --dry-run       # readable table with token estimates
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py --status-json   # one JSON object (used by the script)
+```
+
+**Where the results go:**
+- Raw responses: `outputs\eval\live_<UTC time>\`.
+- Every attempt (valid or invalid): the ledger in `outputs\eval\eval_recommendations.sqlite3`.
+- Readable summary: `outputs\eval\attempts_manifest_v2.2.json`. Its `primary_comparison` and `rubric_sheet` are the
+  only results used for the comparison and the Block 6 rubric.
+
 ## Troubleshooting
 
 | Symptom | Fix |
