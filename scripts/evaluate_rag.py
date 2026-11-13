@@ -299,14 +299,23 @@ def failure_reasons(text, package, rag=None, finish_reason=None):
         reasons.append(f"screen: schema: {'/'.join(map(str, error.absolute_path))}: {error.message[:160]}")
     try:
         validate_citations(output, rag)
-    except (KnowledgeError, KeyError, TypeError) as exc:
+    except KnowledgeError as exc:
         reasons.append(f'screen: citations: {exc}')
+    except (KeyError, TypeError):
+        reasons.append('screen: citations: not checked (malformed recommendation object)')
     evidence = {e['evidence_id']: e for e in package['evidence']}
     for rec in output.get('recommendations') or []:
         if not isinstance(rec, dict):
             continue
+        unknown = [i for i in rec.get('evidence_ids', []) if i not in evidence]
+        if unknown:
+            reasons.append(f'screen: nonexistent evidence_ids: {unknown}')
         cited = [evidence[i] for i in rec.get('evidence_ids', []) if i in evidence]
         activities = sorted(set().union(*(set(e['activities']) for e in cited)) if cited else set(), key=len, reverse=True)
+        foreign = [a for a in rec.get('affected_activities') or [] if a not in activities]
+        if foreign:
+            gaps = [f"{e['facts'].get('source')} → {e['facts'].get('target')}" for e in cited if e['kind'] == 'observed_gap']
+            reasons.append(f'screen: activities not in the cited evidence: {foreign} (cited gap findings: {gaps or "none"})')
         fields = [('title', rec.get('title')), ('suggested_change', rec.get('suggested_change')),
                   ('expected_mechanism', rec.get('expected_mechanism'))]
         fields += [(name, t) for name in ('assumptions', 'risks', 'uncertainty') for t in rec.get(name) or []]
@@ -483,7 +492,9 @@ def import_legacy_runs(ledger, requests, out_root, out=print):
     by_pair = {(r['selection_id'], r['arm']): r for r in requests}
     known = {a['raw_response_path'] for a in ledger.attempts()}
     added = []
-    for run_dir in sorted(Path(out_root).glob('live_*')):
+    # glob is case-insensitive on Windows (it also matches LIVE_RUNS_PAUSED): keep only real run folders
+    run_dirs = [d for d in Path(out_root).glob('live_*') if d.is_dir() and re.fullmatch(r'live_\d{8}T\d{6}Z', d.name)]
+    for run_dir in sorted(run_dirs, key=lambda d: d.name):
         stamp = datetime.strptime(run_dir.name[5:], '%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc)
         for path in sorted(run_dir.glob('SEL-*.json')):
             record = json.loads(path.read_text(encoding='utf-8'))
@@ -493,9 +504,7 @@ def import_legacy_runs(ledger, requests, out_root, out=print):
             request = by_pair.get((record['selection_id'], record['arm']))
             same = request is not None and request['request_key'] == record['request_key']
             raw = record.get('raw_response') or {}
-            if native:
-                reasons = record.get('failure_reasons') or []
-            elif record['status'] == 'invalid_output' and same and raw.get('content') is not None:
+            if record['status'] == 'invalid_output' and same and raw.get('content') is not None:
                 reasons = failure_reasons(raw['content'], request['package'], request['rag'], raw.get('finish_reason'))
             elif record['status'] == 'valid_stored':
                 reasons = []

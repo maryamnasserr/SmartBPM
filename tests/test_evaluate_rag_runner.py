@@ -318,6 +318,7 @@ def test_import_legacy_runs_backfills_primary_then_retry_idempotently(inputs, tm
         (folder / f"{request['selection_id']}__{request['arm']}.json").write_text(
             json.dumps(legacy_record(request, status, content)), encoding='utf-8')
         (folder / 'summary.json').write_text('{}', encoding='utf-8')
+    (tmp_path / 'eval' / runner.PAUSE_FILE).write_text('paused', encoding='utf-8')  # must not be read as a run folder
     code, lines = run(['--import-legacy-runs'], inputs, tmp_path)
     assert code == 0 and lines[-1].startswith('4 legacy attempt(s) imported') and 'Nothing was sent' in lines[-1]
     ledger = runner.AttemptLedger(tmp_path / 'db.sqlite3')
@@ -352,6 +353,12 @@ def test_failure_reasons_name_the_rule_and_the_triggering_text(inputs):
     assert any('citations' in r for r in reasons)
     assert any('number or % in prose in suggested_change' in r and '20%' in r for r in reasons)
     assert any('"hypothetical"' in r for r in reasons) and any('lacks investigate' in r for r in reasons)
+    off_target = dict(good, affected_activities=['Request Payment', 'Invented activity'], target_activity='Invented activity')
+    assert any('activities not in the cited evidence' in r and 'Invented activity' in r
+               for r in runner.failure_reasons(text(off_target), request['package']))
+    nested = runner.failure_reasons(json.dumps({'title': 'x', 'recommendations': [{'intervention_type': 'x'}],
+                                                'abstention_reason': ''}), request['package'])
+    assert any('malformed recommendation object' in r for r in nested)
     assert any('format' in r for r in runner.failure_reasons('Thinking... {"a": 1}', request['package']))
     assert any('truncated' in r for r in runner.failure_reasons('{"recommendations": [', request['package'],
                                                                 finish_reason='length'))

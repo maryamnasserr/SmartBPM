@@ -1,0 +1,348 @@
+{
+  "generated_at": "2026-11-13T16:42:54+00:00",
+  "rule": "Primary comparison uses role=primary attempts only; retries are reported separately.",
+  "requests": [
+    {
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_only",
+      "request_key": "7747639cecfb07fd1fd9bf4497ac96dccf14d77085b8b644dcd9c9f84fff799e",
+      "primary_status": "invalid_output",
+      "retries": [
+        "valid_stored"
+      ],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+      "primary_status": "invalid_output",
+      "retries": [
+        "invalid_output",
+        "invalid_output",
+        "invalid_output",
+        "invalid_output",
+        "invalid_output"
+      ],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-B-supervisor-to-payment",
+      "arm": "groq_only",
+      "request_key": "82a9e7e60c209ccfe4a84032f0260f342a1e79e7f859ef9e063f0de5ee89c653",
+      "primary_status": "invalid_output",
+      "retries": [],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-B-supervisor-to-payment",
+      "arm": "groq_rag",
+      "request_key": "c60346b786cd86ecdc77fbe1ac63986c8061c92b520f399cb8bc8b83d8645cf3",
+      "primary_status": "invalid_output",
+      "retries": [],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-C-rejection-resubmission",
+      "arm": "groq_only",
+      "request_key": "f78cde143cae4506e799a0d85157e615e2bd11f71f9d0c356e3acbd547175c4b",
+      "primary_status": null,
+      "retries": [],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-C-rejection-resubmission",
+      "arm": "groq_rag",
+      "request_key": "71e637dbec45d805157118775114ffe785d5a151e858f1b2398093a459fd3353",
+      "primary_status": null,
+      "retries": [],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-D-budget-owner-path",
+      "arm": "groq_only",
+      "request_key": "7ddf95c97dc0f762b9868f96d63f1d3fd140c6069423507b874bee73601525b7",
+      "primary_status": null,
+      "retries": [],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-D-budget-owner-path",
+      "arm": "groq_rag",
+      "request_key": "261a2da88ed0998d30bee67e1543a9cc5bdf3fb361759a91ff1defc2d3c6e6d0",
+      "primary_status": null,
+      "retries": [],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-E-long-running-ml-xai",
+      "arm": "groq_only",
+      "request_key": "3e19a8586c92aaaa9d48cf96ab321099e09766623a3e16f07eddae77d1b6d858",
+      "primary_status": null,
+      "retries": [],
+      "no_response_attempts": 0
+    },
+    {
+      "selection_id": "SEL-E-long-running-ml-xai",
+      "arm": "groq_rag",
+      "request_key": "9be78974835c0548a191776ffa19c74f5434408534e9aa62c14b1dd516fb38b6",
+      "primary_status": null,
+      "retries": [],
+      "no_response_attempts": 0
+    }
+  ],
+  "attempts": [
+    {
+      "sequence": 1,
+      "request_key": "7747639cecfb07fd1fd9bf4497ac96dccf14d77085b8b644dcd9c9f84fff799e",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_only",
+      "attempt_number": 1,
+      "role": "primary",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: Model output does not match recommendation schema v1",
+        "screen: schema: recommendations/0/source_citations/0/passage_id: 'EV-f6b680aaa7c247a6a99f' does not match '^[A-Z]+-[0-9]{3}$'",
+        "screen: citations: Source citations require a saved RAG context",
+        "screen: number or % in prose in suggested_change: \"n the transition from  to , targeting a 20% reduction in obse\"",
+        "screen: no assumption contains the word \"hypothetical\"",
+        "screen: suggested_change lacks investigate/review/examine/check/explore: \"Apply a proportional shortening of the recorded elapsed gap on the transition from Request\""
+      ],
+      "input_tokens": 1911,
+      "output_tokens": 478,
+      "finish_reason": "stop",
+      "latency_seconds": 2.5109035999994376,
+      "created_at": "2026-11-13T16:22:58+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T162258Z/SEL-A-payment-end__groq_only.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "backfilled from pre-ledger run live_20261113T162258Z (run start time; the pre-ledger script re-sent invalid requests)"
+    },
+    {
+      "sequence": 2,
+      "request_key": "7747639cecfb07fd1fd9bf4497ac96dccf14d77085b8b644dcd9c9f84fff799e",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_only",
+      "attempt_number": 2,
+      "role": "retry",
+      "status": "valid_stored",
+      "failure_reasons": [],
+      "input_tokens": 1911,
+      "output_tokens": 266,
+      "finish_reason": "stop",
+      "latency_seconds": 1.1390159000002313,
+      "created_at": "2026-11-13T16:24:16+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T162416Z/SEL-A-payment-end__groq_only.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": "GEN-2ae9045841bc4b32b38f66a117920b73",
+      "note": "backfilled from pre-ledger run live_20261113T162416Z (run start time; the pre-ledger script re-sent invalid requests)"
+    },
+    {
+      "sequence": 3,
+      "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "attempt_number": 1,
+      "role": "primary",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: Change must be framed as an investigation",
+        "screen: suggested_change lacks investigate/review/examine/check/explore: \"Apply a proportional reduction to the recorded elapsed gap on the transition from Request \""
+      ],
+      "input_tokens": 2593,
+      "output_tokens": 587,
+      "finish_reason": "stop",
+      "latency_seconds": 1.821222100000341,
+      "created_at": "2026-11-13T16:25:32+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T162532Z/SEL-A-payment-end__groq_rag.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "backfilled from pre-ledger run live_20261113T162532Z (run start time; the pre-ledger script re-sent invalid requests)"
+    },
+    {
+      "sequence": 4,
+      "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "attempt_number": 2,
+      "role": "retry",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: No numerical claims, code, formulas or commands in proposal prose",
+        "screen: number or % in prose in suggested_change: \"e recorded elapsed gap between  and  by 20% to investigate po\"",
+        "screen: number or % in prose in assumptions: \"Assumes that a 20% reduction is tech\"",
+        "screen: number or % in prose in uncertainty: \"Unclear if a 20% reduction is achi\"",
+        "screen: no assumption contains the word \"hypothetical\""
+      ],
+      "input_tokens": 2593,
+      "output_tokens": 490,
+      "finish_reason": "stop",
+      "latency_seconds": 1.6641939000001003,
+      "created_at": "2026-11-13T16:26:51+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T162651Z/SEL-A-payment-end__groq_rag.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "backfilled from pre-ledger run live_20261113T162651Z (run start time; the pre-ledger script re-sent invalid requests)"
+    },
+    {
+      "sequence": 5,
+      "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "attempt_number": 3,
+      "role": "retry",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: Change must be framed as an investigation",
+        "screen: suggested_change lacks investigate/review/examine/check/explore: \"Apply a proportional shortening of the recorded elapsed gap on the Request Payment → Payme\""
+      ],
+      "input_tokens": 2593,
+      "output_tokens": 497,
+      "finish_reason": "stop",
+      "latency_seconds": 1.8417244000002029,
+      "created_at": "2026-11-13T16:28:10+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T162810Z/SEL-A-payment-end__groq_rag.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "backfilled from pre-ledger run live_20261113T162810Z (run start time; the pre-ledger script re-sent invalid requests)"
+    },
+    {
+      "sequence": 6,
+      "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "attempt_number": 4,
+      "role": "retry",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: Model output does not match recommendation schema v1",
+        "screen: schema: : Additional properties are not allowed ('title' was unexpected)",
+        "screen: schema: recommendations/0: 'title' is a required property",
+        "screen: schema: recommendations/0: 'suggested_change' is a required property",
+        "screen: citations: not checked (malformed recommendation object)",
+        "screen: no assumption contains the word \"hypothetical\"",
+        "screen: suggested_change lacks investigate/review/examine/check/explore: \"None\""
+      ],
+      "input_tokens": 2593,
+      "output_tokens": 481,
+      "finish_reason": "stop",
+      "latency_seconds": 1.5689492999999857,
+      "created_at": "2026-11-13T16:29:29+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T162929Z/SEL-A-payment-end__groq_rag.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "backfilled from pre-ledger run live_20261113T162929Z (run start time; the pre-ledger script re-sent invalid requests)"
+    },
+    {
+      "sequence": 7,
+      "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "attempt_number": 5,
+      "role": "retry",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: No numerical claims, code, formulas or commands in proposal prose",
+        "screen: number or % in prose in suggested_change: \"psed gap on the transition from  to  by 20%\"",
+        "screen: no assumption contains the word \"hypothetical\"",
+        "screen: suggested_change lacks investigate/review/examine/check/explore: \"Hypothetically shorten the recorded elapsed gap on the transition from Request Payment to \""
+      ],
+      "input_tokens": 2593,
+      "output_tokens": 465,
+      "finish_reason": "stop",
+      "latency_seconds": 1.2178814999997485,
+      "created_at": "2026-11-13T16:30:45+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T163045Z/SEL-A-payment-end__groq_rag.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "backfilled from pre-ledger run live_20261113T163045Z (run start time; the pre-ledger script re-sent invalid requests)"
+    },
+    {
+      "sequence": 8,
+      "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "attempt_number": 6,
+      "role": "retry",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: No numerical claims, code, formulas or commands in proposal prose",
+        "screen: number or % in prose in suggested_change: \"n the transition from  to , targeting a 20% reduction in the\"",
+        "screen: number or % in prose in assumptions: \"Assumes that a 20% reduction is tech\"",
+        "screen: no assumption contains the word \"hypothetical\"",
+        "screen: suggested_change lacks investigate/review/examine/check/explore: \"Apply a hypothetical proportional shortening of the recorded elapsed gap on the transition\""
+      ],
+      "input_tokens": 2593,
+      "output_tokens": 513,
+      "finish_reason": "stop",
+      "latency_seconds": 2.2720489999992424,
+      "created_at": "2026-11-13T16:32:55+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T163255Z/SEL-A-payment-end__groq_rag__attempt1.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "re-recorded from live_20261113T163255Z; sent as file attempt 1 by the ledger script, numbered here in chronological order"
+    },
+    {
+      "sequence": 9,
+      "request_key": "82a9e7e60c209ccfe4a84032f0260f342a1e79e7f859ef9e063f0de5ee89c653",
+      "selection_id": "SEL-B-supervisor-to-payment",
+      "arm": "groq_only",
+      "attempt_number": 1,
+      "role": "primary",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: Model output does not match recommendation schema v1",
+        "screen: schema: : Additional properties are not allowed ('title' was unexpected)",
+        "screen: schema: recommendations/0: 'title' is a required property",
+        "screen: citations: not checked (malformed recommendation object)",
+        "screen: activities not in the cited evidence: ['Payment Handled'] (cited gap findings: ['Declaration FINAL_APPROVED by SUPERVISOR → Request Payment'])",
+        "screen: number or % in prose in suggested_change: \"necessary steps or delays, aiming for a 30% to 45% reduction\"",
+        "screen: no assumption contains the word \"hypothetical\""
+      ],
+      "input_tokens": 1925,
+      "output_tokens": 530,
+      "finish_reason": "stop",
+      "latency_seconds": 2.068757000000005,
+      "created_at": "2026-11-13T16:34:17+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T163417Z/SEL-B-supervisor-to-payment__groq_only__attempt1.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "re-recorded from live_20261113T163417Z; sent as file attempt 1 by the ledger script, numbered here in chronological order"
+    },
+    {
+      "sequence": 10,
+      "request_key": "c60346b786cd86ecdc77fbe1ac63986c8061c92b520f399cb8bc8b83d8645cf3",
+      "selection_id": "SEL-B-supervisor-to-payment",
+      "arm": "groq_rag",
+      "attempt_number": 1,
+      "role": "primary",
+      "status": "invalid_output",
+      "failure_reasons": [
+        "validator: Model output does not match recommendation schema v1",
+        "screen: schema: : Additional properties are not allowed ('title' was unexpected)",
+        "screen: schema: recommendations/0: 'title' is a required property",
+        "screen: citations: not checked (malformed recommendation object)",
+        "screen: no assumption contains the word \"hypothetical\""
+      ],
+      "input_tokens": 2615,
+      "output_tokens": 586,
+      "finish_reason": "stop",
+      "latency_seconds": 2.100342599999749,
+      "created_at": "2026-11-13T16:35:36+00:00",
+      "raw_response_path": "outputs/eval/live_20261113T163536Z/SEL-B-supervisor-to-payment__groq_rag__attempt1.json",
+      "prompt_version": "2.1",
+      "model": "openai/gpt-oss-20b",
+      "generation_id": null,
+      "note": "re-recorded from live_20261113T163536Z; sent as file attempt 1 by the ledger script, numbered here in chronological order"
+    }
+  ]
+}

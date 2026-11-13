@@ -1,0 +1,33 @@
+{
+  "selection_id": "SEL-B-supervisor-to-payment",
+  "arm": "groq_only",
+  "request_key": "82a9e7e60c209ccfe4a84032f0260f342a1e79e7f859ef9e063f0de5ee89c653",
+  "evidence_ids": [
+    "EV-b710dc6aea58f006bea6",
+    "EV-f1ec96a3b8a5e3150c3f"
+  ],
+  "passages": [],
+  "call_number": 1,
+  "attempt_number": 1,
+  "created_at": "2026-11-13T16:34:17+00:00",
+  "status": "invalid_output",
+  "validation_error": "Model output failed validation. No recommendations saved. Review the evidence and explicitly try again.",
+  "failure_reasons": [
+    "validator: Model output does not match recommendation schema v1",
+    "screen: schema: : Additional properties are not allowed ('title' was unexpected)",
+    "screen: schema: recommendations/0: 'title' is a required property",
+    "screen: citations: 'title'",
+    "screen: number or % in prose in suggested_change: \"necessary steps or delays, aiming for a 30% to 45% reduction\"",
+    "screen: no assumption contains the word \"hypothetical\""
+  ],
+  "raw_response": {
+    "content": "{\"title\":\"Reduce observed waiting between Request Payment and Payment Handled\",\"abstention_reason\":\"\",\"recommendations\":[{\"intervention_type\":\"observed_gap_scale_adjustment\",\"parameter\":\"observed_gap_hours\",\"target_activity\":\"Payment Handled\",\"affected_activities\":[\"Request Payment\",\"Payment Handled\"],\"evidence_ids\":[\"EV-f1ec96a3b8a5e3150c3f\"],\"expected_direction\":\"Hypothesized reduction in observed case duration; not evaluated\",\"expected_mechanism\":\"A proportional shortening of the recorded elapsed gap on the transition Request Payment → Payment Handled would reduce the overall waiting time observed for cases moving from payment request to payment handling.\",\"proposed_scenarios\":[{\"name\":\"conservative\",\"relative_change\":-0.3},{\"name\":\"moderate\",\"relative_change\":-0.45}],\"assumptions\":[\"The observed gap reflects a process step that can be streamlined without compromising compliance or quality.\",\"The reduction is achievable through process redesign or automation.\",\"The change will not introduce new bottlenecks elsewhere.\",\"The historical data accurately captures the transition timing.\",\"The intervention will be reviewed with process owners before implementation.\"],\"risks\":[\"Potential loss of necessary checks if the gap is reduced too aggressively.\",\"Unintended impact on downstream activities if the transition timing changes.\",\"Data quality issues may misrepresent the true gap duration.\",\"Stakeholder resistance to altering established procedures.\",\"Possible regulatory or audit implications if controls are perceived to be weakened.\"],\"uncertainty\":[\"The causal relationship between the observed gap and overall case duration is not established.\",\"The effectiveness of a proportional reduction in observed gap hours is hypothetical.\",\"Operational constraints such as staffing or system capacity are unknown.\",\"The impact on other process metrics is uncertain.\",\"The feasibility of implementing the reduction within existing controls is unclear.\"],\"suggested_change\":\"Implement a targeted review of the payment request handling workflow to identify and eliminate unnecessary steps or delays, aiming for a 30% to 45% reduction in the recorded elapsed time between Request Payment and Payment Handled, while maintaining all required approvals and controls.\"}]}",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1925,
+      "output_tokens": 530
+    }
+  },
+  "transport_error": null,
+  "seconds": 2.068757000000005
+}
