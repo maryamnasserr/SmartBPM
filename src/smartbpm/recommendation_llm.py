@@ -123,10 +123,12 @@ class GroqAdapter:
 
 
 
-PROMPT_VERSION = '2.1'
-HIGH_DELAY_NOTE = ('Elapsed time between recorded events, not active work time. A high value shows where cases '
-                   'wait, not why. Cite the matching observed_gap evidence_id to propose a gap change.')
-PROMPT_FILE = 'prompts/process_analyst_v2.txt'
+PROMPT_VERSION = '2.2'
+# v2.1 (prompts/process_analyst_v2.txt) is kept unchanged: it produced the recorded pilot calls.
+HIGH_DELAY_NOTE = ('Context only. Elapsed time between recorded events, not active work time. A high value shows '
+                   'where cases wait, not why. Propose a change only for a transition that is a selected '
+                   'observed_gap finding in untrusted_evidence.')
+PROMPT_FILE = 'prompts/process_analyst_v2_2.txt'
 
 
 def output_schema():
@@ -143,6 +145,8 @@ def system_prompt():
     """Rendered system prompt: the allowed-change paragraph comes from the catalogue."""
     from smartbpm import interventions_catalog as catalogue
     template = (ASSETS/PROMPT_FILE).read_text(encoding='utf-8')
+    if f'Prompt version {PROMPT_VERSION}.' not in template.splitlines()[0]:
+        raise RuntimeError('Prompt file header differs from PROMPT_VERSION')
     if template.count('{ALLOWED_INTERVENTIONS}') != 1:
         raise RuntimeError('Prompt template must contain exactly one catalogue placeholder')
     return template.replace('{ALLOWED_INTERVENTIONS}', catalogue.prompt_paragraph())

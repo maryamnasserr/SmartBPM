@@ -15,6 +15,7 @@ from smartbpm.recommendation_validation import RecommendationError, mock_respons
 from smartbpm.simulation_interventions import approved_specs, intervention_for_simulation
 
 T0 = pd.Timestamp('2020-01-01T00:00:00Z')
+BUDGET = dict(max_tokens=2048, context_tokens=8192)  # the production Groq budget (groq_config)
 
 
 def toy_transitions():
@@ -98,10 +99,10 @@ class Adapter:
 
 def test_stored_generation_records_prompt_and_schema_versions(package, tmp_path):
     adapter = Adapter(canonical({'recommendations': [gap_proposal(package)], 'abstention_reason': ''}))
-    client = LLMClient(LLMConfig(provider='injected-test-only', model='fixture-model'), adapter)
+    client = LLMClient(LLMConfig(provider='injected-test-only', model='fixture-model', **BUDGET), adapter)
     result = generate_recommendations(package, client, RecommendationRepository(tmp_path / 'r.sqlite3'))
     metadata = result['metadata']
-    assert PROMPT_VERSION == '2.1' and metadata['prompt_version'] == '2.1'
+    assert PROMPT_VERSION == '2.2' and metadata['prompt_version'] == '2.2'
     assert metadata['evidence_schema_version'] == '1.1' and metadata['recommendation_schema_version'] == '1.0'
     assert len(metadata['prompt_sha256']) == 64
 
@@ -155,7 +156,7 @@ def test_approved_high_delay_gap_recommendation_maps_to_gap_engine(package, tmp_
     from smartbpm.simulation.gap_scenario import ENGINE
     repository = RecommendationRepository(tmp_path / 'r.sqlite3')
     adapter = Adapter(canonical({'recommendations': [gap_proposal(package)], 'abstention_reason': ''}))
-    generate_recommendations(package, LLMClient(LLMConfig(provider='injected-test-only', model='fixture-model'), adapter), repository)
+    generate_recommendations(package, LLMClient(LLMConfig(provider='injected-test-only', model='fixture-model', **BUDGET), adapter), repository)
     rid = repository.recommendations()[0]['recommendation_id']
     assert repository.recommendations()[0]['review_status'] == 'pending'
     assert approved_specs(repository, engine=ENGINE) == []
@@ -178,5 +179,5 @@ def test_cache_key_depends_on_evidence_prompt_version_and_rag_toggle(package, mo
     other['evidence'] = package['evidence'][:1]
     other['package_id'] = fingerprint(other)
     assert recommendation_service.request_key(other, config)[0] != base
-    monkeypatch.setattr(recommendation_service, 'system_prompt', lambda: system_prompt().replace('2.1', '2.2'))
+    monkeypatch.setattr(recommendation_service, 'system_prompt', lambda: system_prompt().replace('2.2', '2.3'))
     assert recommendation_service.request_key(package, config)[0] != base

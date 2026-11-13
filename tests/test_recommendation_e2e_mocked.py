@@ -76,7 +76,7 @@ def assert_stored_pending_and_gated(repository, result, chosen):
     assert record['content']['intervention_type'] == 'observed_gap_scale_adjustment'
     assert (record['content']['target_activity'], set(record['content']['affected_activities'])) == (TARGET, {SOURCE, TARGET})
     metadata = result['metadata']
-    assert metadata['prompt_version'] == '2.1' and metadata['evidence_schema_version'] == '1.1'
+    assert metadata['prompt_version'] == '2.2' and metadata['evidence_schema_version'] == '1.1'
     assert not metadata['mock'] and metadata['live_call_succeeded']  # mocked transport, real client path
     assert approved_specs(repository, engine=ENGINE) == []
     with pytest.raises(ValueError, match='human approval'):
