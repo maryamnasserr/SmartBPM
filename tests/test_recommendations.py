@@ -153,7 +153,10 @@ class FakeAdapter:
 
 
 def adapter_config(**kwargs):
-    return LLMConfig(provider='injected-test-only', model='fixture-model', **kwargs)
+    # The production Groq budget (groq_config): the v2.2 prompt no longer fits the 4096-token class default, and a
+    # budget refusal would otherwise satisfy the ProviderError assertions below for the wrong reason.
+    return LLMConfig(provider='injected-test-only', model='fixture-model',
+                     **{'max_tokens': 2048, 'context_tokens': 8192, **kwargs})
 
 
 def completion(package):

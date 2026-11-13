@@ -34,6 +34,17 @@ def parse_output(text):
     return value
 
 
+def _is_proposed_finding(rec, item):
+    """True when `item` is exactly the finding the proposal changes: same gap transition, or same repeated activity."""
+    kind = INTERVENTIONS[rec['intervention_type']][1]
+    facts, affected = item['facts'], set(rec['affected_activities'])
+    if item['kind'] != kind:
+        return False
+    if kind == 'observed_gap':
+        return {facts.get('source'), facts.get('target')} == affected and facts.get('target') == rec['target_activity']
+    return affected == {facts.get('activity')} and facts.get('activity') == rec['target_activity']
+
+
 def validate_output(text, package, maximum=1, *, rag=None):
     validate_package(package)
     output = parse_output(text)
@@ -55,6 +66,10 @@ def validate_output(text, package, maximum=1, *, rag=None):
         if not set(rec['evidence_ids']) <= evidence.keys():
             raise RecommendationError('Nonexistent evidence reference')
         cited = [evidence[eid] for eid in rec['evidence_ids']]
+        # The proposed transition/activity must be a selected finding it cites, never context-only data such as the
+        # high-delay table (pilot v2.1: SEL-B proposed Request Payment -> Payment Handled citing another gap).
+        if not any(_is_proposed_finding(rec, e) for e in cited):
+            raise RecommendationError('Proposed transition or activity is not the selected finding it cites')
         activities = set().union(*(set(e['activities']) for e in cited))
         if not set(rec['affected_activities']) <= activities or rec['target_activity'] not in rec['affected_activities']:
             raise RecommendationError('Activity not supported by cited historical evidence')
