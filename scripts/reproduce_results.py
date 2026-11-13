@@ -2,7 +2,7 @@
 
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage process
-    .\.venv\Scripts\python.exe scripts/reproduce_results.py --stage ml        # validation only; never loads test rows
+    .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage ml        # validation only; never loads test rows
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data --write-expected   # (re)create the expected file
 
 Read-only for analytical data: no network, no model fitting, no access to the locked ML test partition.
