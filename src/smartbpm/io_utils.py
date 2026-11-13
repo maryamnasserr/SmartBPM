@@ -25,6 +25,20 @@ def file_hash(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def portable_path(path, root=None):
+    """Repo-relative POSIX path for provenance records, so reports carry no machine-specific prefix.
+
+    Without `root`, or for a path outside `root`, the resolved absolute path is returned unchanged.
+    """
+    path = Path(path).resolve()
+    if root is not None:
+        try:
+            return path.relative_to(Path(root).resolve()).as_posix()
+        except ValueError:
+            pass
+    return str(path)
+
+
 def reject_duplicate_keys(error):
     """json.loads object_pairs_hook that raises `error` (an exception instance) on a repeated key."""
     def pairs(items):

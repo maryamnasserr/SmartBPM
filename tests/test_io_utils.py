@@ -68,3 +68,11 @@ def test_strict_parsers_still_reject_duplicate_keys():
         strict_json('{"a":1,"a":2}')
     with pytest.raises(RecommendationError, match='strict finite JSON'):
         parse_output('{"a":1,"a":2}')
+
+
+def test_portable_path_is_repo_relative_inside_root_and_absolute_outside(tmp_path):
+    inside = tmp_path / 'data' / 'processed' / 'x.parquet'
+    assert io_utils.portable_path(inside, tmp_path) == 'data/processed/x.parquet'
+    outside = tmp_path.parent / 'elsewhere.txt'
+    assert io_utils.portable_path(outside, tmp_path) == str(outside.resolve())
+    assert io_utils.portable_path(inside) == str(inside.resolve())

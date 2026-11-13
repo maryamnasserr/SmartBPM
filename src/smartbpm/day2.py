@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import pandas as pd
 from smartbpm.dataset import load_event_log
-from smartbpm.io_utils import file_hash as sha256
+from smartbpm.io_utils import file_hash as sha256, portable_path
 from smartbpm.exploration import describe_process, save_charts
 from smartbpm.preprocessing import Columns, inspect_xes_source, preprocess_events, quality_report
 
@@ -17,7 +17,8 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False, default=encode), encoding="utf-8")
 
 
-def run_day2(source, processed_dir, report_dir, columns=Columns(), *, export_figures=True):
+def run_day2(source, processed_dir, report_dir, columns=Columns(), *, export_figures=True, root=None):
+    """`root`: when given, provenance paths are recorded relative to it (repository root)."""
     source, processed_dir, report_dir = map(Path, (source, processed_dir, report_dir))
     for directory in (processed_dir, report_dir):
         if directory.resolve() == source.parent.resolve() or source.resolve().is_relative_to(directory.resolve()):
@@ -47,7 +48,7 @@ def run_day2(source, processed_dir, report_dir, columns=Columns(), *, export_fig
     restored = pd.read_parquet(parquet)
     pd.testing.assert_frame_equal(events, restored)
     preprocessing.update({"source_sha256": before, "output_sha256": sha256(parquet),
-                          "output_file": str(parquet.resolve()), "parquet_roundtrip_verified": True,
+                          "output_file": portable_path(parquet, root), "parquet_roundtrip_verified": True,
                           "cleaning_required": False,
                           "ordering_note": "Chronological analytical ordering is a representation change; original order remains recoverable from _source_order."})
     summary, tables = describe_process(events, columns)
