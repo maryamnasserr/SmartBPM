@@ -12,11 +12,16 @@ from smartbpm.recommendation_llm import PROMPT_VERSION, system_prompt
 _REQUEST_LOCKS = [Lock() for _ in range(32)]
 
 
-def generate_recommendations(package, client, repository, maximum=1, *, return_status=False, rag=None):
+def request_key(package, config, maximum=1, rag=None):
+    """Cache identity of one generation request: (key, prompt_hash, contract_hash).
+
+    Covers the evidence package, model settings (never credentials), suggestion count, rendered prompt,
+    output schema/catalogue/validator code and, when RAG is on, the exact retrieved context.
+    """
     validate_package(package)
     if type(maximum) is not int or not 1 <= maximum <= 3:
         raise ValueError('Choose between one and three suggestions')
-    config = asdict(client.config)
+    config = asdict(config)
     config.pop('api_key', None)
     # Credentials and transport details never enter persisted request identity.
     prompt_hash = fingerprint(system_prompt())
@@ -27,8 +32,12 @@ def generate_recommendations(package, client, repository, maximum=1, *, return_s
     if rag is not None:
         from smartbpm.rag_validation import validate_context
         validate_context(rag, package['package_id'], require_passages=True)
-        rag_code_hash = rag_code_hash_for_metadata()
-        key = fingerprint([key, rag, rag_code_hash])
+        key = fingerprint([key, rag, rag_code_hash_for_metadata()])
+    return key, prompt_hash, contract_hash
+
+
+def generate_recommendations(package, client, repository, maximum=1, *, return_status=False, rag=None):
+    key, prompt_hash, contract_hash = request_key(package, client.config, maximum, rag)
     with _REQUEST_LOCKS[int(key[:8],16) % len(_REQUEST_LOCKS)]:
         return _generate(package, client, repository, maximum, return_status, rag,
                          key, prompt_hash, contract_hash)
