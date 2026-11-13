@@ -214,7 +214,7 @@ def main():
     elif section == "Performance Investigation":
         render_performance(cohort, events, tables)
     elif section == "Process Mining":
-        render_mining(cohort, summary, tables)
+        render_mining(cohort, summary, tables, full_cases=full['total_cases'])
     else:
         render_case(cohort, tables["case_summary"])
     limitations = {

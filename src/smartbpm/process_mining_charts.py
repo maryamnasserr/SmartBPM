@@ -96,3 +96,15 @@ def duration_comparison(cases,group):
     figure=px.box(cases,x=group,y="elapsed_days",points=False,color_discrete_sequence=["#087f8c"],labels={group:"Case group","elapsed_days":"Observed elapsed days"})
     figure.update_layout(template="plotly_white",height=430,margin=dict(l=20,r=20,t=20,b=60),showlegend=False)
     return figure
+
+
+def high_delay_chart(ranked):
+    """Horizontal bars of total delay contribution, largest at the top."""
+    data = ranked.iloc[::-1]
+    figure = px.bar(data, x="total_delay_hours", y="transition", orientation="h", color_discrete_sequence=["#087f8c"],
+                    custom_data=["frequency", "median_hours", "p95_hours", "delay_share_pct"],
+                    labels={"total_delay_hours": "Total recorded delay (hours)", "transition": "Transition"})
+    figure.update_traces(hovertemplate="%{y}<br>Total %{x:,.0f} h · share %{customdata[3]:.1f}%<br>"
+                                       "%{customdata[0]:,} occurrences · median %{customdata[1]:.1f} h · p95 %{customdata[2]:.1f} h<extra></extra>")
+    figure.update_layout(template="plotly_white", height=max(320, 42 * len(data) + 80), margin=dict(l=20, r=20, t=20, b=40))
+    return figure
