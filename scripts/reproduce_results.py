@@ -2,6 +2,7 @@
 
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage process
+    .\.venv\Scripts\python.exe scripts/reproduce_results.py --stage ml        # validation only; never loads test rows
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data --write-expected   # (re)create the expected file
 
 Read-only for analytical data: no network, no model fitting, no access to the locked ML test partition.
@@ -58,7 +59,46 @@ def process_statistics(root, top_n=10, min_frequency=30):
             'high_delay_transitions': json.loads(ranked.to_json(orient='records', double_precision=15))}
 
 
-COMPUTE = {'data': data_statistics, 'process': process_statistics}
+def ml_statistics(root):
+    """Saved-model verification on VALIDATION only: hashes, split sizes, threshold, recomputed metrics.
+
+    Runs inside forbid_test_reads(): any read of the ML partition files that could return locked test rows
+    raises. The test size comes from the saved manifest only. Nothing is fitted.
+    """
+    from smartbpm.io_utils import file_hash
+    from smartbpm.ml_advanced import load_advanced_bundle
+    from smartbpm.ml_evaluation import evaluate
+    from smartbpm.ml_training import TARGET, forbid_test_reads
+    import pandas as pd
+    root = Path(root)
+    directory = root / 'outputs/models/day11_12'
+    with forbid_test_reads():
+        # load_advanced_bundle verifies every manifest hash and re-predicts validation with each saved model.
+        models, predictions, report, manifest, validation, _, _ = load_advanced_bundle(root)
+        train_rows = len(pd.read_parquet(root / 'data/processed/domestic_declarations_ml_ready.parquet',
+                                         columns=['split'], filters=[('split', '==', 'train')]))
+    metrics = {}
+    for row in report['comparison']:
+        family, threshold = row['family'], row['recommended_threshold']
+        p = predictions[family + '_probability'].to_numpy()
+        at_half, tuned = evaluate(validation[TARGET], p, .5), evaluate(validation[TARGET], p, threshold)
+        metrics[family] = {'average_precision': at_half['average_precision'], 'roc_auc': at_half['roc_auc'],
+                           'brier_score': at_half['brier_score'], 'decision_threshold': threshold,
+                           'precision_at_threshold': tuned['precision'], 'recall_at_threshold': tuned['recall'],
+                           'f1_at_threshold': tuned['f1'],
+                           'matches_stored_report': at_half == row['metrics_at_0_5'] and tuned == row['tuned_metrics']}
+    files = ['manifest.json', *sorted(manifest['file_sha256'])]
+    return {'artifact_sha256': {f'outputs/models/day11_12/{name}': file_hash(directory / name) for name in files},
+            'dataset_sha256': manifest['dataset_sha256'],
+            'split_sizes': {'train': train_rows, 'validation': len(validation),
+                            'test_from_manifest_only': manifest['partition_counts']['test'],
+                            'unresolved_total': sum(manifest['partition_counts'].values())},
+            'outcome_threshold_days': manifest['outcome_threshold_days'],
+            'selected_model': report['preferred_model'], 'test_evaluated': report['test_evaluated'],
+            'validation_metrics': metrics}
+
+
+COMPUTE = {'data': data_statistics, 'process': process_statistics, 'ml': ml_statistics}
 
 
 def flatten(value, prefix=''):

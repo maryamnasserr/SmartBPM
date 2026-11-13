@@ -52,6 +52,34 @@ def checked_features(frame):
     return result
 
 
+ML_PARTITION_FILES=('domestic_declarations_ml_ready.parquet','domestic_declarations_ml_audit.parquet')
+DEVELOPMENT_SPLITS=frozenset({'train','validation'})
+
+
+def _development_only(filters):
+    for column,op,value in filters or []:
+        if column=='split' and op=='==' and value in DEVELOPMENT_SPLITS:return True
+        if column=='split' and op=='in' and set(value)<=DEVELOPMENT_SPLITS:return True
+    return False
+
+
+def guard_test_rows(read_parquet):
+    """Wrap a read_parquet function: ML partition files may only be read filtered to train/validation."""
+    def guarded(path,*args,**kwargs):
+        if Path(str(path)).name in ML_PARTITION_FILES and not _development_only(kwargs.get('filters')):
+            raise PermissionError(f'Refusing to read {Path(str(path)).name} without a train/validation split filter (locked test)')
+        return read_parquet(path,*args,**kwargs)
+    return guarded
+
+
+class forbid_test_reads:
+    """Context manager: while active, pandas.read_parquet refuses any read that could return locked test rows."""
+    def __enter__(self):
+        self.original=pd.read_parquet;pd.read_parquet=guard_test_rows(self.original);return self
+    def __exit__(self,*exc):
+        pd.read_parquet=self.original;return False
+
+
 def load_development_data(root):
     """Read test identifiers/split/time metadata only, never test predictors/outcomes.
 

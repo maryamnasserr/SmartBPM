@@ -87,7 +87,7 @@ def test_missing_expected_file_fails(fixture_root):
     assert code == 1 and 'expected file missing' in out[0]
 
 
-@pytest.mark.parametrize('stage', ['ml', 'recommendations', 'scenarios'])
+@pytest.mark.parametrize('stage', ['recommendations', 'scenarios'])
 def test_unimplemented_stages_exit_zero(stage, fixture_root):
     code, out = lines(stage, fixture_root)
     assert code == 0 and out == [f'[{stage}] not implemented yet']
@@ -119,3 +119,54 @@ def test_process_stage_passes_then_fails_on_changed_ranking(fixture_root, monkey
     path.write_text(json.dumps(expected), encoding='utf-8')
     code, out = lines('process', fixture_root)
     assert code == 1 and any('high_delay_transitions[0].transition: Approve → Pay' in line for line in out)
+
+
+def test_ml_stage_is_listed_and_documented():
+    assert 'ml' in reproduce.COMPUTE and '--stage ml' in (ROOT / 'README.md').read_text(encoding='utf-8')
+
+
+def test_ml_stage_refuses_a_loader_that_reads_test_rows(monkeypatch):
+    """forbid_test_reads(): a loader reading the ML file without a train/validation filter must fail."""
+    import pandas
+    from smartbpm import ml_advanced
+
+    def leaky_loader(root):
+        return pandas.read_parquet(Path(root) / 'data/processed/domestic_declarations_ml_ready.parquet')
+    monkeypatch.setattr(ml_advanced, 'load_advanced_bundle', leaky_loader)
+    with pytest.raises(PermissionError, match='locked test'):
+        reproduce.ml_statistics(ROOT)
+
+
+def test_forbid_test_reads_restores_pandas():
+    import pandas
+    from smartbpm.ml_training import forbid_test_reads
+    original = pandas.read_parquet
+    with forbid_test_reads():
+        assert pandas.read_parquet is not original
+    assert pandas.read_parquet is original
+
+
+@pytest.mark.integration
+def test_ml_stage_never_loads_locked_test_rows(monkeypatch):
+    import pandas
+    if not (ROOT / 'outputs/models/day11_12/manifest.json').exists():
+        pytest.skip('Saved models unavailable')
+    original, reads = pandas.read_parquet, []
+
+    def spy(path, *args, **kwargs):
+        frame = original(path, *args, **kwargs)
+        reads.append((Path(str(path)).name, kwargs.get('filters'),
+                      sorted(set(frame['split'])) if 'split' in frame else None))
+        return frame
+    monkeypatch.setattr(pandas, 'read_parquet', spy)
+    result = reproduce.ml_statistics(ROOT)
+    ml_reads = [r for r in reads if r[0].startswith('domestic_declarations_ml_')]
+    assert ml_reads, 'expected filtered ML reads'
+    for name, filters, splits in ml_reads:
+        assert filters and any(f[0] == 'split' for f in filters), (name, filters)
+        assert splits is None or 'test' not in splits, (name, splits)
+    assert result['split_sizes'] == {'train': 5783, 'validation': 1752, 'test_from_manifest_only': 2001,
+                                     'unresolved_total': 9536}
+    assert result['outcome_threshold_days'] == 11.105428240740741 and result['test_evaluated'] is False
+    assert all(m['matches_stored_report'] for m in result['validation_metrics'].values())
+    assert round(result['validation_metrics']['forest']['average_precision'], 3) == 0.484

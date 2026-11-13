@@ -110,7 +110,8 @@ network calls and fits no models.
 |---|---|---|
 | `data` | Cases, events, activity types, variants, DFG edges, transition occurrences, date range, case-duration mean/median/p90 and SHA-256 of every processed Parquet (`expected_data.json`) | implemented |
 | `process` | Top-10 high-delay transitions of the full log: frequency, cases, mean/median/p95 gap hours, total delay, share (`expected_process.json`) | implemented |
-| `ml`, `recommendations`, `scenarios` | — | print "not implemented yet" and exit 0 |
+| `ml` (`--stage ml`) | Saved-model and artifact hashes, split sizes (train/validation read filtered; test size from the manifest only), threshold, and validation metrics recomputed from the saved models (`expected_ml.json`). Never loads locked test rows | implemented |
+| `recommendations`, `scenarios` | — | print "not implemented yet" and exit 0 |
 
 Current values beside the previously reported ones: [docs/status/DATA_STATS_2026-11-13.md](docs/status/DATA_STATS_2026-11-13.md).
 `--write-expected` rewrites an expected file from the current values. Use it only after a verified, intended change.

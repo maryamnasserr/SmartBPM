@@ -17,27 +17,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 
-ML_FILES = ('domestic_declarations_ml_ready.parquet', 'domestic_declarations_ml_audit.parquet')
-DEVELOPMENT = {'train', 'validation'}
-
-
-def _allowed(filters):
-    """True only when the filters restrict 'split' to a subset of train/validation."""
-    for column, op, value in filters or []:
-        if column == 'split' and op == '==' and value in DEVELOPMENT:
-            return True
-        if column == 'split' and op == 'in' and set(value) <= DEVELOPMENT:
-            return True
-    return False
-
-
-def guard_test_rows(read_parquet=pd.read_parquet):
-    """Wrap pandas.read_parquet so ML files can only be read without test rows."""
-    def guarded(path, *args, **kwargs):
-        if Path(str(path)).name in ML_FILES and not _allowed(kwargs.get('filters')):
-            raise PermissionError(f'Refusing to read {Path(str(path)).name} without a train/validation split filter')
-        return read_parquet(path, *args, **kwargs)
-    return guarded
+from smartbpm.ml_training import ML_PARTITION_FILES as ML_FILES, forbid_test_reads, guard_test_rows  # noqa: E402
 
 
 def audit(root=ROOT):
@@ -146,8 +126,9 @@ def audit(root=ROOT):
 
 
 def main():
-    pd.read_parquet = guard_test_rows(pd.read_parquet)
-    print(json.dumps(audit(), indent=2, default=str))
+    with forbid_test_reads():
+        result = audit()
+    print(json.dumps(result, indent=2, default=str))
     return 0
 
 

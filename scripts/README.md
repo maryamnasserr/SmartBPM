@@ -34,6 +34,7 @@ Run every script from the repository root with the project interpreter, for exam
 | `evaluate_rag.py` | Offline lexical-retrieval evaluation → `outputs/reports/rag/retrieval_evaluation.json`; never calls Groq | writes outputs |
 | `verify_ml_artifacts.py` | Independent rank/count re-computation of v1 validation metrics (no sklearn metrics) → `outputs/reports/day9_10_independent_verification.json` | writes a report |
 | `verify_advanced_artifacts.py` | Same for v2; imports `verify_ml_artifacts.py` → `outputs/reports/day11_12_independent_verification.json` | writes a report |
+| `audit_ml_leakage.py` | Read-only leakage, artifact and XAI audit of the saved models (train/validation only, test reads refused); prints JSON (see `docs/status/ML_AUDIT_2026-11-13.md`) | read-only |
 | `verify_training_reproducibility.py` | Refits saved configurations twice on training data **without replacing** artifacts; writes a report to `outputs/reports/baseline_phase/` | fits in memory; writes a report |
 | `analyze_repeat_context.py` | Descriptive repeat/timestamp context → `outputs/reports/scientific_audit/repeat_context.json`; its function is loaded by `tests/test_scientific_gaps.py` | writes a report |
 | `audit_analytical_foundation.py` | Independent raw-XES re-derivation of the dashboard's analytical numbers; writes a JSON report | writes a report |
@@ -42,7 +43,7 @@ Run every script from the repository root with the project interpreter, for exam
 | `verify_day32_workflow.py` | Real-data AppTest of recommendation → scenario; `--isolated-review` uses a separate review DB | writes `outputs/reports/day30_32/*`. **Do not run before Day 2** |
 | `verify_day33_workflow.py` | Read-only AppTest plus actual download-payload checks | writes `outputs/reports/day33/*` |
 | `verify_day33_browser.py` | Real Chromium/Edge (CDP) UI and download check, kept for the Day 2 browser block; uses the helper in `archive/verify_uat_browser.py` | needs a local browser; writes `outputs/reports/day33/browser/` |
-| `reproduce_results.py` | `--stage data`: headline data statistics and processed-file hashes vs `outputs/reports/final/expected_data.json`. `--stage process`: top-10 high-delay transitions vs `expected_process.json`. PASS/FAIL per item, exit 1 on any FAIL. `ml`, `recommendations` and `scenarios` are not implemented yet | read-only (`--write-expected` writes the expected file) |
+| `reproduce_results.py` | `--stage data`: headline data statistics and processed-file hashes vs `outputs/reports/final/expected_data.json`. `--stage process`: top-10 high-delay transitions vs `expected_process.json`. `--stage ml`: saved-model hashes, split sizes, threshold and recomputed validation metrics vs `expected_ml.json`, under a guard that refuses locked-test reads. PASS/FAIL per item, exit 1 on any FAIL. `recommendations` and `scenarios` are not implemented yet | read-only (`--write-expected` writes the expected file) |
 | `start_localhost.ps1` | Starts a hidden Streamlit server on the first free port from 8501 and checks `/_stcore/health` | starts a server |
 
 ## Other folders
