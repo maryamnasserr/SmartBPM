@@ -1,0 +1,119 @@
+"""Recompute headline thesis numbers from local artifacts and compare them with saved expectations.
+
+    .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data
+    .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data --write-expected   # (re)create the expected file
+
+Read-only for analytical data: no network, no model fitting, no access to the locked ML test partition.
+Each stage prints PASS/FAIL per item and the script exits 1 if any item fails. A stage that is not implemented
+yet prints "not implemented yet" and exits 0. Expected files live in outputs/reports/final/.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+
+STAGES = ('data', 'process', 'ml', 'recommendations', 'scenarios')
+PROCESSED = 'data/processed/domestic_declarations_cleaned.parquet'
+RELATIVE_TOLERANCE = 1e-9
+
+
+def data_statistics(root):
+    """Headline statistics of the processed event log plus SHA-256 of every processed file."""
+    from smartbpm.dashboard import C, load_dashboard_events, prepare_dashboard
+    from smartbpm.io_utils import file_hash
+    from smartbpm.process_mining import discover_transitions
+    root = Path(root)
+    events = load_dashboard_events(root / PROCESSED)
+    summary, _ = prepare_dashboard(events)
+    _, discovered = discover_transitions(events)
+    duration = summary['duration_days']
+    statistics = {
+        'cases': summary['total_cases'], 'events': summary['total_events'],
+        'activity_types': summary['total_activities'], 'variants': summary['variant_count'],
+        'dfg_edges': discovered['distinct_transitions'], 'transition_occurrences': discovered['transition_occurrences'],
+        'first_timestamp_utc': events[C.timestamp].min().isoformat(),
+        'last_timestamp_utc': events[C.timestamp].max().isoformat(),
+        'duration_mean_days': duration['mean'], 'duration_median_days': duration['50%'],
+        'duration_p90_days': duration['90%'],
+    }
+    hashes = {path.relative_to(root).as_posix(): file_hash(path)
+              for path in sorted((root / 'data/processed').glob('*.parquet'))}
+    return {'statistics': statistics, 'processed_sha256': hashes}
+
+
+COMPUTE = {'data': data_statistics}
+
+
+def flatten(value, prefix=''):
+    if isinstance(value, dict):
+        items = {}
+        for key, item in value.items():
+            items.update(flatten(item, f'{prefix}.{key}' if prefix else str(key)))
+        return items
+    if isinstance(value, list):
+        items = {f'{prefix}.length': len(value)}
+        for index, item in enumerate(value):
+            items.update(flatten(item, f'{prefix}[{index}]'))
+        return items
+    return {prefix: value}
+
+
+def same(actual, expected):
+    if isinstance(expected, float) or isinstance(actual, float):
+        if not isinstance(actual, (int, float)) or not isinstance(expected, (int, float)):
+            return False
+        return math.isclose(actual, expected, rel_tol=RELATIVE_TOLERANCE, abs_tol=1e-12)
+    return actual == expected
+
+
+def compare(actual, expected):
+    """List of (status, key, actual, expected) for every expected and every unexpected item."""
+    actual_items, expected_items = flatten(actual), flatten(expected)
+    rows = [('PASS' if key in actual_items and same(actual_items[key], value) else 'FAIL',
+             key, actual_items.get(key, '<missing>'), value) for key, value in expected_items.items()]
+    rows += [('FAIL', key, value, '<not expected>') for key, value in actual_items.items() if key not in expected_items]
+    return rows
+
+
+def expected_path(root, stage):
+    return Path(root) / 'outputs/reports/final' / f'expected_{stage}.json'
+
+
+def run_stage(stage, root=ROOT, *, write_expected=False, out=print):
+    if stage not in COMPUTE:
+        out(f'[{stage}] not implemented yet')
+        return 0
+    actual = COMPUTE[stage](root)
+    path = expected_path(root, stage)
+    if write_expected:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(actual, indent=2, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
+        out(f'[{stage}] wrote expected values to {path.relative_to(Path(root)).as_posix()}')
+        return 0
+    if not path.is_file():
+        out(f'[{stage}] FAIL expected file missing: {path.relative_to(Path(root)).as_posix()} (create it with --write-expected)')
+        return 1
+    rows = compare(actual, json.loads(path.read_text(encoding='utf-8')))
+    for status, key, value, wanted in rows:
+        out(f'[{stage}] {status} {key}: {value}' + ('' if status == 'PASS' else f' (expected {wanted})'))
+    failures = sum(status == 'FAIL' for status, *_ in rows)
+    out(f'[{stage}] {len(rows) - failures} PASS, {failures} FAIL')
+    return 1 if failures else 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--stage', choices=STAGES, required=True)
+    parser.add_argument('--root', type=Path, default=ROOT, help=argparse.SUPPRESS)
+    parser.add_argument('--write-expected', action='store_true',
+                        help='write the current values as the expected file instead of comparing')
+    args = parser.parse_args(argv)
+    return run_stage(args.stage, args.root, write_expected=args.write_expected)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

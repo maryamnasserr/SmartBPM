@@ -1,0 +1,20 @@
+{
+  "statistics": {
+    "cases": 10500,
+    "events": 56437,
+    "activity_types": 17,
+    "variants": 99,
+    "dfg_edges": 39,
+    "transition_occurrences": 45937,
+    "first_timestamp_utc": "2017-01-09T08:49:50+00:00",
+    "last_timestamp_utc": "2019-06-17T15:30:58+00:00",
+    "duration_mean_days": 11.525721979717813,
+    "duration_median_days": 7.330289351851851,
+    "duration_p90_days": 20.120839120370373
+  },
+  "processed_sha256": {
+    "data/processed/domestic_declarations_cleaned.parquet": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+    "data/processed/domestic_declarations_ml_audit.parquet": "3f43d8628b1aa026582ac8f5874de1f8a042132a36f334da72aba56f4e263758",
+    "data/processed/domestic_declarations_ml_ready.parquet": "7d6839bacf3376569eb3e94ffc5979d33d4c350875f80887dd76f0fd3437e716"
+  }
+}
