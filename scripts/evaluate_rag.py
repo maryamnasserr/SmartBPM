@@ -238,8 +238,35 @@ def plan_request(prior, retry_invalid=False):
     return 'skip', 'skipped_existing_invalid_result'
 
 
+def comparison_set(ledger, requests, prompt_version=None):
+    """The ONLY attempts that reports and the rubric may use: primary attempts, under the current prompt version,
+    for the current request keys. Retries and pilot attempts (other prompt versions / keys) are excluded."""
+    from smartbpm.recommendation_llm import PROMPT_VERSION
+    version = prompt_version or PROMPT_VERSION
+    keys = {r['request_key']: r for r in requests if r['valid']}
+    return [a for a in ledger.attempts() if a['role'] == 'primary' and a['prompt_version'] == version
+            and a['request_key'] in keys and (keys[a['request_key']]['selection_id'], keys[a['request_key']]['arm'])
+            == (a['selection_id'], a['arm'])]
+
+
+def rubric_sheet(comparison):
+    """Blind-scoring rows for Block 6, built from comparison_set() only; the arm is hidden behind a neutral label."""
+    rows = []
+    for i, a in enumerate(sorted(comparison, key=lambda a: a['request_key']), start=1):
+        rows.append({'item': f'R{i:02d}', 'raw_response_path': a['raw_response_path'], 'status': a['status'],
+                     'scores': {metric: None for metric in RUBRIC}})
+    return rows
+
+
+def manifest_path_for(out_root, prompt_version=None):
+    """Per prompt version, so an earlier version's export (the v2.1 pilot's attempts_manifest.json) is never rewritten."""
+    from smartbpm.recommendation_llm import PROMPT_VERSION
+    return Path(out_root) / f'attempts_manifest_v{prompt_version or PROMPT_VERSION}.json'
+
+
 def export_manifest(ledger, path, requests=None):
     """Readable, git-tracked export of the ledger plus the primary/retry split per request."""
+    from smartbpm.recommendation_llm import PROMPT_VERSION
     attempts = ledger.attempts()
     by_key = {}
     for a in attempts:
@@ -252,9 +279,17 @@ def export_manifest(ledger, path, requests=None):
                      'primary_status': primary['status'] if primary else None,
                      'retries': [a['status'] for a in own if a['role'] == 'retry'],
                      'no_response_attempts': sum(a['role'] == 'no_response' for a in own)})
+    comparison = comparison_set(ledger, requests or [])
+    included = {a['sequence'] for a in comparison}
     manifest = {'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-                'rule': 'Primary comparison uses role=primary attempts only; retries are reported separately.',
-                'requests': rows, 'attempts': attempts}
+                'prompt_version': PROMPT_VERSION,
+                'rule': f'Reports and the rubric use only primary attempts under prompt v{PROMPT_VERSION} '
+                        '(primary_comparison); retries and pilot attempts are listed but excluded.',
+                'requests': rows, 'primary_comparison': comparison, 'rubric_sheet': rubric_sheet(comparison),
+                'excluded': [dict(a, excluded_because='pilot – excluded from the main comparison'
+                                  if a['prompt_version'] != PROMPT_VERSION else f"role {a['role']}")
+                             for a in attempts if a['sequence'] not in included],
+                'attempts': attempts}
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     return manifest
@@ -312,6 +347,14 @@ def failure_reasons(text, package, rag=None, finish_reason=None):
             reasons.append(f'screen: nonexistent evidence_ids: {unknown}')
         cited = [evidence[i] for i in rec.get('evidence_ids', []) if i in evidence]
         activities = sorted(set().union(*(set(e['activities']) for e in cited)) if cited else set(), key=len, reverse=True)
+        from smartbpm.recommendation_validation import _is_proposed_finding
+        try:
+            bound = any(_is_proposed_finding(rec, e) for e in cited)
+        except (KeyError, TypeError):
+            bound = True  # malformed item: the schema screen already reports it
+        if not bound:
+            reasons.append(f"screen: proposed transition/activity is not a selected finding it cites: "
+                           f"{rec.get('affected_activities')} -> {rec.get('target_activity')}")
         foreign = [a for a in rec.get('affected_activities') or [] if a not in activities]
         if foreign:
             gaps = [f"{e['facts'].get('source')} → {e['facts'].get('target')}" for e in cited if e['kind'] == 'observed_gap']
@@ -334,6 +377,24 @@ def failure_reasons(text, package, rag=None, finish_reason=None):
             reasons.append(f'screen: suggested_change lacks investigate/review/examine/check/explore: '
                            f'"{str(rec.get("suggested_change"))[:90]}"')
     return reasons
+
+
+EVIDENCE_ID = re.compile(r'EV-[0-9a-f]{20}')
+
+
+def review_flags(text):
+    """Flags for Block 6 human review on VALID answers (not validation rules): pilot v2.1 abstained while quoting the
+    very finding a gap proposal would cite."""
+    try:
+        output = json.loads(text)
+    except (TypeError, ValueError):
+        return []
+    flags = []
+    if isinstance(output, dict) and not output.get('recommendations'):
+        ids = sorted(set(EVIDENCE_ID.findall(str(output.get('abstention_reason', '')))))
+        if ids:
+            flags.append(f'abstention quotes finding ID(s) {ids}: check that no selected finding supports a change')
+    return flags
 
 
 def ledger_status(attempts):
@@ -362,8 +423,16 @@ def print_dry_run(requests, out=print, ledger=None):
     valid = [r for r in requests if r['valid']]
     total_in = sum(r['estimated_input_tokens'] for r in valid)
     if ledger is not None:
-        out(f'LEDGER {done}/{len(valid)} requests done (primary attempt answered) · {len(valid) - done} remaining · '
-            f'{sent} live call(s) already recorded · remaining estimated input {remaining_in:,} tokens')
+        from smartbpm.recommendation_llm import PROMPT_VERSION
+        current = {r['request_key'] for r in valid}
+        pilot = [a for a in ledger.attempts() if a['request_key'] not in current]
+        out(f'LEDGER prompt v{PROMPT_VERSION}: {done}/{len(valid)} requests done (primary attempt answered) · '
+            f'{len(valid) - done} remaining · {sent} live call(s) recorded for these requests · '
+            f'remaining estimated input {remaining_in:,} tokens')
+        if pilot:
+            versions = ', '.join(sorted({f"v{a['prompt_version']}" for a in pilot}))
+            out(f'PILOT {len(pilot)} earlier attempt(s) under other request keys ({versions}): '
+                'pilot – excluded from the main comparison; they do not block these requests')
     out(f"TOTAL {len(valid)}/{len(requests)} valid requests · estimated input {total_in:,} tokens · "
         f"typical output {sum(r['typical_output_tokens'] for r in valid):,} tokens · output cap {sum(r['output_token_cap'] for r in valid):,} tokens")
     out('Dry run only: nothing was sent.')
@@ -433,7 +502,8 @@ def run_live(requests, *, adapter, config, repository, max_calls, out_dir, out=p
             try:
                 result = generate_recommendations(r['package'], LLMClient(config, recorder), repository, rag=r['rag'])
                 record.update(status='valid_stored', generation_id=result['generation_id'],
-                              recommendation_count=len(result['output']['recommendations']))
+                              recommendation_count=len(result['output']['recommendations']),
+                              review_flags=review_flags((recorder.raw or {}).get('content')))
             except RecommendationError as exc:
                 record.update(status='invalid_output', validation_error=str(exc))
                 content = (recorder.raw or {}).get('content')
@@ -455,7 +525,8 @@ def run_live(requests, *, adapter, config, repository, max_calls, out_dir, out=p
                              finish_reason=(recorder.raw or {}).get('finish_reason'), latency_seconds=recorder.seconds,
                              created_at=record['created_at'], raw_response_path=_portable(path),
                              prompt_version=PROMPT_VERSION, model=config.model,
-                             generation_id=record.get('generation_id'))
+                             generation_id=record.get('generation_id'),
+                             note='review flags: ' + '; '.join(record['review_flags']) if record.get('review_flags') else '')
             if row['attempt_number'] != attempt_number:
                 raise RuntimeError('Attempt ledger changed during the run')
             record['role'] = row['role']
@@ -466,6 +537,8 @@ def run_live(requests, *, adapter, config, repository, max_calls, out_dir, out=p
             suffix = f" (attempt {latest['attempt_number']}, {latest['role']}" + (
                 ': reported separately, excluded from the primary comparison)' if latest['role'] == 'retry' else ')')
         out(f"[{latest['status']}] {r['selection_id']} / {r['arm']}{suffix}")
+        for flag in latest.get('review_flags') or []:
+            out(f'    review flag: {flag}')
     summary = {'calls_sent': calls, 'max_calls': max_calls, 'stopped_reason': stopped, 'retry_invalid': retry_invalid,
                'delay_seconds': delay_seconds, 'model': config.model, 'retries': config.retries,
                'records': [{k: v for k, v in rec.items() if k != 'raw_response'} for rec in records]}
@@ -591,7 +664,7 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
     else:
         config = groq_config('')  # identical settings; no credential needed to build requests
     db_path = Path(repository.path) if repository is not None else args.db  # the ledger lives beside the generations
-    manifest_path = args.out_root / 'attempts_manifest.json'
+    manifest_path = manifest_path_for(args.out_root)
     package, knowledge, selections = inputs if inputs is not None else _real_inputs(args.selections)
     requests = build_requests(package, knowledge, selections, config)
     if args.import_legacy_runs:
