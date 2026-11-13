@@ -12,6 +12,7 @@ from smartbpm.recommendation_validation import RecommendationError
 from smartbpm.recommendation_repository import RecommendationRepository
 from smartbpm.rag_knowledge import KnowledgeError, load_knowledge
 from smartbpm.rag_retrieval import retrieve_context
+from smartbpm.rag_validation import retrieval_citation_summary
 
 
 def repository_for(root):
@@ -150,6 +151,9 @@ def render_recommendations(root, activities):
             saved_context = record['generation']['metadata'].get('rag')
             if saved_context is not None:
                 st.markdown('**Relevant documented knowledge and source citations**')
+                summary = retrieval_citation_summary(saved_context, rec.get('source_citations', []))
+                st.caption(f"Retrieved {len(summary['retrieved'])}: {', '.join(summary['retrieved']) or 'none'} · "
+                           f"Cited {len(summary['cited'])}: {', '.join(summary['cited']) or 'none'}")
                 show_sources(saved_context, rec.get('source_citations', []))
                 st.caption('These are the sources saved with this generation. Citation identity is checked; factual entailment and applicability need human review.')
             else:

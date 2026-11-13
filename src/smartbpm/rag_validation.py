@@ -53,3 +53,11 @@ def validate_citations(output, context=None):
             raise KnowledgeError('Put external citations only in source_citations')
     if re.search(r'https?://|\bS\d+\b|\b[A-Z]+-\d{3}\b', output['abstention_reason']):
         raise KnowledgeError('Abstention must not contain unvalidated external citations')
+
+
+def retrieval_citation_summary(context, citations):
+    """Retrieved vs cited passage references ('source_id/passage_id'), for display and audit."""
+    retrieved = [f"{p['source_id']}/{p['passage_id']}" for p in (context or {}).get('passages', [])]
+    cited = [f"{c['source_id']}/{c['passage_id']}" for c in citations or []]
+    return {'retrieved': retrieved, 'cited': cited, 'uncited': [r for r in retrieved if r not in cited],
+            'cited_subset_of_retrieved': set(cited) <= set(retrieved)}

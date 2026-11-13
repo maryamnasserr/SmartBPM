@@ -117,3 +117,24 @@ def test_provider_error_clear_and_no_auto_retry(ui,monkeypatch):
     assert not app.exception and len(calls)==1 and any('timed out' in e.value for e in app.error)
     checkbox(app,'Include verified global ML').uncheck().run()
     assert len(calls)==1
+
+
+def test_saved_proposal_shows_retrieved_and_cited_sources(ui,package,monkeypatch):
+    from smartbpm.rag_validation import retrieval_citation_summary
+    seen={}
+    def generate(self,package,maximum=1,*,rag=None):
+        seen['rag']=rag
+        return rag_completion(package,rag)['content'],{'usage':{},'estimated_cost':None,'mock':False,'provider':'injected-ui-fixture','model':'fixture'}
+    monkeypatch.setattr(LLMClient,'generate',generate)
+    app=open_rag(ui)
+    button(app,'Load verified evidence').click().run()
+    button(app,'Generate recommendations').click().run()
+    assert not app.exception
+    retrieved=[f"{p['source_id']}/{p['passage_id']}" for p in seen['rag']['passages']]
+    caption=next(c.value for c in app.caption if c.value.startswith('Retrieved '))
+    assert caption.startswith(f'Retrieved {len(retrieved)}: ' + ', '.join(retrieved))
+    assert ' · Cited 1: ' in caption
+    summary=retrieval_citation_summary(seen['rag'],[{'source_id':seen['rag']['passages'][0]['source_id'],'passage_id':seen['rag']['passages'][0]['passage_id']}])
+    assert summary['cited_subset_of_retrieved'] and summary['cited']==retrieved[:1] and summary['uncited']==retrieved[1:]
+    assert retrieval_citation_summary(None,[])=={'retrieved':[],'cited':[],'uncited':[],'cited_subset_of_retrieved':True}
+    assert not retrieval_citation_summary(seen['rag'],[{'source_id':'X','passage_id':'Y'}])['cited_subset_of_retrieved']
