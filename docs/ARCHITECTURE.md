@@ -128,10 +128,25 @@ other section is a `render_*` function in a `ui_*.py` module. Analytical logic n
 
 ## 5. AI recommendations (Groq) and RAG
 
-**Pipeline:**
-`recommendation_evidence.retrieve` → `select_evidence` → `recommendation_llm.messages_for` → `GroqAdapter.complete`
-→ `recommendation_validation.validate_output` → `RecommendationRepository` (SQLite) → human review →
-`simulation_interventions` (engine-specific intervention spec).
+**Pipeline (as implemented):**
+
+```mermaid
+flowchart TD
+    A["recommendation_evidence.retrieve()<br/>hash-checked Parquet → findings (EV-… IDs)<br/>+ top-5 high-delay as observed_gap findings<br/>+ high_delay_transitions summary (schema 1.1)<br/>+ optional ML/XAI (validation only)"] --> B["select_evidence()<br/>user picks findings (UI) or a fixed selection (eval)"]
+    B --> C{"RAG on?"}
+    C -- yes --> D["rag_retrieval.retrieve_context()<br/>≤3 reviewed domestic passages, source IDs"]
+    C -- no --> E
+    D --> E["recommendation_llm.messages_for()<br/>prompt v2.1 + catalogue paragraph<br/>payload: findings, top-5 high-delay block, schema, optional passages"]
+    E --> F["recommendation_service.request_key()<br/>evidence + settings + prompt hash + contract hash (+ RAG)"]
+    F --> G{"stored result for this key?"}
+    G -- yes --> R["reuse (no Groq call)"]
+    G -- no, explicit click / --live --> H["GroqAdapter.complete()<br/>one HTTPS call, no retries"]
+    H --> I["recommendation_validation.validate_output()<br/>schema, catalogue, evidence binding, citations ⊆ retrieved"]
+    I -- invalid --> X["rejected, not stored, not retried"]
+    I -- valid --> J["RecommendationRepository.save()<br/>status: pending review"]
+    J --> K["human review (approve / reject + notes)"]
+    K -- approved --> L["simulation_interventions.approved_specs()<br/>→ scenario_service (engine per catalogue)"]
+```
 
 - **Evidence:**
   - Recomputed from the hash-verified Parquet: case summary, repetition, transition gaps and variants.
@@ -143,14 +158,29 @@ other section is a `render_*` function in a `ui_*.py` module. Analytical logic n
   - JSON-object mode, a 2,048-token completion cap, an 8,192-token budget and a 30 s timeout.
   - **No retries** and no fallback models. The key is read only from `GROQ_API_KEY` in the backend environment;
     `.env` files are not loaded.
+- **What the LLM receives (prompt 2.1):** the selected findings (ID, kind, aggregate facts, activities); a bounded
+  `high_delay_transitions` block with the top 5 transitions (transition, occurrences, median and p95 hours, share %)
+  and the note "elapsed time between recorded events, not active work time"; scope, dataset hash and
+  limitations; the output schema; and, with RAG, the retrieved passages as untrusted data. The top-5 high-delay
+  transitions are also present as `observed_gap` findings, so a gap proposal on any of them can bind to the gap
+  engine.
+- **Versions recorded on every stored generation:** `prompt_version` (2.1), `prompt_sha256`,
+  `evidence_schema_version` (1.0/1.1) and `recommendation_schema_version` (1.0).
+- **Evaluation runner:** `scripts/evaluate_rag.py` (dry-run by default; `--live --max-calls ≤10`) runs the 5 fixed
+  selections in `outputs/eval/evidence_selections.json` × {Groq-only, Groq+RAG} through the same
+  `generate_recommendations` path, into `outputs/eval/eval_recommendations.sqlite3`.
 - **Prompt and schema:**
-  - The prompt is `prompts/process_analyst_v2.txt`. Its allowed-intervention paragraph is generated from
+  - The prompt is `prompts/process_analyst_v2.txt` (version 2.1). Its allowed-intervention paragraph is generated from
     `interventions_catalog.py`. `process_analyst_v1.txt` is kept because the stored generations record prompt 1.0.
   - The schema is `schemas/recommendations-v1.json`. Its intervention enums must equal the catalogue, or the
     app refuses to start generation.
-- **Validation:** strict finite JSON with no duplicate keys, the schema, existing evidence IDs, activities that exist
-  in the evidence, relative change in [−0.5, 0), evidence-kind binding, and screening for unsupported numerical or
-  causal claims. Invalid output is never stored and never retried.
+- **Validation** (simulation-compatible by construction): strict finite JSON with no duplicate keys; the schema
+  (exactly one catalogue `intervention_type` per recommendation, matching `parameter`, no extra fields); cited
+  evidence IDs must exist; every affected activity must occur in the cited evidence; a gap proposal must bind to
+  exactly one `observed_gap` finding with the same source → target (so unknown transitions are rejected);
+  relative change in [−0.5, 0); **no digits at all in proposal prose** (statistics come only from the attached
+  evidence); screening for causal/guarantee claims; RAG citations must be a subset of the retrieved passages.
+  Invalid output is never stored and never retried.
 - **Caching:**
   - The request key covers evidence, model settings, prompt hash, schema and validator code.
   - An unchanged request reuses the saved generation without contacting Groq. Generations are immutable;
