@@ -1,5 +1,5 @@
 {
-  "source": "C:\\Users\\Maryam Nasser\\Desktop\\SmartBPM\\data\\raw\\DomesticDeclarations.xes",
+  "source": "data/raw/DomesticDeclarations.xes",
   "source_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
   "source_bytes": 20497405,
   "event_count": 56437,
