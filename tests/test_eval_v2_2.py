@@ -204,3 +204,72 @@ def test_abstention_quoting_a_finding_id_is_valid_but_flagged_for_review(inputs,
     assert any(l.startswith('    review flag: abstention quotes finding ID') for l in lines)
     row = runner.AttemptLedger(tmp_path / 'e.sqlite3').attempts()[0]
     assert row['status'] == 'valid_stored' and row['note'].startswith('review flags: abstention quotes finding ID')
+
+
+# --- --status-json (read by scripts/run_gated_live.ps1) ---------------------------------------------------------
+
+def status(inputs, db, out_root):
+    lines = []
+    assert runner.main(['--status-json', '--db', str(db), '--out-root', str(out_root)], inputs=inputs,
+                       adapter=Fixed('unused'), out=lines.append) == 0
+    assert len(lines) == 1  # exactly one JSON object on stdout, so the PowerShell script can parse it
+    return json.loads(lines[0])
+
+
+@pytest.mark.integration
+def test_status_json_without_key_and_without_sending(inputs, tmp_path, monkeypatch):
+    monkeypatch.delenv('GROQ_API_KEY', raising=False)
+    db = tmp_path / 'eval.sqlite3'
+    runner.AttemptLedger(db)  # empty ledger
+    seed_pilot(runner.AttemptLedger(db))  # v2.1 pilot rows must not count
+    report = status(inputs, db, tmp_path / 'eval')
+    assert report['prompt_version'] == '2.2'
+    assert report['totals'] == {'requests': 10, 'valid': 0, 'invalid': 0, 'remaining': 10, 'sent': 0}
+    first = report['requests'][0]
+    assert first == {'selection_id': 'SEL-A-payment-end', 'arm': 'groq_only', 'state': 'remaining', 'attempt_number': None,
+                     'role': None, 'retries': [], 'no_response_attempts': 0, 'request_buildable': True}
+    assert not (tmp_path / 'eval').exists()  # read-only: no run folder, no manifest
+
+
+@pytest.mark.integration
+def test_status_json_reports_primary_state_attempt_and_role(inputs, tmp_path, monkeypatch):
+    monkeypatch.setenv('GROQ_API_KEY', 'TEST-ONLY-DO-NOT-USE')
+    db, out_root = tmp_path / 'eval.sqlite3', tmp_path / 'eval'
+    repository = RecommendationRepository(db)
+    invalid = json.dumps({'recommendations': [], 'abstention_reason': ''})
+    valid = json.dumps({'recommendations': [], 'abstention_reason': 'Insufficient evidence for this test fixture.'})
+    common = ['--db', str(db), '--out-root', str(out_root)]
+    runner.main(['--live', '--max-calls', '1'] + common, inputs=inputs, adapter=Fixed(invalid), repository=repository,
+                sleep=lambda s: None, out=lambda *_: None)
+    time.sleep(1.1)
+    runner.main(['--live', '--max-calls', '1'] + common, inputs=inputs, adapter=Fixed(valid), repository=repository,
+                sleep=lambda s: None, out=lambda *_: None)
+    time.sleep(1.1)
+    runner.main(['--live', '--max-calls', '1', '--retry-invalid'] + common, inputs=inputs, adapter=Fixed(valid),
+                repository=repository, sleep=lambda s: None, out=lambda *_: None)
+    monkeypatch.delenv('GROQ_API_KEY')
+    report = status(inputs, db, out_root)
+    rows = {(r['selection_id'], r['arm']): r for r in report['requests']}
+    only, rag = rows[('SEL-A-payment-end', 'groq_only')], rows[('SEL-A-payment-end', 'groq_rag')]
+    assert (only['state'], only['attempt_number'], only['role'], only['retries']) == ('invalid', 1, 'primary', ['valid_stored'])
+    assert (rag['state'], rag['attempt_number'], rag['role']) == ('valid', 1, 'primary')
+    assert report['totals'] == {'requests': 10, 'valid': 1, 'invalid': 1, 'remaining': 8, 'sent': 3}
+
+
+@pytest.mark.integration
+def test_live_exits_4_when_groq_stops_the_run(inputs, tmp_path, monkeypatch):
+    from smartbpm.recommendation_llm import ProviderError
+
+    class RateLimited:
+        def complete(self, **kwargs):
+            raise ProviderError('Groq rate limit reached. Wait before explicitly trying again; no automatic retry was made.')
+    monkeypatch.setenv('GROQ_API_KEY', 'TEST-ONLY-DO-NOT-USE')
+    db = tmp_path / 'eval.sqlite3'
+    lines = []
+    code = runner.main(['--live', '--max-calls', '2', '--db', str(db), '--out-root', str(tmp_path / 'eval')], inputs=inputs,
+                       adapter=RateLimited(), repository=RecommendationRepository(db), sleep=lambda s: None, out=lines.append)
+    assert code == runner.EXIT_PROVIDER_STOP == 4 and lines[-1].startswith('Stopped: Groq refused the run')
+    ok = runner.main(['--live', '--max-calls', '1', '--db', str(db), '--out-root', str(tmp_path / 'eval2')], inputs=inputs,
+                     adapter=Fixed(json.dumps({'recommendations': [], 'abstention_reason': 'Insufficient evidence here.'})),
+                     repository=RecommendationRepository(db), sleep=lambda s: None, out=lambda *_: None)
+    assert ok == 0
