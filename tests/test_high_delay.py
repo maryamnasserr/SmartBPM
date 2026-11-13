@@ -153,3 +153,17 @@ def test_total_delay_equals_sum_of_case_spans(transitions):
     # C1..C4 spans are 6, 7, 8 and 45 hours; C5 (single event) contributes 0. Total 66 h.
     result = high_delay_transitions(transitions, min_frequency=1)
     assert result.total_delay_hours.sum() == pytest.approx(66.0)
+
+
+def test_high_delay_row_calibrates_the_gap_engine_on_the_same_edge():
+    """The 'A → B' label maps onto simulation.gap_scenario without any renaming beyond source/target."""
+    from smartbpm.simulation.gap_scenario import fit_gap_model
+    events = toy_log(TOY)
+    table, _ = discover_transitions(events)
+    row = high_delay_transitions(table, min_frequency=1).set_index('transition').loc['A → B']
+    reference = gap_engine_reference('A → B')
+    model = fit_gap_model(events, reference['source_activity'], reference['target_activity'], {'scope': 'toy'})
+    assert (model['source_activity'], model['target_activity']) == ('A', 'B')
+    assert model['edge_occurrences'] == row.frequency and model['affected_cases'] == row.case_count
+    assert model['baseline_mean_gap_hours'] == pytest.approx(row.mean_hours)
+    assert model['baseline_median_gap_hours'] == pytest.approx(row.median_hours)
