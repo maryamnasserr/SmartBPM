@@ -41,7 +41,7 @@ messages. This section replaces the former `docs/status/PLAN_2DAY_PROGRESS.md`.
 | B1 Cleanup | Done | `day1-block1-clean` | [status/CLEANUP_INVENTORY.md](status/CLEANUP_INVENTORY.md), [status/CLEANUP_REPORT_2026-11-13.md](status/CLEANUP_REPORT_2026-11-13.md) |
 | B2 Data verified + `--stage data` | Done | `day1-block2-data` | [status/DATA_STATS_2026-11-13.md](status/DATA_STATS_2026-11-13.md), [status/BLOCKS_2_3_REPORT_2026-11-13.md](status/BLOCKS_2_3_REPORT_2026-11-13.md) |
 | B3 High-delay transitions + `--stage process` | Done | `day1-block3-delay` | [status/BLOCKS_2_3_REPORT_2026-11-13.md](status/BLOCKS_2_3_REPORT_2026-11-13.md) |
-| B4 ML/XAI audit, LOCKED_TEST_PROTOCOL, `--stage ml` | Not started | — | — |
+| B4 ML/XAI audit, LOCKED_TEST_PROTOCOL, `--stage ml` | Done | `day1-block4-ml` | [status/ML_AUDIT_2026-11-13.md](status/ML_AUDIT_2026-11-13.md), [LOCKED_TEST_PROTOCOL.md](LOCKED_TEST_PROTOCOL.md) |
 | B5 RAG + LLM recommendation (mocked, then live) | Not started | — | — |
 | B6 Human review + blind rubric | Not started | — | — |
 | B7 Simulation (gap engine in UI, CRN, sweep, final outputs) | Not started | — | [status/STALE_OUTPUTS.md](status/STALE_OUTPUTS.md) |
