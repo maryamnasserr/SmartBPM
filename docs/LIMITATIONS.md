@@ -10,7 +10,7 @@ Status items tied to the 2-day plan are marked **(Day 2)**.
 | **Observed-gap scenarios** | **Backend only until Day 2.** The LLM may propose `observed_gap_scale_adjustment` and a reviewer may approve it. `scenario_service.py` can execute it with `simulation/gap_scenario.py`, but the Scenario Comparison page (`ui_scenarios.py`) lists only repetition approvals, so it cannot be run from the UI. `gap_scenario.py` also has no dedicated known-answer test yet **(Day 2)** |
 | Stored scenario exports | Day 30–33 comparison files predate `analytic_expectation`, P90 and the long-running share. They are kept unchanged and listed in [status/STALE_OUTPUTS.md](status/STALE_OUTPUTS.md); they will be regenerated into `outputs/reports/final/` **(Day 2)** |
 | Real-browser verification | The browser scripts were archived. Section rendering is covered by Streamlit AppTest (`tests/test_app_pages.py`), not a real browser. The last real-browser run (`outputs/reports/day33/summary.json`) recorded `browser_passed: false` |
-| Locked ML test | The 2,001-case final test partition has never been scored. One regression test that reads its rows is marked `locked` and skipped by default (`pytest -m locked` runs it) |
+| Locked ML test | The 2,001-case final test partition has never been scored. Its pre-registered protocol is [LOCKED_TEST_PROTOCOL.md](LOCKED_TEST_PROTOCOL.md). One regression test that reads its rows is marked `locked` and skipped by default (`pytest -m locked` runs it) |
 
 ## Repository and data rights
 
