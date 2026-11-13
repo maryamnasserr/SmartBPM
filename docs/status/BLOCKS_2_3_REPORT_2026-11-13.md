@@ -8,7 +8,8 @@
   - No test was weakened or deleted. One existing assertion, `tests/test_process_mining.py:169`, was replaced by a
     stricter one; see Block 3.
 - **Missing plan file:** `docs/IMPLEMENTATION_PLAN_2DAY.md` is still absent. Progress is tracked in
-  [PLAN_2DAY_PROGRESS.md](PLAN_2DAY_PROGRESS.md).
+  `docs/status/PLAN_2DAY_PROGRESS.md`, since merged into the Progress section of
+  [../IMPLEMENTATION_PLAN_2DAY.md](../IMPLEMENTATION_PLAN_2DAY.md).
 
 ## Precondition
 
@@ -94,4 +95,4 @@ The top 10 hold 94.65% of all recorded waiting. 22 of the 39 transitions have â‰
   - a date outside the date input's allowed range.
 - **One existing test changed:** `test_process_mining.py:169` asserted `len(plotly_chart) == 2`. It now asserts the
   exact set of three chart keys. That is stricter, and the change is required by the new chart.
-- **Plan progress:** recorded in `docs/status/PLAN_2DAY_PROGRESS.md`, because the plan file does not exist.
+- **Plan progress:** recorded in `docs/status/PLAN_2DAY_PROGRESS.md` at the time (now merged into `docs/IMPLEMENTATION_PLAN_2DAY.md`), because the plan file does not exist.
