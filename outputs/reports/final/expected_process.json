@@ -1,0 +1,140 @@
+{
+  "parameters": {
+    "scope": "full_log",
+    "ranking": "total_delay_hours",
+    "top_n": 10,
+    "min_frequency": 30
+  },
+  "high_delay_transitions": [
+    {
+      "rank": 1,
+      "transition": "Request Payment → Payment Handled",
+      "source": "Request Payment",
+      "target": "Payment Handled",
+      "frequency": 10037,
+      "case_count": 10037,
+      "mean_hours": 85.79023061893217,
+      "median_hours": 77.7713888888889,
+      "p95_hours": 146.3252222222222,
+      "total_delay_hours": 861076.5447222221,
+      "delay_share_pct": 29.646476130322473
+    },
+    {
+      "rank": 2,
+      "transition": "Declaration FINAL_APPROVED by SUPERVISOR → Request Payment",
+      "source": "Declaration FINAL_APPROVED by SUPERVISOR",
+      "target": "Request Payment",
+      "frequency": 10038,
+      "case_count": 10038,
+      "mean_hours": 75.90988731708397,
+      "median_hours": 27.428055555555556,
+      "p95_hours": 265.3009444444442,
+      "total_delay_hours": 761983.4488888889,
+      "delay_share_pct": 26.23474564212253
+    },
+    {
+      "rank": 3,
+      "transition": "Declaration APPROVED by ADMINISTRATION → Declaration FINAL_APPROVED by SUPERVISOR",
+      "source": "Declaration APPROVED by ADMINISTRATION",
+      "target": "Declaration FINAL_APPROVED by SUPERVISOR",
+      "frequency": 5133,
+      "case_count": 5133,
+      "mean_hours": 45.650942864255256,
+      "median_hours": 20.87638888888889,
+      "p95_hours": 147.77161111111107,
+      "total_delay_hours": 234326.28972222222,
+      "delay_share_pct": 8.067748213020867
+    },
+    {
+      "rank": 4,
+      "transition": "Declaration SUBMITTED by EMPLOYEE → Declaration APPROVED by ADMINISTRATION",
+      "source": "Declaration SUBMITTED by EMPLOYEE",
+      "target": "Declaration APPROVED by ADMINISTRATION",
+      "frequency": 8202,
+      "case_count": 7983,
+      "mean_hours": 27.737221206209867,
+      "median_hours": 0.010277777777778,
+      "p95_hours": 67.8385833333333,
+      "total_delay_hours": 227500.68833333332,
+      "delay_share_pct": 7.832745843149011
+    },
+    {
+      "rank": 5,
+      "transition": "Declaration APPROVED by BUDGET OWNER → Declaration FINAL_APPROVED by SUPERVISOR",
+      "source": "Declaration APPROVED by BUDGET OWNER",
+      "target": "Declaration FINAL_APPROVED by SUPERVISOR",
+      "frequency": 2788,
+      "case_count": 2788,
+      "mean_hours": 68.73855262633509,
+      "median_hours": 45.83402777777778,
+      "p95_hours": 163.63134722222222,
+      "total_delay_hours": 191643.08472222224,
+      "delay_share_pct": 6.598184762530675
+    },
+    {
+      "rank": 6,
+      "transition": "Declaration REJECTED by EMPLOYEE → Declaration SUBMITTED by EMPLOYEE",
+      "source": "Declaration REJECTED by EMPLOYEE",
+      "target": "Declaration SUBMITTED by EMPLOYEE",
+      "frequency": 1081,
+      "case_count": 961,
+      "mean_hours": 124.29597851783328,
+      "median_hours": 4.853055555555556,
+      "p95_hours": 650.9755555555555,
+      "total_delay_hours": 134363.95277777777,
+      "delay_share_pct": 4.626090146361134
+    },
+    {
+      "rank": 7,
+      "transition": "Declaration SUBMITTED by EMPLOYEE → Declaration REJECTED by ADMINISTRATION",
+      "source": "Declaration SUBMITTED by EMPLOYEE",
+      "target": "Declaration REJECTED by ADMINISTRATION",
+      "frequency": 952,
+      "case_count": 846,
+      "mean_hours": 135.89851744864612,
+      "median_hours": 0.026527777777778,
+      "p95_hours": 645.742944444442,
+      "total_delay_hours": 129375.3886111111,
+      "delay_share_pct": 4.454336137500778
+    },
+    {
+      "rank": 8,
+      "transition": "Declaration APPROVED by ADMINISTRATION → Declaration APPROVED by BUDGET OWNER",
+      "source": "Declaration APPROVED by ADMINISTRATION",
+      "target": "Declaration APPROVED by BUDGET OWNER",
+      "frequency": 2820,
+      "case_count": 2807,
+      "mean_hours": 45.548347123719466,
+      "median_hours": 20.771250000000002,
+      "p95_hours": 158.93805555555556,
+      "total_delay_hours": 128446.3388888889,
+      "delay_share_pct": 4.422349375600733
+    },
+    {
+      "rank": 9,
+      "transition": "Declaration REJECTED by ADMINISTRATION → Declaration REJECTED by EMPLOYEE",
+      "source": "Declaration REJECTED by ADMINISTRATION",
+      "target": "Declaration REJECTED by EMPLOYEE",
+      "frequency": 928,
+      "case_count": 837,
+      "mean_hours": 49.04960757902299,
+      "median_hours": 22.13222222222222,
+      "p95_hours": 167.3063472222222,
+      "total_delay_hours": 45518.035833333335,
+      "delay_share_pct": 1.56716539441613
+    },
+    {
+      "rank": 10,
+      "transition": "Declaration SUBMITTED by EMPLOYEE → Declaration FINAL_APPROVED by SUPERVISOR",
+      "source": "Declaration SUBMITTED by EMPLOYEE",
+      "target": "Declaration FINAL_APPROVED by SUPERVISOR",
+      "frequency": 1536,
+      "case_count": 1490,
+      "mean_hours": 22.759233760127316,
+      "median_hours": 0.007777777777778,
+      "p95_hours": 19.920069444444444,
+      "total_delay_hours": 34958.18305555556,
+      "delay_share_pct": 1.203594437530874
+    }
+  ]
+}

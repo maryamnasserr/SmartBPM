@@ -101,7 +101,8 @@ def test_streamlit_real_totals_filters_and_navigation():
     assert [m.value for m in app.metric[:3]] == ["10,500", "56,437", "17"]
     assert len(app.get("plotly_chart")) == 2
     for page in ("Activities & resources", "Variants & repetition", "Case boundaries", "Case explorer"):
-        app.sidebar.radio[0].set_value(page).run()
+        app.sidebar.radio[0].set_value("Process Discovery").run()
+        app.sidebar.radio[1].set_value(page).run()
         assert not app.exception, page
     app.sidebar.radio[0].set_value("Overview").run()
     app.sidebar.multiselect[0].set_value(["Declaration FOR_APPROVAL by ADMINISTRATION"]).run()

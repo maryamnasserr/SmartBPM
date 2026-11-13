@@ -1,0 +1,532 @@
+{
+  "baseline_execution_succeeded": true,
+  "current_run": {
+    "model_id": "8fd6f3c4588f643a3054aabebaffb71ab76aaa07c3f10aff6ed064e356832a45",
+    "reference_partition": "validation",
+    "replications": 3,
+    "cases_per_replication": 1000,
+    "metrics": {
+      "cases": {
+        "historical": 869,
+        "simulated": 1000.0,
+        "absolute_error": 131.0,
+        "relative_error": 0.15074798619102417,
+        "mean": 1000.0,
+        "replication_sd": 0.0,
+        "mc_mean_ci95": [
+          1000.0,
+          1000.0
+        ],
+        "replication_range": [
+          1000.0,
+          1000.0
+        ]
+      },
+      "events": {
+        "historical": 4790,
+        "simulated": 4875.333333333333,
+        "absolute_error": 85.33333333333303,
+        "relative_error": 0.017814892136395203,
+        "mean": 4875.333333333333,
+        "replication_sd": 94.12934363594242,
+        "mc_mean_ci95": [
+          4641.503081024983,
+          5109.163585641683
+        ],
+        "replication_range": [
+          4819.0,
+          4984.0
+        ]
+      },
+      "mean_days": {
+        "historical": 8.111736124429953,
+        "simulated": 9.968964772376545,
+        "absolute_error": 1.8572286479465916,
+        "relative_error": 0.22895575243790456,
+        "mean": 9.968964772376545,
+        "replication_sd": 0.18300165104258148,
+        "mc_mean_ci95": [
+          9.514363469709094,
+          10.423566075043995
+        ],
+        "replication_range": [
+          9.783170208333333,
+          10.14903939814815
+        ]
+      },
+      "median_days": {
+        "historical": 7.180775462962963,
+        "simulated": 7.111221064814814,
+        "absolute_error": 0.06955439814814834,
+        "relative_error": 0.009686195941774861,
+        "mean": 7.111221064814814,
+        "replication_sd": 0.08982467255855045,
+        "mc_mean_ci95": [
+          6.888084208266494,
+          7.334357921363135
+        ],
+        "replication_range": [
+          7.007957175925926,
+          7.171273148148148
+        ]
+      },
+      "p90_days": {
+        "historical": 13.295370370370371,
+        "simulated": 17.18988695987655,
+        "absolute_error": 3.8945165895061784,
+        "relative_error": 0.2929227604057854,
+        "mean": 17.18988695987655,
+        "replication_sd": 0.24144509915076526,
+        "mc_mean_ci95": [
+          16.590104083758835,
+          17.789669835994264
+        ],
+        "replication_range": [
+          16.92678819444445,
+          17.401311342592606
+        ]
+      },
+      "p95_days": {
+        "historical": 15.056189814814813,
+        "simulated": 26.154966435185173,
+        "absolute_error": 11.09877662037036,
+        "relative_error": 0.7371570601115507,
+        "mean": 26.154966435185173,
+        "replication_sd": 1.526090336024977,
+        "mc_mean_ci95": [
+          22.363947879927796,
+          29.94598499044255
+        ],
+        "replication_range": [
+          24.39279224537034,
+          27.038935763888883
+        ]
+      },
+      "average_events": {
+        "historical": 5.512082853855006,
+        "simulated": 4.875333333333334,
+        "absolute_error": 0.636749520521672,
+        "relative_error": 0.11551885873347244,
+        "mean": 4.875333333333334,
+        "replication_sd": 0.09412934363594232,
+        "mc_mean_ci95": [
+          4.641503081024983,
+          5.109163585641684
+        ],
+        "replication_range": [
+          4.819,
+          4.984
+        ]
+      },
+      "repetition_rate": {
+        "historical": 0.05408515535097814,
+        "simulated": 0.07966666666666666,
+        "absolute_error": 0.025581511315688525,
+        "relative_error": 0.47298581560283676,
+        "mean": 0.07966666666666666,
+        "replication_sd": 0.013868429375143146,
+        "mc_mean_ci95": [
+          0.04521557825312751,
+          0.11411775508020582
+        ],
+        "replication_range": [
+          0.068,
+          0.095
+        ]
+      },
+      "forced_truncation_rate": {
+        "historical": 0.0,
+        "simulated": 0.0,
+        "absolute_error": 0.0,
+        "relative_error": null,
+        "mean": 0.0,
+        "replication_sd": 0.0,
+        "mc_mean_ci95": [
+          0.0,
+          0.0
+        ],
+        "replication_range": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "acceptance": {
+      "mean_days_relative_error": {
+        "value": 0.22895575243790456,
+        "limit": 0.25,
+        "passed": true
+      },
+      "median_days_relative_error": {
+        "value": 0.009686195941774861,
+        "limit": 0.2,
+        "passed": true
+      },
+      "p90_days_relative_error": {
+        "value": 0.2929227604057854,
+        "limit": 0.3,
+        "passed": true
+      },
+      "p95_days_relative_error": {
+        "value": 0.7371570601115507,
+        "limit": 0.35,
+        "passed": false
+      },
+      "average_events_relative_error": {
+        "value": 0.11551885873347244,
+        "limit": 0.15,
+        "passed": true
+      },
+      "duration_ks": {
+        "value": 0.08173456079785191,
+        "limit": 0.15,
+        "passed": true
+      },
+      "normalized_duration_wasserstein": {
+        "value": 0.25857283847022533,
+        "limit": 0.25,
+        "passed": false
+      },
+      "event_count_tv": {
+        "value": 0.4746919831223629,
+        "limit": 0.1,
+        "passed": false
+      },
+      "activity_tv": {
+        "value": 0.16181628508955062,
+        "limit": 0.1,
+        "passed": false
+      },
+      "transition_tv": {
+        "value": 0.3418995021569254,
+        "limit": 0.15,
+        "passed": false
+      },
+      "variant_tv": {
+        "value": 0.6796666666666665,
+        "limit": 0.25,
+        "passed": false
+      },
+      "initial_activity_tv": {
+        "value": 0.0003333333333333335,
+        "limit": 0.05,
+        "passed": true
+      },
+      "final_activity_tv": {
+        "value": 0.008333333333333335,
+        "limit": 0.08,
+        "passed": true
+      },
+      "repetition_rate_absolute_error": {
+        "value": 0.025581511315688525,
+        "limit": 0.05,
+        "passed": true
+      },
+      "forced_truncation_rate": {
+        "value": 0.0,
+        "limit": 0.0,
+        "passed": true
+      }
+    },
+    "all_criteria_met": false,
+    "scenario": {
+      "type": "baseline",
+      "approved_intervention": null
+    }
+  },
+  "trace_artifacts_verified": true,
+  "legacy_artifacts_verified": true,
+  "stored_trace_acceptance": {
+    "mean_days_relative_error": {
+      "value": 0.28644077200048945,
+      "limit": 0.25,
+      "passed": false
+    },
+    "median_days_relative_error": {
+      "value": 0.014155756029393111,
+      "limit": 0.2,
+      "passed": true
+    },
+    "p90_days_relative_error": {
+      "value": 0.2868444355456517,
+      "limit": 0.3,
+      "passed": true
+    },
+    "p95_days_relative_error": {
+      "value": 0.7701916386056306,
+      "limit": 0.35,
+      "passed": false
+    },
+    "average_events_relative_error": {
+      "value": 0.11436382045929011,
+      "limit": 0.15,
+      "passed": true
+    },
+    "duration_ks": {
+      "value": 0.08015903337169157,
+      "limit": 0.15,
+      "passed": true
+    },
+    "normalized_duration_wasserstein": {
+      "value": 0.32338972143465433,
+      "limit": 0.25,
+      "passed": false
+    },
+    "event_count_tv": {
+      "value": 0.4599494821634062,
+      "limit": 0.1,
+      "passed": false
+    },
+    "activity_tv": {
+      "value": 0.15769907253376853,
+      "limit": 0.1,
+      "passed": false
+    },
+    "transition_tv": {
+      "value": 0.33250217669360993,
+      "limit": 0.15,
+      "passed": false
+    },
+    "variant_tv": {
+      "value": 0.6756000000000001,
+      "limit": 0.25,
+      "passed": false
+    },
+    "initial_activity_tv": {
+      "value": 0.0,
+      "limit": 0.05,
+      "passed": true
+    },
+    "final_activity_tv": {
+      "value": 0.010873417721518975,
+      "limit": 0.08,
+      "passed": true
+    },
+    "repetition_rate_absolute_error": {
+      "value": 0.02471484464902187,
+      "limit": 0.05,
+      "passed": true
+    },
+    "forced_truncation_rate": {
+      "value": 0.0,
+      "limit": 0.0,
+      "passed": true
+    }
+  },
+  "stored_legacy_acceptance": {
+    "mean_days_relative_error": {
+      "value": 0.21627752650904716,
+      "limit": 0.25,
+      "passed": true
+    },
+    "median_days_relative_error": {
+      "value": 0.004847399956095678,
+      "limit": 0.2,
+      "passed": true
+    },
+    "p90_days_relative_error": {
+      "value": 0.20089938337449878,
+      "limit": 0.3,
+      "passed": true
+    },
+    "p95_days_relative_error": {
+      "value": 0.4905470574005972,
+      "limit": 0.35,
+      "passed": false
+    },
+    "average_events_relative_error": {
+      "value": 0.12614419180549302,
+      "limit": 0.15,
+      "passed": true
+    },
+    "duration_ks": {
+      "value": 0.09565864819479428,
+      "limit": 0.15,
+      "passed": true
+    },
+    "normalized_duration_wasserstein": {
+      "value": 0.25238624047458735,
+      "limit": 0.25,
+      "passed": false
+    },
+    "event_count_tv": {
+      "value": 0.4413790931989924,
+      "limit": 0.1,
+      "passed": false
+    },
+    "activity_tv": {
+      "value": 0.16263249430291365,
+      "limit": 0.1,
+      "passed": false
+    },
+    "transition_tv": {
+      "value": 0.33991239989658223,
+      "limit": 0.15,
+      "passed": false
+    },
+    "variant_tv": {
+      "value": 0.6825584802686817,
+      "limit": 0.25,
+      "passed": false
+    },
+    "initial_activity_tv": {
+      "value": 0.0002499999999999918,
+      "limit": 0.05,
+      "passed": true
+    },
+    "final_activity_tv": {
+      "value": 0.010484172963895875,
+      "limit": 0.08,
+      "passed": true
+    },
+    "repetition_rate_absolute_error": {
+      "value": 0.0160782535684299,
+      "limit": 0.05,
+      "passed": true
+    },
+    "forced_truncation_rate": {
+      "value": 0.0,
+      "limit": 0.0,
+      "passed": true
+    }
+  },
+  "trace_assumptions": [
+    "Sample complete training histories uniformly by case, with replacement; template counts preserve empirical mass.",
+    "Paths and gap vectors stay together; no independent activity-time or causal resource model is inferred.",
+    "Only observed training paths and gap vectors can be generated; unseen behavior is not modeled.",
+    "Each final event is an observed boundary, not verified business completion.",
+    "Gaps are recorded elapsed times, not service time, queue waits or employee work.",
+    "No arrivals, concurrency, resource capacity, calendar changes or intervention effects are modeled.",
+    "Illustrative UTC origin is 2000-01-01; zero gaps, repeated activities and long tails are retained.",
+    "Temporal drift and maturity/endpoint exclusions may limit transfer to later declarations."
+  ],
+  "data_policy": {
+    "dataset_identifier": "DomesticDeclarations.xes",
+    "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+    "raw_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+    "ml_audit_sha256": "3f43d8628b1aa026582ac8f5874de1f8a042132a36f334da72aba56f4e263758",
+    "ml_split_summary_sha256": "fe85f3e4522c76d59f3950f8fd18e345bb19b49fadba1bc05f76f7edfc1745b9",
+    "permitted_id_sha256": "ca0d23fedacd012054de440fd8ba48d68e9d718a07a2d49660c52d7ba8ed20d6",
+    "permitted_cases": 5951,
+    "permitted_events": 31089,
+    "policy": "Only frozen ML train (including known positives); no ML test/validation histories used",
+    "ml_validation_start": "2018-06-27T09:27:50+00:00",
+    "split_membership_sha256": "2ee97bdefe25150936c83d403775440f93ba5676c8425348d9f2906a7195bc4d",
+    "limitations": [
+      "Restricted mature ML-training population, not full-log representativeness.",
+      "No single-event cases in this permitted population.",
+      "Simulation holdout independent of simulator fitting, not independent of previous ML development.",
+      "Endpoint purging introduces selection bias; excluded cases remain in the split audit."
+    ]
+  },
+  "evidence_package_id": "42c90660b769e2d357c1cf029f7157fdb919468b3d05d119aa84cd8a1baf914d",
+  "unavailable_evidence": [],
+  "actual_process_findings": [
+    {
+      "evidence_id": "EV-b710dc6aea58f006bea6",
+      "kind": "historical_summary",
+      "facts": {
+        "total_cases": 10500,
+        "total_events": 56437,
+        "cases_with_repeated_activities": 1019,
+        "duration_days": {
+          "count": 10500.0,
+          "mean": 11.525721979717813,
+          "std": 17.02056573180521,
+          "min": 0.0,
+          "5%": 2.3537754629629632,
+          "25%": 5.817022569444445,
+          "50%": 7.330289351851851,
+          "75%": 12.241634837962962,
+          "90%": 20.120839120370373,
+          "95%": 29.20535358796295,
+          "99%": 76.29458449074089,
+          "max": 469.23631944444446
+        }
+      }
+    },
+    {
+      "evidence_id": "EV-c060420ae0852ebb0df9",
+      "kind": "repetition",
+      "facts": {
+        "activity": "Declaration SUBMITTED by EMPLOYEE",
+        "cases": 1019,
+        "excess_occurrences": 1166,
+        "cohort_cases": 10500
+      }
+    },
+    {
+      "evidence_id": "EV-93dfddd6e8e2465dd37b",
+      "kind": "repetition",
+      "facts": {
+        "activity": "Declaration APPROVED by ADMINISTRATION",
+        "cases": 210,
+        "excess_occurrences": 219,
+        "cohort_cases": 10500
+      }
+    },
+    {
+      "evidence_id": "EV-b614e2cbd165cbee866a",
+      "kind": "repetition",
+      "facts": {
+        "activity": "Declaration REJECTED by EMPLOYEE",
+        "cases": 139,
+        "excess_occurrences": 153,
+        "cohort_cases": 10500
+      }
+    },
+    {
+      "evidence_id": "EV-f1ec96a3b8a5e3150c3f",
+      "kind": "observed_gap",
+      "facts": {
+        "source": "Declaration FINAL_APPROVED by SUPERVISOR",
+        "target": "Request Payment",
+        "frequency": 10038,
+        "case_count": 10038,
+        "median_hours": 27.428055555555556,
+        "mean_hours": 75.90988731708397,
+        "p90_hours": 167.38491666666675,
+        "p95_hours": 265.3009444444442,
+        "max_hours": 5632.320277777778,
+        "zero_gap_occurrences": 10
+      }
+    },
+    {
+      "evidence_id": "EV-f6b680aaa7c247a6a99f",
+      "kind": "observed_gap",
+      "facts": {
+        "source": "Request Payment",
+        "target": "Payment Handled",
+        "frequency": 10037,
+        "case_count": 10037,
+        "median_hours": 77.7713888888889,
+        "mean_hours": 85.79023061893217,
+        "p90_hours": 117.90355555555556,
+        "p95_hours": 146.3252222222222,
+        "max_hours": 1491.4830555555557,
+        "zero_gap_occurrences": 0
+      }
+    },
+    {
+      "evidence_id": "EV-4973b3d37584a4570421",
+      "kind": "observed_gap",
+      "facts": {
+        "source": "Declaration SUBMITTED by EMPLOYEE",
+        "target": "Declaration APPROVED by ADMINISTRATION",
+        "frequency": 8202,
+        "case_count": 7983,
+        "median_hours": 0.010277777777778,
+        "mean_hours": 27.737221206209867,
+        "p90_hours": 0.393611111111113,
+        "p95_hours": 67.8385833333333,
+        "max_hours": 6781.981388888889,
+        "zero_gap_occurrences": 0
+      }
+    }
+  ],
+  "executed_seeds": [
+    29001,
+    29002,
+    29003
+  ]
+}

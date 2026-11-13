@@ -1,0 +1,171 @@
+# SmartBPM user guide
+
+This guide walks through every page of the app: **5 sidebar pages with 12 sections**. It assumes the setup in
+[README.md](../README.md) is done: dataset prepared and models present.
+
+## Start the app
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
+```
+
+Open **http://localhost:8501**. Stop the app with `Ctrl+C`. To start it hidden with a health check, run
+`.\scripts\start_localhost.ps1`. If 8501 is busy it uses the next free port and prints it.
+
+The AI generation step needs `GROQ_API_KEY` in the same terminal before starting:
+`$env:GROQ_API_KEY = Read-Host -MaskInput` (PowerShell 7). Everything else works without a key.
+
+## Shared controls (sidebar)
+
+- **Explore**: the 5 pages. **Section**: the sections of the selected page.
+- **Filter declarations → Advanced filters**: activity, resource, case start date (UTC) and observed elapsed days.
+  - A filter selects **complete declarations**: all events of every matching case stay included.
+  - The selections combine with OR inside one filter and AND across filters.
+  - **Reset filters** restores everything.
+- Filters change the historical views only (Overview, Process Discovery, Process performance). The model,
+  recommendation and simulation populations are frozen and do not follow the filters.
+- With no filters, the header reads *FULL DATASET · Domestic Declarations · 10,500 cases · 56,437 events · 17 activities*.
+
+## Page 1: Overview
+
+### Overview
+- **Shows:** four cards: Matching declarations **10,500**, Recorded events **56,437**, Activity types **17**,
+  Median elapsed days **7.33**.
+- **Charts:** *Case elapsed duration* and *Events per case*, followed by a percentile table.
+- **Try:** drag on a chart to zoom and double-click to reset. Open *What should I investigate?*.
+- **Read it as:** elapsed days run from the first to the last recorded event, including waiting. They are not active
+  work time.
+
+## Page 2: Process Discovery
+
+### Process map
+- **Process Intelligence Workspace** with three tabs: *Process map & transitions*, *Variant performance* and
+  *Repetition & duration*.
+- **Metrics:** Observed transitions 45,937, Distinct relationships 39, Observed variants 99.
+- **Try:**
+  - Switch **Map detail** between *Main Process* and *Detailed Process*.
+  - Change **Reading direction**.
+  - Pick an activity in **Inspect an activity** to see its incoming and outgoing relationships.
+  - In *Variant performance*, use **Inspect a variant** and **Compare variant duration distributions**.
+- **Exports:** displayed transitions, all cohort transitions, variant performance, repetition group statistics and
+  case repetition flags (CSV).
+- **Read it as:** arrows are observed directly-follows pairs, not causal dependencies. Activities hidden from the
+  current map are listed under *Activities outside this view*.
+- **High-delay transitions tab:** ranks transitions by how much recorded waiting they contribute.
+  - **Controls:** **Show top N transitions** (default 10), **Rank by** (*Total delay contribution* or *P95 gap*) and
+    **Minimum occurrences** (default 30).
+  - **Shows:** a bar chart of total recorded delay, and a table with hour units in its headers. The top row is
+    *Request Payment → Payment Handled* at 29.65% of all waiting.
+  - **Scope:** an info box says whether the table covers the full dataset or the current filter.
+  - **Export:** *Export high-delay transitions (CSV)*.
+  - **Read it as:** elapsed time between recorded events, not active work time. A high value shows where cases wait,
+    not why.
+
+### Activities & resources
+- **Shows:** bar charts of *Activity frequency* and *Resource frequency*, each with an *Inspect … counts* table.
+- **Read it as:** bars count events, including repeats. Resources are two broad categories (STAFF MEMBER, SYSTEM),
+  not people.
+
+### Different process paths (Variants & repetition)
+- **Shows:** Observed variants **99** and Cases with repeated activities **1,019**.
+- **Charts:** the ten most common paths (hover for the full sequence) and *Activities repeated within a case*, each
+  with full tables.
+- **Read it as:** repetition is a signal to investigate, not proof of rework or waste.
+
+### Case explorer
+- **Try:**
+  - Type part of an ID in **Search by declaration ID**, or pick one in **Select a declaration**.
+  - Use **Clear search** if nothing matches.
+- **Shows:** Recorded events, Time from first to last event (days), and Reference cases with equal or shorter spans
+  (a percentile), followed by an event timeline chart and the history table.
+- **Exports:** *Download this recorded history* and *Download selected case summary*.
+
+### Case completeness & data quality (Case boundaries)
+- **Shows:** *Starting activities* and *Ending activities* bar charts.
+- **Read it as:** 10,043 cases end at *Payment Handled*. A non-payment ending (for example a rejection) does not by
+  itself mean the case is incomplete.
+
+## Page 3: Performance & Machine Learning
+
+### Process performance (Performance Investigation)
+- **Shows:** Mean observed days **11.53**, Cases repeating activities **9.7%** and Observed variants **99**.
+- **Tabs:** *Longer cases*, *Repeated activities*, *Alternative paths* and *ML research design*.
+- **Exports:** *Export investigated variants* and *Export candidate comparison*.
+- The *ML research design* tab is anchored to the full dataset and ignores the filters, as its notice says.
+
+### Predictive Analytics
+- **Shows:** Training cases **5,783**, Validation cases **1,752**, Preferred model **Forest**, Validation average
+  precision **0.484**.
+- **Tabs:** *Model comparison*, *Validation evaluation*, *Case prediction explorer*, *Decision threshold explorer*,
+  *Explainable AI* and *Research interpretation*.
+- **Try:**
+  - Choose a model in **Inspect model** and move the **Probability decision threshold** slider. Precision, recall
+    and F1 update; at the default the forest shows 0.382 / 0.718 / 0.498.
+  - Pick a case in **Choose a validation case** to see its predicted risk and its actual historical outcome.
+  - In *Explainable AI*, switch **Explanation view** between *Global explanations*, *Local explanations* and
+    *Analytical evidence*.
+- **Read it as:** these are saved **historical validation** results. The 2,001-case test set is locked, and nothing
+  on this page trains a model or makes live predictions.
+
+### Model data & methodology (ML Preparation)
+- **Shows:** Unresolved eligible cases **9,536**, Research threshold days **11.105428240741**, Already over
+  threshold **333**, followed by three preparation tables.
+- These are labels and dataset statistics, not predictions.
+
+## Page 4: AI Recommendations
+
+### AI Recommendations
+- **Shows:** saved-proposal counters (currently Saved proposals 1, Approved 1).
+- **Without a key** an info box says *Groq is not yet configured*. Saved reviews remain fully usable.
+
+**Workflow:**
+1. **Choose evidence.** Pick **Process analysis scope** (and **Scope activity** if asked). Optionally tick
+   **Include verified global ML and XAI evidence**. Click **Load verified evidence**.
+2. **Check the evidence.** Inspect the facts, methods, fingerprints and limitations. Adjust **Evidence supplied to
+   the analyst**.
+3. **Optional RAG.** Tick **Ground recommendations with documented process knowledge (RAG)** and review the
+   retrieved sources.
+4. **Generate.** Click **Generate recommendations**; this needs a key. Unchanged inputs reuse the saved result with
+   no new request.
+5. **Review.** In the proposal's expander, choose a **Review decision**, write notes, tick *I reviewed the evidence…*
+   and click **Save review**. The *Review history* expander keeps every decision.
+6. **Simulate.** **Continue to Simulation & Comparison** opens the scenario page.
+
+**Exports:** approved intervention specifications and approved real-model recommendations.
+**Show archived MOCK test fixtures** reveals labelled test data; it is hidden by default.
+
+Only **repetition** recommendations can run in Scenario Comparison today. Observed-gap recommendations can be
+approved but are **backend-only until Day 2**.
+
+## Page 5: Simulation & Comparison
+
+### Process Simulation
+- **Baseline method** defaults to **Complete-history baseline**. **Legacy (for comparison only)** shows the old
+  transition model and its frozen results.
+- **Shows** (prepared run):
+  - Synthetic cases / replication 2,000
+  - Simulated mean span 10.435, median 7.079, P90 17.109 and P95 26.652 days
+  - Average events / case 4.882
+- **Tabs:** *Duration*, *Event counts*, *Activities*, *Transitions*, *Variants* and *Repetition and endpoints*.
+  Each compares historical and simulated data.
+- **Try:** change Synthetic cases, Seed or Replications and click **Run baseline simulation**. Switch **Results
+  displayed**. Pick a **Synthetic case**.
+- **Exports:** the synthetic event log (CSV), the summary and validation (JSON), and the model configuration (JSON).
+- **Read it as:** a warning says some tolerances are not met. That is the honest validation result, not a bug.
+
+### Scenario Comparison
+- **Try:** choose an **Approved recommendation** and an **Approved scenario name**, then click
+  **Run baseline and approved scenario**. The run takes several seconds.
+- **Shows:** baseline vs scenario KPIs side by side, with the exact (closed-form) value next to the Monte Carlo
+  estimate. Charts and JSON/CSV exports follow.
+- **Read it as:** this is retrospective sensitivity. Differences come from sampling a different mix of historical
+  cases, not from time saved inside a case.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| "Cannot load the analytical dataset" | Run `scripts/inspect_dataset.py` and `scripts/run_day2.py` (see README) |
+| Predictive / Simulation page asks to run a script | Model or simulation artifacts are missing; run the command it shows |
+| "Groq is not yet configured" | Set `GROQ_API_KEY` in the terminal **before** starting Streamlit; generation is optional |
+| Port 8501 busy | Stop the other server, or use `.\scripts\start_localhost.ps1`, which picks the next free port |

@@ -1,0 +1,7 @@
+{
+  "url": "http://localhost:8510",
+  "checks": {},
+  "pages": {},
+  "passed": false,
+  "failure_type": "ConnectionClosedError"
+}

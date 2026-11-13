@@ -122,3 +122,85 @@ def repetition_performance(cases, repeated):
                      "p90_days": float(durations.quantile(.9)) if len(durations) else None,
                      "p95_days": float(durations.quantile(.95)) if len(durations) else None})
     return labeled, pd.DataFrame(rows)
+
+
+# --- High-delay transitions -------------------------------------------------------------------------------------
+TRANSITION_ARROW = " → "
+HIGH_DELAY_RANKINGS = {"total": "total_delay_hours", "p95": "p95_hours"}
+HIGH_DELAY_MIN_FREQUENCY = 30
+HIGH_DELAY_COLUMNS = ["rank", "transition", "source", "target", "frequency", "case_count", "mean_hours",
+                      "median_hours", "p95_hours", "total_delay_hours", "delay_share_pct"]
+HIGH_DELAY_DEFINITION = (
+    "For each directly-follows transition A → B within a case, gap = timestamp(B) − timestamp(A) in hours. "
+    "This is elapsed time between recorded events, not active processing time (the log has no start timestamps). "
+    "Total delay contribution = sum of all gaps on the transition; its share is relative to the sum of gaps over "
+    "all transitions in the same cohort, including transitions hidden by the minimum-frequency filter.")
+
+
+def transition_label(source, target):
+    """Display/reference label 'A → B' used by the UI, the evidence package and the gap-engine mapping."""
+    for name in (source, target):
+        if not isinstance(name, str) or not name.strip() or TRANSITION_ARROW.strip() in name:
+            raise ValueError("Transition activities must be nonblank strings without the arrow character")
+    return f"{source}{TRANSITION_ARROW}{target}"
+
+
+def parse_transition_label(label):
+    """Inverse of transition_label: 'A → B' -> ('A', 'B')."""
+    if not isinstance(label, str):
+        raise ValueError("Transition label must be a string")
+    parts = label.split(TRANSITION_ARROW)
+    if len(parts) != 2 or not all(part.strip() for part in parts) or any(TRANSITION_ARROW.strip() in part for part in parts):
+        raise ValueError(f"Not an 'A{TRANSITION_ARROW}B' transition label: {label!r}")
+    return parts[0], parts[1]
+
+
+def gap_engine_reference(label):
+    """Map a high-delay label onto the observed-gap scaling engine's edge identity.
+
+    simulation.gap_scenario identifies one directly-follows edge by `source_activity`/`target_activity`
+    (the `source`/`target` facts of an observed_gap evidence item); this only renames the parsed parts.
+    """
+    source, target = parse_transition_label(label)
+    return {"source_activity": source, "target_activity": target}
+
+
+def high_delay_transitions(transitions, *, rank_by="total", min_frequency=HIGH_DELAY_MIN_FREQUENCY, top_n=None):
+    """Rank directly-follows transitions by how much recorded waiting they contribute.
+
+    Input is the output of discover_transitions (same extraction, no second adjacency computation).
+    Per transition: frequency (occurrences), distinct cases, mean/median/p95 gap hours (pandas linear
+    quantile), total delay = sum of gaps in hours (mean × occurrences of the same gap set) and its share
+    of all recorded waiting in the cohort.
+
+    Gaps are elapsed time between recorded events, NOT active processing time: the log has completion
+    timestamps only. A high value shows where cases wait, not why; no bottleneck cause is inferred.
+
+    rank_by: "total" (default) or "p95". Ties: (for p95: total delay, then) frequency, descending; then
+    source and target names, ascending.
+    min_frequency: hide transitions with fewer occurrences (default 30) so sparse edges do not dominate p95.
+    The share denominator still counts every transition. top_n: keep the first N after ranking.
+    """
+    if rank_by not in HIGH_DELAY_RANKINGS:
+        raise ValueError(f"rank_by must be one of {sorted(HIGH_DELAY_RANKINGS)}")
+    for name, value in (("min_frequency", min_frequency), ("top_n", top_n)):
+        if value is not None and (type(value) is not int or value < 1):
+            raise ValueError(f"{name} must be a positive integer")
+    if min_frequency is None:
+        raise ValueError("min_frequency must be a positive integer")
+    if transitions.empty:
+        return pd.DataFrame(columns=HIGH_DELAY_COLUMNS)
+    table = transitions[["source", "target", "frequency", "case_count", "mean_hours", "median_hours", "p95_hours"]].copy()
+    table["frequency"] = table.frequency.astype(int)
+    table["case_count"] = table.case_count.astype(int)
+    table["total_delay_hours"] = table.mean_hours * table.frequency
+    overall = float(table.total_delay_hours.sum())
+    table["delay_share_pct"] = 100 * table.total_delay_hours / overall if overall > 0 else 0.0
+    table = table.loc[table.frequency.ge(min_frequency)]
+    order = (["total_delay_hours"] if rank_by == "total" else ["p95_hours", "total_delay_hours"]) + ["frequency"]
+    table = table.sort_values(order + ["source", "target"], ascending=[False] * len(order) + [True, True], kind="stable")
+    if top_n is not None:
+        table = table.head(top_n)
+    table.insert(0, "transition", [transition_label(s, t) for s, t in zip(table.source, table.target)])
+    table.insert(0, "rank", range(1, len(table) + 1))
+    return table[HIGH_DELAY_COLUMNS].reset_index(drop=True)

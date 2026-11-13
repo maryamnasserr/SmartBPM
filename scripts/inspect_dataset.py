@@ -8,6 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from smartbpm.dataset import profile_dataset
+from smartbpm.io_utils import portable_path
 
 
 def main():
@@ -20,6 +21,7 @@ def main():
         if args.output.resolve() == args.dataset.resolve():
             raise ValueError("Report output must differ from the source dataset")
         report = profile_dataset(args.dataset)
+        report["source"] = portable_path(args.dataset, ROOT)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     except (OSError, ValueError, TypeError) as exc:

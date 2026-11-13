@@ -1,0 +1,23 @@
+{
+  "selection_id": "SEL-A-payment-end",
+  "arm": "groq_only",
+  "request_key": "7747639cecfb07fd1fd9bf4497ac96dccf14d77085b8b644dcd9c9f84fff799e",
+  "evidence_ids": [
+    "EV-b710dc6aea58f006bea6",
+    "EV-f6b680aaa7c247a6a99f"
+  ],
+  "passages": [],
+  "call_number": 1,
+  "status": "invalid_output",
+  "validation_error": "Model output failed validation. No recommendations saved. Review the evidence and explicitly try again.",
+  "raw_response": {
+    "content": "{\"abstention_reason\":\"\",\"recommendations\":[{\"title\":\"Reduce waiting between Request Payment and Payment Handled\",\"suggested_change\":\"Apply a proportional shortening of the recorded elapsed gap on the transition from Request Payment to Payment Handled, targeting a 20% reduction in observed waiting time.\",\"affected_activities\":[\"Request Payment\",\"Payment Handled\"],\"target_activity\":\"Payment Handled\",\"intervention_type\":\"observed_gap_scale_adjustment\",\"parameter\":\"observed_gap_hours\",\"expected_direction\":\"Hypothesized reduction in observed case duration; not evaluated\",\"expected_mechanism\":\"By scaling down the recorded elapsed time between Request Payment and Payment Handled, the overall case duration metric would reflect a shorter waiting period, potentially indicating improved process flow.\",\"proposed_scenarios\":[{\"name\":\"conservative\",\"relative_change\":-0.2},{\"name\":\"moderate\",\"relative_change\":-0.35}],\"assumptions\":[\"The observed gap reflects a consistent waiting period that can be proportionally reduced without violating regulatory or approval controls.\",\"The reduction is feasible within current system capabilities and does not require additional staffing or process redesign.\",\"The change will be validated by process owners before implementation.\",\"The proportional scaling is applied uniformly across all cases for this transition.\"],\"risks\":[\"Potential misalignment with actual service times if the gap includes non-service activities.\",\"Risk of underestimating required resources if the gap reduction is not supported by operational capacity.\",\"Unintended impact on downstream activities if the timing shift alters workflow dependencies.\",\"Possible audit or compliance concerns if the adjustment is perceived as manipulating recorded times.\"],\"uncertainty\":[\"The causal relationship between gap reduction and overall case duration is not established.\",\"Actual operational impact of scaling observed gaps is unknown.\",\"Effectiveness may vary across case types or volumes.\",\"Data may be censored or incomplete, affecting the accuracy of the observed gap.\"],\"evidence_ids\":[\"EV-f6b680aaa7c247a6a99f\"],\"source_citations\":[{\"source_id\":\"S1\",\"passage_id\":\"EV-f6b680aaa7c247a6a99f\"}]}]}",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1911,
+      "output_tokens": 478
+    }
+  },
+  "transport_error": null,
+  "seconds": 2.5109035999994376
+}

@@ -1,0 +1,82 @@
+{
+  "purpose": "Post-primary descriptive context only; not a new calibrated mechanism or evaluation-driven correction",
+  "source": {
+    "dataset_identifier": "DomesticDeclarations.xes",
+    "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+    "raw_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+    "ml_audit_sha256": "3f43d8628b1aa026582ac8f5874de1f8a042132a36f334da72aba56f4e263758",
+    "ml_split_summary_sha256": "fe85f3e4522c76d59f3950f8fd18e345bb19b49fadba1bc05f76f7edfc1745b9",
+    "permitted_id_sha256": "ca0d23fedacd012054de440fd8ba48d68e9d718a07a2d49660c52d7ba8ed20d6",
+    "permitted_cases": 5951,
+    "permitted_events": 31089,
+    "policy": "Only frozen ML train (including known positives); no ML test/validation histories used",
+    "ml_validation_start": "2018-06-27T09:27:50+00:00",
+    "split_membership_sha256": "2ee97bdefe25150936c83d403775440f93ba5676c8425348d9f2906a7195bc4d",
+    "limitations": [
+      "Restricted mature ML-training population, not full-log representativeness.",
+      "No single-event cases in this permitted population.",
+      "Simulation holdout independent of simulator fitting, not independent of previous ML development.",
+      "Endpoint purging introduces selection bias; excluded cases remain in the split audit."
+    ]
+  },
+  "code_sha256": "96d9776e86c83a1d0427a43f98979b8daf825a187b44a8c1382ebf5a37cc4d90",
+  "partitions": {
+    "train": {
+      "target": "Declaration SUBMITTED by EMPLOYEE",
+      "repeated_cases": 250,
+      "repeat_occurrences": 270,
+      "immediate_predecessor_counts": {
+        "Declaration REJECTED by MISSING": 61,
+        "Declaration REJECTED by EMPLOYEE": 208,
+        "Declaration REJECTED by PRE_APPROVER": 1
+      },
+      "immediate_successor_counts": {
+        "Declaration APPROVED by ADMINISTRATION": 89,
+        "Declaration REJECTED by ADMINISTRATION": 4,
+        "Declaration FINAL_APPROVED by SUPERVISOR": 74,
+        "Declaration APPROVED by PRE_APPROVER": 88,
+        "Declaration REJECTED by PRE_APPROVER": 6,
+        "Declaration REJECTED by SUPERVISOR": 8,
+        "Declaration REJECTED by EMPLOYEE": 1
+      },
+      "terminal_repeat_occurrences": 0,
+      "predecessor_to_repeat_elapsed": {
+        "mean_hours": 94.94391049382715,
+        "median_hours": 3.8144444444444443,
+        "p95_hours": 448.6874027777772
+      },
+      "previous_target_to_repeat_elapsed": {
+        "mean_hours": 260.78085596707814,
+        "median_hours": 98.37583333333333,
+        "p95_hours": 954.8317916666666
+      },
+      "interpretation": "Observed elapsed intervals only; no causal delay, service time or time-saving effect identified."
+    },
+    "validation": {
+      "target": "Declaration SUBMITTED by EMPLOYEE",
+      "repeated_cases": 47,
+      "repeat_occurrences": 56,
+      "immediate_predecessor_counts": {
+        "Declaration REJECTED by EMPLOYEE": 55,
+        "Declaration REJECTED by ADMINISTRATION": 1
+      },
+      "immediate_successor_counts": {
+        "Declaration APPROVED by ADMINISTRATION": 50,
+        "Declaration REJECTED by ADMINISTRATION": 5,
+        "Declaration REJECTED by EMPLOYEE": 1
+      },
+      "terminal_repeat_occurrences": 0,
+      "predecessor_to_repeat_elapsed": {
+        "mean_hours": 29.0503869047619,
+        "median_hours": 2.017361111111111,
+        "p95_hours": 141.75340277777778
+      },
+      "previous_target_to_repeat_elapsed": {
+        "mean_hours": 83.87729662698413,
+        "median_hours": 50.82694444444444,
+        "p95_hours": 256.36645833333336
+      },
+      "interpretation": "Observed elapsed intervals only; no causal delay, service time or time-saving effect identified."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "design_sha256": "ee97ddffc3397d4ab09f71c69ad13da5551d1bcc42b2c4b1e1a27b941d565b16",
+  "criteria_sha256": "95bd135d8c84a0df0408f36ade26501aae0ef878213b5cdcc4a450c971263b29",
+  "original_model_id": "8fd6f3c4588f643a3054aabebaffb71ab76aaa07c3f10aff6ed064e356832a45",
+  "recent_model_id": "23ae9fe782990d8d9fc9712e1a0ab93c0f22bb4982e1fdb8524bad6ddf7d3024",
+  "recent_cases": 1636,
+  "recent_cutoff": "2017-10-16T10:08:16+00:00",
+  "calibration_end": "2018-03-08T09:23:25+00:00",
+  "evaluation_start": "2018-03-08T11:45:38+00:00",
+  "evaluation_previously_examined": true,
+  "calibration_membership_sha256": "aa669571ff15baff44d60ab1db433efe6b576c23b81460ca92917075979305ff"
+}

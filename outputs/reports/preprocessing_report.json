@@ -38,7 +38,7 @@
   ],
   "source_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
   "output_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
-  "output_file": "C:\\Users\\Maryam Nasser\\Desktop\\SmartBPM\\data\\processed\\domestic_declarations_cleaned.parquet",
+  "output_file": "data/processed/domestic_declarations_cleaned.parquet",
   "parquet_roundtrip_verified": true,
   "cleaning_required": false,
   "ordering_note": "Chronological analytical ordering is a representation change; original order remains recoverable from _source_order.",

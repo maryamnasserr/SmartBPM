@@ -208,3 +208,11 @@ def test_static_exports_are_optional_and_subfolder_scoped(small_xes,tmp_path):
     assert all(name.startswith('figures/') for name in summary['charts'])
     assert len(list((reports/'figures').glob('*.png')))==7
     assert not list(reports.glob('*.png'))
+
+
+def test_provenance_output_path_is_repo_relative_when_root_given(small_xes, tmp_path):
+    processed, reports = tmp_path / "data" / "processed", tmp_path / "outputs" / "reports"
+    _, preprocessing, _ = run_day2(small_xes, processed, reports, export_figures=False, root=tmp_path)
+    assert preprocessing["output_file"] == "data/processed/domestic_declarations_cleaned.parquet"
+    saved = json.loads((reports / "preprocessing_report.json").read_text(encoding="utf-8"))
+    assert saved["output_file"] == "data/processed/domestic_declarations_cleaned.parquet"

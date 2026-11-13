@@ -132,7 +132,8 @@ def test_ui_all_edges_activity_inspection_and_empty_display():
     if not (ROOT/'data/processed/domestic_declarations_cleaned.parquet').exists():
         pytest.skip('Local dataset unavailable')
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
-    app.sidebar.radio[0].set_value('Process Mining').run()
+    app.sidebar.radio[0].set_value('Process Discovery').run()
+    app.sidebar.radio[1].set_value('Process Mining').run()
     assert not app.exception
     assert len(app.get('echarts_chart'))==1
     assert app.number_input(key='map_limit').value==7

@@ -4,13 +4,14 @@ import re
 
 from jsonschema import Draft202012Validator
 
-from smartbpm.recommendation_evidence import canonical, validate_package
+from smartbpm.io_utils import canonical, reject_duplicate_keys
+from smartbpm.recommendation_evidence import validate_package
 from smartbpm.recommendation_llm import output_schema
 
-INTERVENTIONS = {
-    'repeat_probability_adjustment': ('repeated_activity_probability', 'repetition'),
-    'observed_gap_scale_adjustment': ('observed_gap_hours', 'observed_gap'),
-}
+from smartbpm.interventions_catalog import CATALOGUE
+
+# Derived from the executable catalogue: type -> (parameter, required evidence kind).
+INTERVENTIONS = {name: (item['parameter'], item['evidence_kind']) for name, item in CATALOGUE.items()}
 DIRECTION = 'Hypothesized reduction in observed case duration; not evaluated'
 
 
@@ -21,13 +22,7 @@ class RecommendationError(ValueError):
 def parse_output(text):
     if not isinstance(text, str) or len(text) > 50_000:
         raise RecommendationError('Output is missing or too large')
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise RecommendationError('Duplicate JSON key')
-            result[key] = value
-        return result
+    pairs = reject_duplicate_keys(RecommendationError('Duplicate JSON key'))
     try:
         value = json.loads(text, object_pairs_hook=pairs,
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
@@ -39,9 +34,28 @@ def parse_output(text):
     return value
 
 
-def validate_output(text, package, maximum=1):
+def _is_proposed_finding(rec, item):
+    """True when `item` is exactly the finding the proposal changes: same gap transition, or same repeated activity."""
+    kind = INTERVENTIONS[rec['intervention_type']][1]
+    facts, affected = item['facts'], set(rec['affected_activities'])
+    if item['kind'] != kind:
+        return False
+    if kind == 'observed_gap':
+        return {facts.get('source'), facts.get('target')} == affected and facts.get('target') == rec['target_activity']
+    return affected == {facts.get('activity')} and facts.get('activity') == rec['target_activity']
+
+
+def validate_output(text, package, maximum=1, *, rag=None):
     validate_package(package)
     output = parse_output(text)
+    from smartbpm.rag_knowledge import KnowledgeError
+    from smartbpm.rag_validation import validate_context, validate_citations
+    try:
+        if rag is not None:
+            validate_context(rag, package['package_id'], require_passages=True)
+        validate_citations(output, rag)
+    except KnowledgeError as exc:
+        raise RecommendationError(str(exc)) from None
     if not 1 <= maximum <= 3 or len(output['recommendations']) > maximum:
         raise RecommendationError('Suggestion count exceeds requested limit')
     if bool(output['recommendations']) == bool(output['abstention_reason'].strip()):
@@ -52,6 +66,10 @@ def validate_output(text, package, maximum=1):
         if not set(rec['evidence_ids']) <= evidence.keys():
             raise RecommendationError('Nonexistent evidence reference')
         cited = [evidence[eid] for eid in rec['evidence_ids']]
+        # The proposed transition/activity must be a selected finding it cites, never context-only data such as the
+        # high-delay table (pilot v2.1: SEL-B proposed Request Payment -> Payment Handled citing another gap).
+        if not any(_is_proposed_finding(rec, e) for e in cited):
+            raise RecommendationError('Proposed transition or activity is not the selected finding it cites')
         activities = set().union(*(set(e['activities']) for e in cited))
         if not set(rec['affected_activities']) <= activities or rec['target_activity'] not in rec['affected_activities']:
             raise RecommendationError('Activity not supported by cited historical evidence')

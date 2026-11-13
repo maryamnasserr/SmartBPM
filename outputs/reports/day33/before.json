@@ -1,0 +1,26 @@
+{
+  "protected": {
+    "data/raw/DomesticDeclarations.xes": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+    "data/processed/domestic_declarations_cleaned.parquet": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+    "data/processed/domestic_declarations_ml_audit.parquet": "3f43d8628b1aa026582ac8f5874de1f8a042132a36f334da72aba56f4e263758",
+    "data/processed/domestic_declarations_ml_ready.parquet": "7d6839bacf3376569eb3e94ffc5979d33d4c350875f80887dd76f0fd3437e716",
+    "outputs/models/day11_12/feature_schema.json": "680b2463a484f2ab34aa52d0c46816f211259266e7d64ccbb8dffa4536bdca7a",
+    "outputs/models/day11_12/manifest.json": "bba4a07e203856962a73cc8838281e716138f9a09d819f3d74dcdd0c2862fb4c",
+    "outputs/models/day11_12/models.joblib": "b36200a6dc3862651ffdf65a54de3b6cb0b4f9f635581180ca6a598de7abfd11",
+    "outputs/models/day11_12/permutation_importance.csv": "ecc2fe9195e68bc981374ac8f2093c224c8ff2b53223db7b1b9d3bdf012b6a04",
+    "outputs/models/day11_12/selected_model.joblib": "0b81d32320be97af85525352f10ced549d970508cdb605954701e3f0b4ba1ba1",
+    "outputs/models/day11_12/training_background.parquet": "d3d72bf97ada60ae0fbc61dcf9a8c11208845b609c0a232505912ed9d03d1907",
+    "outputs/models/day11_12/validation_predictions.parquet": "e2eb5517b61632ebfd83d07ef0da0093d62f082e525b00102338f2088aab3115",
+    "outputs/models/day11_12/validation_report.json": "bf624daae7048b5e806fd55fcebe46bdbb32d5672356a31d67d5112804a6bf22",
+    "outputs/models/day9_10/elapsed_explanation.csv": "7886ea3ce6315a0397cfc1e1d6a6e8851bd119e48a110ebc02cfe49fe48e9151",
+    "outputs/models/day9_10/logistic_explanation.csv": "f3cbd2d752d6154ec7040c5761309b9e83c9e5f68d650f9996a3ee8ed7bf4ead",
+    "outputs/models/day9_10/manifest.json": "600e1b1c396dcd6b5487501f8140b10725fd662734bbb9fb32ed17ebac6ab916",
+    "outputs/models/day9_10/models.joblib": "adef281fcf9da32d63b0bddbe745fe31ca687e614546c39b67c57e381ae32769",
+    "outputs/models/day9_10/prevalence_explanation.csv": "b7124381e8f458a22738e99be35b7cb73edcd6e7f455371f1d2e7dde51b89acf",
+    "outputs/models/day9_10/tree_explanation.csv": "f30b1ac3502e815616c303031a065dce2b9eaaa81069fc91fc79180bb89ab7d2",
+    "outputs/models/day9_10/validation_predictions.parquet": "356936e7d0bd9d8a6cbf2ac4bb6b5689abb54bbd9d550d230cf61c192bbca0d9",
+    "outputs/models/day9_10/validation_report.json": "47b546f8e9388e07b83e860ff83678437a59a4871684c547011397f42a9ca3aa"
+  },
+  "recommendations": "4f336d5428e42c3fad7d7872e80224a2649b40503e8b6aead0415182ac2707f7",
+  "reviews": "8dd429e752f9212234a9e38f4dd3347c8569b9a724b927521e29f72fe0fc2e52"
+}

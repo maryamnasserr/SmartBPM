@@ -1,0 +1,62 @@
+[
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/reference_only/ICPM_2020_paper_98.pdf",
+    "bytes": 1079571,
+    "sha256": "65aa2a8dc1d08c6f711d64025191ec2f875ff5f8e9f6321b4763d17b4fd47c9d"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/01_SOURCE_REGISTER.md",
+    "bytes": 2619,
+    "sha256": "23eb97cdafc8a0d9644e9a1345860ac2c600045c689cab56d8646eeb009e75c7"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/02_OFFICIAL_PROCESS_KNOWLEDGE.md",
+    "bytes": 2977,
+    "sha256": "9edf859d874861067c6b9d4d8a97471e23a3ce9680c1d7ce7f5167a88e9883ab"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/03_DATASET_SCOPE_AND_QUALITY.md",
+    "bytes": 1687,
+    "sha256": "e0acd5975d7cd0c119416db610653820ee0ce57bb61f55abf61d354a4150d689"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/04_REPOSITORY_ANALYSIS_MAP.md",
+    "bytes": 2295,
+    "sha256": "3c126ea238325b1ab7a5042e0984737ab931872b2c500d13c36dc529a5fc1b6e"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/05_RESEARCH_PAPER_NOTES.md",
+    "bytes": 2395,
+    "sha256": "d1b94e34918626305208a4aa4ce0a74370a90d5de6dc937b8f10b93406aa90de"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/06_RECOMMENDATION_GUARDRAILS.md",
+    "bytes": 2379,
+    "sha256": "88496c16aec22ac325de59a2bb97229e1e8583ecf5f9b20ee483b49128c3952b"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/07_RAG_IMPLEMENTATION_AND_EVALUATION.md",
+    "bytes": 3621,
+    "sha256": "a84dd9009824a5044e6cb4beb6a48adacbe47f0c83e3620a4f395bf302719222"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/CODEX_START_HERE.md",
+    "bytes": 5215,
+    "sha256": "313068799e4dc6580355dadff9e0343fee369d75b87dc78992546228a178ed79"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/INSTALL_INSTRUCTIONS.md",
+    "bytes": 882,
+    "sha256": "caf03c03103ce41e5f7889a9c030df7dd888ba685f5c619c04cb77e7af5826d0"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/knowledge_records.jsonl",
+    "bytes": 4248,
+    "sha256": "96cc835902da5b7a281fcd2ad9f8a067cced240e06ceadce0dbdba01d87ba305"
+  },
+  {
+    "path": "SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/README.md",
+    "bytes": 3435,
+    "sha256": "85d6ed39879bb447284797966b5be6d97529e28b320493a28af315a51aa0bfb9"
+  }
+]

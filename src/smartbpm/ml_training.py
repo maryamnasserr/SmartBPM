@@ -19,6 +19,7 @@ from sklearn.exceptions import ConvergenceWarning
 from smartbpm.ml_features import FEATURES, feature_matrix, construct_target
 from smartbpm.dashboard import C
 from smartbpm.ml_evaluation import evaluate,tune_threshold,diagnostics
+from smartbpm.io_utils import file_hash as sha256
 
 VERSION='1.0'
 SEED=42
@@ -27,10 +28,6 @@ NAMES={'prevalence':'Training prevalence','elapsed':'Elapsed-time baseline',
        'logistic':'Logistic regression','tree':'Constrained decision tree'}
 CALENDAR=['utc_month','utc_weekday','utc_hour']
 CATEGORIES=['first_activity','second_activity']+CALENDAR
-
-
-def sha256(path):
-    with Path(path).open('rb') as source:return hashlib.file_digest(source,'sha256').hexdigest()
 
 
 def checked_features(frame):
@@ -53,6 +50,34 @@ def checked_features(frame):
             raise ValueError('Activities must be nonblank strings or missing')
         result[name]=result[name].astype(object).where(result[name].notna(),np.nan)
     return result
+
+
+ML_PARTITION_FILES=('domestic_declarations_ml_ready.parquet','domestic_declarations_ml_audit.parquet')
+DEVELOPMENT_SPLITS=frozenset({'train','validation'})
+
+
+def _development_only(filters):
+    for column,op,value in filters or []:
+        if column=='split' and op=='==' and value in DEVELOPMENT_SPLITS:return True
+        if column=='split' and op=='in' and set(value)<=DEVELOPMENT_SPLITS:return True
+    return False
+
+
+def guard_test_rows(read_parquet):
+    """Wrap a read_parquet function: ML partition files may only be read filtered to train/validation."""
+    def guarded(path,*args,**kwargs):
+        if Path(str(path)).name in ML_PARTITION_FILES and not _development_only(kwargs.get('filters')):
+            raise PermissionError(f'Refusing to read {Path(str(path)).name} without a train/validation split filter (locked test)')
+        return read_parquet(path,*args,**kwargs)
+    return guarded
+
+
+class forbid_test_reads:
+    """Context manager: while active, pandas.read_parquet refuses any read that could return locked test rows."""
+    def __enter__(self):
+        self.original=pd.read_parquet;pd.read_parquet=guard_test_rows(self.original);return self
+    def __exit__(self,*exc):
+        pd.read_parquet=self.original;return False
 
 
 def load_development_data(root):

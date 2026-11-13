@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "reviewed_on": "2026-10-28",
+  "source_package": "SmartBPM_RAG_Codex_Starter/",
+  "candidate_jsonl_sha256": "96cc835902da5b7a281fcd2ad9f8a067cced240e06ceadce0dbdba01d87ba305",
+  "sources": [
+    {
+      "source_id": "S1",
+      "title": "IEEE Task Force BPI Challenge 2020 description",
+      "url": "https://www.tf-pm.org/competitions-awards/bpi-challenge/2020",
+      "review_status": "verified_factual_context",
+      "reviewed_on": "2026-10-28",
+      "rights_note": "Only independently written brief factual paraphrases reviewed here. No full text copied, embedded or licensed; general republication permission is not asserted."
+    },
+    {
+      "source_id": "S2",
+      "title": "TU/e Domestic Declarations dataset portal",
+      "url": "https://research.tue.nl/en/datasets/bpi-challenge-2020-domestic-declarations/",
+      "review_status": "excluded_rights_unresolved",
+      "rights_note": "Portal reserves AI/text-mining rights. Dataset DOI resolves separately; dataset license is not assumed to license portal text."
+    },
+    {
+      "source_id": "S3",
+      "title": "BPTLab BPI Challenge 2020 repository",
+      "url": "https://github.com/bptlab/bpi-challenge-2020",
+      "review_status": "excluded_unverified",
+      "rights_note": "Notebook findings and reuse rights not verified. No third-party empirical claims admitted."
+    },
+    {
+      "source_id": "S4",
+      "title": "Following the money, van Bakel et al. (2020)",
+      "url": "https://icpmconference.org/2020/wp-content/uploads/sites/4/2020/10/ICPM_2020_paper_98.pdf",
+      "review_status": "excluded_cross_process",
+      "rights_note": "Local PDF inspected; domestic excluded on page 3. Original PDF retained only; no full-text indexing or general reuse permission asserted."
+    }
+  ],
+  "passage_sha256": {
+    "OFF-001": "35d0d2d9cd9fffaf4ac4a5d66bd4aa6fee653d834044c35733d86aa26b7c1c77",
+    "OFF-002": "fab4c0c7a54355f9dbfa89ce2db902e2ebf35a2e5d8787fee7820ca815d9db24",
+    "OFF-003": "42924e6f6387370689888237bfb66ce06a83205d156374dcc806aa15f2088a8b",
+    "OFF-004": "7b4bfed7c0fe8909a20ef0adeb323a974d2b5e16e4e0d85e47124f6fa5e86366",
+    "OFF-006": "530dcc9f886ae5cf1f19c45c96b1510789821fcd5353a836bda7161b6f74a31f"
+  },
+  "excluded_candidates": {
+    "OFF-005": "Official dataset metadata; portal AI/text-mining rights unresolved. Use calculated local counts instead.",
+    "REP-001": "Unaudited repository index, no verified empirical result.",
+    "REP-002": "Unaudited repository index, no verified empirical result.",
+    "PAP-001": "Verified cross-process scope note; academic context only.",
+    "PAP-002": "Academic methods only; international/permit results do not apply as domestic facts."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baseline_before_accepted": false,
+  "recent_half_candidate_accepted": false,
+  "before_failed_criteria": [
+    "mean_days_relative_error",
+    "p95_days_relative_error",
+    "normalized_duration_wasserstein",
+    "event_count_tv",
+    "activity_tv",
+    "transition_tv",
+    "variant_tv"
+  ],
+  "after_failed_criteria": [
+    "p95_days_relative_error",
+    "event_count_tv",
+    "transition_tv",
+    "variant_tv"
+  ],
+  "new_model_adopted": false,
+  "thresholds_changed": false,
+  "evaluation_tuned": false,
+  "fresh_independent_holdout_claimed": false,
+  "legacy_holdout_reevaluated": false,
+  "structural_invariants_passed": true,
+  "structural_causal_duration_effect_identified": false,
+  "ML_artifacts_verified_not_retrained": true,
+  "ML_test_evaluated": false,
+  "traceability_verified": true,
+  "previous_mixture_numerical_results_unchanged": true,
+  "assumption_contrast_baselines_identical": true,
+  "protected_files_unchanged": true,
+  "reviews_unchanged": true,
+  "generations_unchanged": true,
+  "Groq_requests": 0
+}

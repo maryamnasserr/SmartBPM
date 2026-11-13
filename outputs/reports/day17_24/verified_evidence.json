@@ -1,0 +1,460 @@
+{
+  "schema_version": "1.0",
+  "analysis_version": "13-15.1",
+  "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+  "dataset_identifier": "DomesticDeclarations.xes",
+  "scope": "full_log",
+  "activities": [
+    "Declaration APPROVED by ADMINISTRATION",
+    "Declaration APPROVED by BUDGET OWNER",
+    "Declaration APPROVED by PRE_APPROVER",
+    "Declaration FINAL_APPROVED by SUPERVISOR",
+    "Declaration FOR_APPROVAL by ADMINISTRATION",
+    "Declaration FOR_APPROVAL by PRE_APPROVER",
+    "Declaration FOR_APPROVAL by SUPERVISOR",
+    "Declaration REJECTED by ADMINISTRATION",
+    "Declaration REJECTED by BUDGET OWNER",
+    "Declaration REJECTED by EMPLOYEE",
+    "Declaration REJECTED by MISSING",
+    "Declaration REJECTED by PRE_APPROVER",
+    "Declaration REJECTED by SUPERVISOR",
+    "Declaration SAVED by EMPLOYEE",
+    "Declaration SUBMITTED by EMPLOYEE",
+    "Payment Handled",
+    "Request Payment"
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EV-b710dc6aea58f006bea6",
+      "kind": "historical_summary",
+      "facts": {
+        "total_cases": 10500,
+        "total_events": 56437,
+        "cases_with_repeated_activities": 1019,
+        "duration_days": {
+          "count": 10500.0,
+          "mean": 11.525721979717813,
+          "std": 17.02056573180521,
+          "min": 0.0,
+          "5%": 2.3537754629629632,
+          "25%": 5.817022569444445,
+          "50%": 7.330289351851851,
+          "75%": 12.241634837962962,
+          "90%": 20.120839120370373,
+          "95%": 29.20535358796295,
+          "99%": 76.29458449074089,
+          "max": 469.23631944444446
+        }
+      },
+      "activities": [],
+      "method": "prepare_dashboard: one observed duration per case",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-c060420ae0852ebb0df9",
+      "kind": "repetition",
+      "facts": {
+        "activity": "Declaration SUBMITTED by EMPLOYEE",
+        "cases": 1019,
+        "excess_occurrences": 1166,
+        "cohort_cases": 10500
+      },
+      "activities": [
+        "Declaration SUBMITTED by EMPLOYEE"
+      ],
+      "method": "describe_process: occurrences beyond first per case/activity",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-93dfddd6e8e2465dd37b",
+      "kind": "repetition",
+      "facts": {
+        "activity": "Declaration APPROVED by ADMINISTRATION",
+        "cases": 210,
+        "excess_occurrences": 219,
+        "cohort_cases": 10500
+      },
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION"
+      ],
+      "method": "describe_process: occurrences beyond first per case/activity",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-b614e2cbd165cbee866a",
+      "kind": "repetition",
+      "facts": {
+        "activity": "Declaration REJECTED by EMPLOYEE",
+        "cases": 139,
+        "excess_occurrences": 153,
+        "cohort_cases": 10500
+      },
+      "activities": [
+        "Declaration REJECTED by EMPLOYEE"
+      ],
+      "method": "describe_process: occurrences beyond first per case/activity",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-f1ec96a3b8a5e3150c3f",
+      "kind": "observed_gap",
+      "facts": {
+        "source": "Declaration FINAL_APPROVED by SUPERVISOR",
+        "target": "Request Payment",
+        "frequency": 10038,
+        "case_count": 10038,
+        "median_hours": 27.428055555555556,
+        "mean_hours": 75.90988731708397,
+        "p90_hours": 167.38491666666675,
+        "p95_hours": 265.3009444444442,
+        "max_hours": 5632.320277777778,
+        "zero_gap_occurrences": 10
+      },
+      "activities": [
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Request Payment"
+      ],
+      "method": "discover_transitions: PM4Py adjacency cross-checked; elapsed gaps only",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-f6b680aaa7c247a6a99f",
+      "kind": "observed_gap",
+      "facts": {
+        "source": "Request Payment",
+        "target": "Payment Handled",
+        "frequency": 10037,
+        "case_count": 10037,
+        "median_hours": 77.7713888888889,
+        "mean_hours": 85.79023061893217,
+        "p90_hours": 117.90355555555556,
+        "p95_hours": 146.3252222222222,
+        "max_hours": 1491.4830555555557,
+        "zero_gap_occurrences": 0
+      },
+      "activities": [
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "method": "discover_transitions: PM4Py adjacency cross-checked; elapsed gaps only",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-4973b3d37584a4570421",
+      "kind": "observed_gap",
+      "facts": {
+        "source": "Declaration SUBMITTED by EMPLOYEE",
+        "target": "Declaration APPROVED by ADMINISTRATION",
+        "frequency": 8202,
+        "case_count": 7983,
+        "median_hours": 0.010277777777778,
+        "mean_hours": 27.737221206209867,
+        "p90_hours": 0.393611111111113,
+        "p95_hours": 67.8385833333333,
+        "max_hours": 6781.981388888889,
+        "zero_gap_occurrences": 0
+      },
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration SUBMITTED by EMPLOYEE"
+      ],
+      "method": "discover_transitions: PM4Py adjacency cross-checked; elapsed gaps only",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-94fa48f598867fb94be5",
+      "kind": "variant",
+      "facts": {
+        "sequence": [
+          "Declaration SUBMITTED by EMPLOYEE",
+          "Declaration APPROVED by ADMINISTRATION",
+          "Declaration FINAL_APPROVED by SUPERVISOR",
+          "Request Payment",
+          "Payment Handled"
+        ],
+        "variant_id": "V0001",
+        "case_count": 4618,
+        "case_share": 0.439809523809524,
+        "median_days": 7.036163194444445,
+        "mean_days": 9.37724698191858,
+        "min_days": 1.064930555555555,
+        "max_days": 290.9054976851852,
+        "p90_days": 16.006917824074076,
+        "p95_days": 23.046374999999994
+      },
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "method": "variant_performance: full sequence grouping and observed case spans",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-1d8e3ee29387e6af0c98",
+      "kind": "variant",
+      "facts": {
+        "sequence": [
+          "Declaration SUBMITTED by EMPLOYEE",
+          "Declaration APPROVED by ADMINISTRATION",
+          "Declaration APPROVED by BUDGET OWNER",
+          "Declaration FINAL_APPROVED by SUPERVISOR",
+          "Request Payment",
+          "Payment Handled"
+        ],
+        "variant_id": "V0002",
+        "case_count": 2473,
+        "case_share": 0.23552380952381,
+        "median_days": 10.232592592592592,
+        "mean_days": 12.550128798430457,
+        "min_days": 1.160277777777778,
+        "max_days": 191.92637731481483,
+        "p90_days": 21.09221296296296,
+        "p95_days": 28.41319675925927
+      },
+      "activities": [
+        "Declaration APPROVED by ADMINISTRATION",
+        "Declaration APPROVED by BUDGET OWNER",
+        "Declaration FINAL_APPROVED by SUPERVISOR",
+        "Declaration SUBMITTED by EMPLOYEE",
+        "Payment Handled",
+        "Request Payment"
+      ],
+      "method": "variant_performance: full sequence grouping and observed case spans",
+      "source": "data/processed/domestic_declarations_cleaned.parquet",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-f88defdbb94a150dba9b",
+      "kind": "predictive_association",
+      "facts": {
+        "model": {
+          "family": "forest",
+          "name": "Random forest",
+          "artifact_version": "2.0",
+          "selected_model_sha256": "0b81d32320be97af85525352f10ced549d970508cdb605954701e3f0b4ba1ba1"
+        },
+        "prediction_definition": {
+          "landmark": "Immediately after second recorded event",
+          "positive_class": "Observed total case duration strictly exceeds research cutoff",
+          "duration_cutoff_days": 11.105428240740741,
+          "probability_decision_threshold": 0.22,
+          "official_sla": false,
+          "approved_features": [
+            "first_activity",
+            "second_activity",
+            "prefix_elapsed_hours",
+            "utc_month",
+            "utc_weekday",
+            "utc_hour"
+          ]
+        },
+        "validation_metrics_at_common_0_5": {
+          "cases": 1752,
+          "decision_threshold": 0.5,
+          "accuracy": 0.7254566210045662,
+          "precision": 0.8947368421052632,
+          "recall": 0.034274193548387094,
+          "f1": 0.06601941747572816,
+          "roc_auc": 0.6854638059893158,
+          "average_precision": 0.48377621996863357,
+          "brier_score": 0.1926726754847286,
+          "class_prevalence": 0.2831050228310502,
+          "confusion_matrix": [
+            [
+              1254,
+              2
+            ],
+            [
+              479,
+              17
+            ]
+          ]
+        }
+      },
+      "activities": [],
+      "method": "load_advanced_bundle: hashes, membership, saved predictions and validation metrics rechecked; global validation scope",
+      "source": "outputs/models/day11_12/manifest.json",
+      "source_sha256": "bba4a07e203856962a73cc8838281e716138f9a09d819f3d74dcdd0c2862fb4c",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    },
+    {
+      "evidence_id": "EV-231899bd120aa4918bfc",
+      "kind": "global_xai",
+      "facts": {
+        "global_importance": [
+          {
+            "feature": "prefix_elapsed_hours",
+            "mean_ap_drop": 0.0804141253397956,
+            "std_ap_drop": 0.0034279888302107,
+            "min_ap_drop": 0.0745772065704241,
+            "max_ap_drop": 0.0859037151907265
+          },
+          {
+            "feature": "utc_weekday",
+            "mean_ap_drop": 0.0624409743272752,
+            "std_ap_drop": 0.0110098378376973,
+            "min_ap_drop": 0.0421089177485695,
+            "max_ap_drop": 0.0831664175209806
+          },
+          {
+            "feature": "second_activity",
+            "mean_ap_drop": 0.0563573195849568,
+            "std_ap_drop": 0.0075757790114149,
+            "min_ap_drop": 0.0440737009599397,
+            "max_ap_drop": 0.0736214595274356
+          },
+          {
+            "feature": "utc_month",
+            "mean_ap_drop": 0.0364134186671343,
+            "std_ap_drop": 0.0067830403354921,
+            "min_ap_drop": 0.0267013548676198,
+            "max_ap_drop": 0.0482492571411893
+          },
+          {
+            "feature": "utc_hour",
+            "mean_ap_drop": 0.0067722887595382,
+            "std_ap_drop": 0.0050305803562518,
+            "min_ap_drop": -0.0034675337331751,
+            "max_ap_drop": 0.014928819064628
+          },
+          {
+            "feature": "first_activity",
+            "mean_ap_drop": 0.0,
+            "std_ap_drop": 0.0,
+            "min_ap_drop": 0.0,
+            "max_ap_drop": 0.0
+          }
+        ],
+        "scope": "global historical validation",
+        "limitations": [
+          "Predictive associations do not establish causes, bottlenecks, inefficiency or intervention benefits.",
+          "Marginal shuffling/masking can combine correlated features unrealistically; importance may be shared or suppressed.",
+          "Empirical Shapley values depend on the fixed training background; exact coalitions do not remove background-sampling uncertainty.",
+          "Validation is reused for model selection, threshold exploration and XAI; test remains locked.",
+          "Recorded endpoints may be censored; landmark and overlap-purging exclusions restrict the population."
+        ]
+      },
+      "activities": [],
+      "method": "Validation permutation average-precision drop; original feature groups, not causal effects",
+      "source": "outputs/models/day11_12/permutation_importance.csv",
+      "source_sha256": "ecc2fe9195e68bc981374ac8f2093c224c8ff2b53223db7b1b9d3bdf012b6a04",
+      "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "scope": "full_log",
+      "analysis_version": "13-15.1",
+      "limitations": [
+        "Historical associations do not establish causes or intervention benefits.",
+        "Observed gaps are not measured service times or queue times; staffing is unknown.",
+        "Endpoints may be censored; timestamp ties retain source order.",
+        "Proposed scenarios are hypothetical, not measured improvements."
+      ]
+    }
+  ],
+  "unavailable": [],
+  "limitations": [
+    "Historical associations do not establish causes or intervention benefits.",
+    "Observed gaps are not measured service times or queue times; staffing is unknown.",
+    "Endpoints may be censored; timestamp ties retain source order.",
+    "Proposed scenarios are hypothetical, not measured improvements."
+  ],
+  "package_id": "42c90660b769e2d357c1cf029f7157fdb919468b3d05d119aa84cd8a1baf914d"
+}

@@ -8,7 +8,7 @@ import sklearn
 from sklearn.ensemble import RandomForestClassifier,GradientBoostingClassifier
 from smartbpm.ml_features import FEATURES,feature_matrix
 from smartbpm.ml_training import (NAMES as OLD_NAMES,SEED,C,TARGET,make_pipeline,
-    checked_features,predict_probability,load_development_data,load_validation_bundle,sha256)
+    checked_features,predict_probability,sha256)
 from smartbpm.ml_evaluation import evaluate,tune_threshold,diagnostics
 
 VERSION='2.0'

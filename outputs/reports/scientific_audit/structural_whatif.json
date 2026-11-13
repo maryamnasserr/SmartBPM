@@ -1,0 +1,366 @@
+{
+  "status": "research-only structural what-if; not production approval for marker deletion",
+  "calibration_partition": "train",
+  "assessment_partition": "validation",
+  "operator": {
+    "version": "endpoint-preserving-repeat-whatif-1.0",
+    "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+    "relative_change": -0.3,
+    "calibration_cases": 3272,
+    "repeated_cases": 250,
+    "eligible_cases": 250,
+    "case_selection_probability": 0.3,
+    "baseline_repeat_probability": 0.07640586797066015,
+    "calibration_membership_sha256": "aa669571ff15baff44d60ab1db433efe6b576c23b81460ca92917075979305ff",
+    "calibration_max_timestamp": "2018-03-08T09:23:25+00:00",
+    "observed_training_edges": [
+      "[\"Declaration APPROVED by ADMINISTRATION\",\"Declaration APPROVED by BUDGET OWNER\"]",
+      "[\"Declaration APPROVED by ADMINISTRATION\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "[\"Declaration APPROVED by ADMINISTRATION\",\"Declaration REJECTED by BUDGET OWNER\"]",
+      "[\"Declaration APPROVED by ADMINISTRATION\",\"Declaration REJECTED by SUPERVISOR\"]",
+      "[\"Declaration APPROVED by BUDGET OWNER\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "[\"Declaration APPROVED by BUDGET OWNER\",\"Declaration REJECTED by SUPERVISOR\"]",
+      "[\"Declaration APPROVED by PRE_APPROVER\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "[\"Declaration APPROVED by PRE_APPROVER\",\"Declaration REJECTED by SUPERVISOR\"]",
+      "[\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Declaration REJECTED by MISSING\"]",
+      "[\"Declaration FINAL_APPROVED by SUPERVISOR\",\"Request Payment\"]",
+      "[\"Declaration FOR_APPROVAL by PRE_APPROVER\",\"Declaration REJECTED by MISSING\"]",
+      "[\"Declaration FOR_APPROVAL by SUPERVISOR\",\"Declaration REJECTED by MISSING\"]",
+      "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by EMPLOYEE\"]",
+      "[\"Declaration REJECTED by BUDGET OWNER\",\"Declaration REJECTED by EMPLOYEE\"]",
+      "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration SUBMITTED by EMPLOYEE\"]",
+      "[\"Declaration REJECTED by MISSING\",\"Declaration SUBMITTED by EMPLOYEE\"]",
+      "[\"Declaration REJECTED by PRE_APPROVER\",\"Declaration REJECTED by EMPLOYEE\"]",
+      "[\"Declaration REJECTED by PRE_APPROVER\",\"Declaration SUBMITTED by EMPLOYEE\"]",
+      "[\"Declaration REJECTED by SUPERVISOR\",\"Declaration REJECTED by EMPLOYEE\"]",
+      "[\"Declaration REJECTED by SUPERVISOR\",\"Request Payment\"]",
+      "[\"Declaration SAVED by EMPLOYEE\",\"Request Payment\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration APPROVED by PRE_APPROVER\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration FINAL_APPROVED by SUPERVISOR\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration FOR_APPROVAL by PRE_APPROVER\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration FOR_APPROVAL by SUPERVISOR\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration REJECTED by EMPLOYEE\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration REJECTED by PRE_APPROVER\"]",
+      "[\"Declaration SUBMITTED by EMPLOYEE\",\"Declaration REJECTED by SUPERVISOR\"]",
+      "[\"Payment Handled\",\"Declaration REJECTED by EMPLOYEE\"]",
+      "[\"Request Payment\",\"Declaration REJECTED by MISSING\"]",
+      "[\"Request Payment\",\"Payment Handled\"]"
+    ],
+    "assumptions": [
+      "Research-only copied histories; source data and production simulation are not modified.",
+      "A selected eligible repeated case loses all target occurrences after its first occurrence.",
+      "Cases ending in a repeated target are ineligible: their endpoint cannot be preserved by removing every repeat.",
+      "Every nonremoved label, relative order and timestamp remains fixed; elapsed gaps across deleted markers are merged.",
+      "New bypass adjacencies are hypothetical and may violate actual business controls; feasibility is unverified.",
+      "There is no treatment/control outcome evidence: duration effects and downstream behavioral responses are unidentified.",
+      "Unchanged span is imposed by the endpoint constraint; it is not evidence that a real intervention has zero duration effect."
+    ],
+    "operator_id": "4c1d5b1dccc3e11ebba8422d4b622e8cbd0eb294333e687b959533c75d428127"
+  },
+  "assessment_previously_examined": true,
+  "calibration_frozen_before_assessment": true,
+  "paired_unit": "same observed validation cases, not resampled different cases",
+  "per_replication": [
+    {
+      "seed": 34001,
+      "operator_id": "4c1d5b1dccc3e11ebba8422d4b622e8cbd0eb294333e687b959533c75d428127",
+      "cases": 869,
+      "baseline_repeated_cases": 47,
+      "eligible_cases": 47,
+      "selected_cases": 17,
+      "removed_events": 19,
+      "scenario_repeated_cases": 30,
+      "baseline_repeat_probability": 0.05408515535097814,
+      "scenario_repeat_probability": 0.03452243958573072,
+      "new_bypass_counts": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 18,
+        "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by EMPLOYEE\"]": 1
+      },
+      "bypasses_unseen_in_training": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 18
+      },
+      "endpoints_preserved": true,
+      "unrelated_events_preserved": true,
+      "duration_effect_estimate": null,
+      "duration_identifiability": "unidentified; spans fixed by construction",
+      "feasibility": "unverified; new adjacencies and control necessity require process-owner evidence",
+      "baseline_metrics": {
+        "cases": 869,
+        "events": 4790,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.512082853855006,
+        "repetition_rate": 0.05408515535097814,
+        "forced_truncation_rate": 0.0
+      },
+      "scenario_metrics": {
+        "cases": 869,
+        "events": 4771,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.490218642117377,
+        "repetition_rate": 0.04372842347525892,
+        "forced_truncation_rate": 0.0
+      },
+      "transition_TV_from_original_validation": 0.008588641560099527,
+      "mean_span_difference_by_construction": 0.0
+    },
+    {
+      "seed": 34002,
+      "operator_id": "4c1d5b1dccc3e11ebba8422d4b622e8cbd0eb294333e687b959533c75d428127",
+      "cases": 869,
+      "baseline_repeated_cases": 47,
+      "eligible_cases": 47,
+      "selected_cases": 15,
+      "removed_events": 17,
+      "scenario_repeated_cases": 32,
+      "baseline_repeat_probability": 0.05408515535097814,
+      "scenario_repeat_probability": 0.03682393555811277,
+      "new_bypass_counts": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 16,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 1
+      },
+      "bypasses_unseen_in_training": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 16,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 1
+      },
+      "endpoints_preserved": true,
+      "unrelated_events_preserved": true,
+      "duration_effect_estimate": null,
+      "duration_identifiability": "unidentified; spans fixed by construction",
+      "feasibility": "unverified; new adjacencies and control necessity require process-owner evidence",
+      "baseline_metrics": {
+        "cases": 869,
+        "events": 4790,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.512082853855006,
+        "repetition_rate": 0.05408515535097814,
+        "forced_truncation_rate": 0.0
+      },
+      "scenario_metrics": {
+        "cases": 869,
+        "events": 4773,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.492520138089758,
+        "repetition_rate": 0.04948216340621404,
+        "forced_truncation_rate": 0.0
+      },
+      "transition_TV_from_original_validation": 0.007621777545039125,
+      "mean_span_difference_by_construction": 0.0
+    },
+    {
+      "seed": 34003,
+      "operator_id": "4c1d5b1dccc3e11ebba8422d4b622e8cbd0eb294333e687b959533c75d428127",
+      "cases": 869,
+      "baseline_repeated_cases": 47,
+      "eligible_cases": 47,
+      "selected_cases": 16,
+      "removed_events": 20,
+      "scenario_repeated_cases": 31,
+      "baseline_repeat_probability": 0.05408515535097814,
+      "scenario_repeat_probability": 0.03567318757192175,
+      "new_bypass_counts": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 17,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 2,
+        "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by EMPLOYEE\"]": 1
+      },
+      "bypasses_unseen_in_training": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 17,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 2
+      },
+      "endpoints_preserved": true,
+      "unrelated_events_preserved": true,
+      "duration_effect_estimate": null,
+      "duration_identifiability": "unidentified; spans fixed by construction",
+      "feasibility": "unverified; new adjacencies and control necessity require process-owner evidence",
+      "baseline_metrics": {
+        "cases": 869,
+        "events": 4790,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.512082853855006,
+        "repetition_rate": 0.05408515535097814,
+        "forced_truncation_rate": 0.0
+      },
+      "scenario_metrics": {
+        "cases": 869,
+        "events": 4770,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.4890678941311855,
+        "repetition_rate": 0.05063291139240506,
+        "forced_truncation_rate": 0.0
+      },
+      "transition_TV_from_original_validation": 0.008971077786540533,
+      "mean_span_difference_by_construction": 0.0
+    },
+    {
+      "seed": 34004,
+      "operator_id": "4c1d5b1dccc3e11ebba8422d4b622e8cbd0eb294333e687b959533c75d428127",
+      "cases": 869,
+      "baseline_repeated_cases": 47,
+      "eligible_cases": 47,
+      "selected_cases": 19,
+      "removed_events": 22,
+      "scenario_repeated_cases": 28,
+      "baseline_repeat_probability": 0.05408515535097814,
+      "scenario_repeat_probability": 0.03222094361334868,
+      "new_bypass_counts": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 19,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 2,
+        "[\"Declaration REJECTED by ADMINISTRATION\",\"Declaration REJECTED by EMPLOYEE\"]": 1
+      },
+      "bypasses_unseen_in_training": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 19,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 2
+      },
+      "endpoints_preserved": true,
+      "unrelated_events_preserved": true,
+      "duration_effect_estimate": null,
+      "duration_identifiability": "unidentified; spans fixed by construction",
+      "feasibility": "unverified; new adjacencies and control necessity require process-owner evidence",
+      "baseline_metrics": {
+        "cases": 869,
+        "events": 4790,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.512082853855006,
+        "repetition_rate": 0.05408515535097814,
+        "forced_truncation_rate": 0.0
+      },
+      "scenario_metrics": {
+        "cases": 869,
+        "events": 4768,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.486766398158803,
+        "repetition_rate": 0.04372842347525892,
+        "forced_truncation_rate": 0.0
+      },
+      "transition_TV_from_original_validation": 0.009873247471101335,
+      "mean_span_difference_by_construction": 0.0
+    },
+    {
+      "seed": 34005,
+      "operator_id": "4c1d5b1dccc3e11ebba8422d4b622e8cbd0eb294333e687b959533c75d428127",
+      "cases": 869,
+      "baseline_repeated_cases": 47,
+      "eligible_cases": 47,
+      "selected_cases": 14,
+      "removed_events": 17,
+      "scenario_repeated_cases": 33,
+      "baseline_repeat_probability": 0.05408515535097814,
+      "scenario_repeat_probability": 0.0379746835443038,
+      "new_bypass_counts": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 16,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 1
+      },
+      "bypasses_unseen_in_training": {
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration APPROVED by ADMINISTRATION\"]": 16,
+        "[\"Declaration REJECTED by EMPLOYEE\",\"Declaration REJECTED by ADMINISTRATION\"]": 1
+      },
+      "endpoints_preserved": true,
+      "unrelated_events_preserved": true,
+      "duration_effect_estimate": null,
+      "duration_identifiability": "unidentified; spans fixed by construction",
+      "feasibility": "unverified; new adjacencies and control necessity require process-owner evidence",
+      "baseline_metrics": {
+        "cases": 869,
+        "events": 4790,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.512082853855006,
+        "repetition_rate": 0.05408515535097814,
+        "forced_truncation_rate": 0.0
+      },
+      "scenario_metrics": {
+        "cases": 869,
+        "events": 4773,
+        "mean_days": 8.111736124429953,
+        "median_days": 7.180775462962963,
+        "p90_days": 13.295370370370371,
+        "p95_days": 15.056189814814813,
+        "average_events": 5.492520138089758,
+        "repetition_rate": 0.04602991944764097,
+        "forced_truncation_rate": 0.0
+      },
+      "transition_TV_from_original_validation": 0.007621777545039125,
+      "mean_span_difference_by_construction": 0.0
+    }
+  ],
+  "selected_cases_MC": {
+    "mean": 16.2,
+    "replication_sd": 1.9235384061671346,
+    "mc_mean_ci95": [
+      13.81161161190002,
+      18.58838838809998
+    ],
+    "replication_range": [
+      14.0,
+      19.0
+    ]
+  },
+  "event_count_difference_MC": {
+    "mean": -0.021864211737629445,
+    "replication_sd": 0.0024411051134172472,
+    "mc_mean_ci95": [
+      -0.024895244072790756,
+      -0.018833179402468134
+    ],
+    "replication_range": [
+      -0.025316455696202667,
+      -0.019562715765247596
+    ]
+  },
+  "repetition_fraction_difference_MC": {
+    "mean": -0.018642117376294596,
+    "replication_sd": 0.002213507947257922,
+    "mc_mean_ci95": [
+      -0.021390550504142673,
+      -0.01589368424844652
+    ],
+    "replication_range": [
+      -0.02186421173762946,
+      -0.01611047180667434
+    ]
+  },
+  "duration_effect_estimate": null,
+  "independent_intervention_validation": "Unavailable: no treated outcomes. Held-out-from-fitting invariant tests do not validate intervention efficacy.",
+  "real_downstream_effects": "Unidentified; only assumed deletion-induced adjacency changes are computed.",
+  "code_sha256": {
+    "operator": "48ef19e8b3f17798d830f2025b4a98b5f4cddcbc6171e15d94141e3297e282fe",
+    "experiment": "4fb1bfd9ad0eb98207f608311385521237d5b0e6b032cb89bb2144e4b07b8345"
+  },
+  "recommendation_reference": {
+    "id": "GEN-66277cbe33c241489978f667dddf6237-REC-1",
+    "evidence_package_id": "2360464aab83aad83e2ed8047153ce3accb0bfa937c80396fa67b7d8b1912f8e",
+    "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+    "recommendation_scope": "full_log",
+    "calibration_scope": "restricted mature frozen ML-training population, simulation train only",
+    "assessment_scope": "simulation validation subset, not full-log population",
+    "approval_preserved": true,
+    "additional_structural_assumptions_operationally_approved": false
+  }
+}

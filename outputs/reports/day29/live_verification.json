@@ -1,0 +1,66 @@
+{
+  "credential_present": true,
+  "live_request_count": 1,
+  "live_success_inside_streamlit": true,
+  "evidence_loaded": true,
+  "ui_exceptions": 0,
+  "errors": [],
+  "success_messages": [
+    "Validated recommendations available below for human review."
+  ],
+  "reuse_without_second_request": true,
+  "real_recommendations": [
+    {
+      "recommendation_id": "GEN-66277cbe33c241489978f667dddf6237-REC-1",
+      "content": {
+        "affected_activities": [
+          "Declaration SUBMITTED by EMPLOYEE"
+        ],
+        "assumptions": [
+          "Hypothetical reduction in repeated submission probability may lower overall case duration; actual effect unknown.",
+          "Assumes that repeated submissions are not mandatory for compliance.",
+          "Assumes that process owners will review and approve any changes to submission controls."
+        ],
+        "evidence_ids": [
+          "EV-c060420ae0852ebb0df9"
+        ],
+        "expected_direction": "Hypothesized reduction in observed case duration; not evaluated",
+        "expected_mechanism": "By decreasing the likelihood that a Declaration SUBMITTED by EMPLOYEE activity is repeated, the total number of events per case may reduce, potentially shortening case duration.",
+        "intervention_type": "repeat_probability_adjustment",
+        "parameter": "repeated_activity_probability",
+        "proposed_scenarios": [
+          {
+            "name": "conservative",
+            "relative_change": -0.3
+          }
+        ],
+        "risks": [
+          "Potential loss of necessary information if repeated submissions are required for audit or quality purposes.",
+          "Risk of unintended compliance issues if submission controls are tightened.",
+          "Risk of user frustration if submission process becomes too restrictive."
+        ],
+        "suggested_change": "Implement a review step to confirm submission completeness before allowing a second Declaration SUBMITTED by EMPLOYEE activity, and monitor the impact on case duration.",
+        "target_activity": "Declaration SUBMITTED by EMPLOYEE",
+        "title": "Reduce repeated submissions of Declaration SUBMITTED by EMPLOYEE",
+        "uncertainty": [
+          "Limited evidence on causal impact of reducing repeated submissions on overall duration.",
+          "Unclear whether repeated submissions are due to user error or system design.",
+          "Unknown staffing or resource constraints that may affect feasibility."
+        ]
+      },
+      "observed_problem": [
+        {
+          "evidence_id": "EV-c060420ae0852ebb0df9",
+          "kind": "repetition",
+          "facts": {
+            "activity": "Declaration SUBMITTED by EMPLOYEE",
+            "cases": 1019,
+            "cohort_cases": 10500,
+            "excess_occurrences": 1166
+          }
+        }
+      ],
+      "review_status": "pending"
+    }
+  ]
+}

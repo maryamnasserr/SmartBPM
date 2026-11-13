@@ -102,7 +102,8 @@ def test_real_day6_counts_and_labels():
 def test_performance_page_filter_and_reset():
     from streamlit.testing.v1 import AppTest
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
-    app.sidebar.radio[0].set_value('Performance Investigation').run()
+    app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
+    app.sidebar.radio[1].set_value('Performance Investigation').run()
     assert not app.exception and len(app.get('plotly_chart'))==3
     assert any('Event-2 snapshots: 10,366' in m.value for m in app.markdown)
     app.sidebar.multiselect[0].set_value(['Declaration FOR_APPROVAL by ADMINISTRATION']).run()

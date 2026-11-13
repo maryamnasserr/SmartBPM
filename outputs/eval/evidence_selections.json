@@ -1,0 +1,58 @@
+{
+  "version": "1.0",
+  "created": "2026-11-13",
+  "scope": "full_log",
+  "include_ml": true,
+  "resolution": "Each rule must match exactly one evidence item of the package built by recommendation_evidence.retrieve(root, include_ml=true). Rules use kind plus activity/transition/variant, never evidence IDs, so they survive package rebuilds.",
+  "arms": ["groq_only", "groq_rag"],
+  "selections": [
+    {
+      "id": "SEL-A-payment-end",
+      "title": "Payment end: Request Payment → Payment Handled",
+      "description": "The largest share of recorded waiting (29.65%): the final payment step, present in almost every case, with a multi-day median gap.",
+      "evidence": [
+        {"kind": "historical_summary"},
+        {"kind": "observed_gap", "source": "Request Payment", "target": "Payment Handled"}
+      ]
+    },
+    {
+      "id": "SEL-B-supervisor-to-payment",
+      "title": "Long tail: FINAL_APPROVED by SUPERVISOR → Request Payment",
+      "description": "Second-largest share of waiting (26.23%) with a long tail: median about 1 day, p95 about 11 days.",
+      "evidence": [
+        {"kind": "historical_summary"},
+        {"kind": "observed_gap", "source": "Declaration FINAL_APPROVED by SUPERVISOR", "target": "Request Payment"}
+      ]
+    },
+    {
+      "id": "SEL-C-rejection-resubmission",
+      "title": "Rejection and resubmission loop",
+      "description": "Repeated employee submissions after rejections: repetition findings for SUBMITTED by EMPLOYEE and REJECTED by EMPLOYEE.",
+      "evidence": [
+        {"kind": "historical_summary"},
+        {"kind": "repetition", "activity": "Declaration SUBMITTED by EMPLOYEE"},
+        {"kind": "repetition", "activity": "Declaration REJECTED by EMPLOYEE"}
+      ]
+    },
+    {
+      "id": "SEL-D-budget-owner-path",
+      "title": "Budget-owner approval path",
+      "description": "Variant V0002 adds budget-owner approval; its APPROVED by BUDGET OWNER → FINAL_APPROVED by SUPERVISOR gap is high-delay #5 (6.60%).",
+      "evidence": [
+        {"kind": "observed_gap", "source": "Declaration APPROVED by BUDGET OWNER", "target": "Declaration FINAL_APPROVED by SUPERVISOR"},
+        {"kind": "variant", "variant_id": "V0002"}
+      ]
+    },
+    {
+      "id": "SEL-E-long-running-ml-xai",
+      "title": "Long-running cases: ML/XAI findings",
+      "description": "Validation-only ML association and global XAI (prefix elapsed hours is the strongest feature), with the early SUBMITTED → APPROVED by ADMINISTRATION gap that feeds that feature.",
+      "evidence": [
+        {"kind": "historical_summary"},
+        {"kind": "predictive_association"},
+        {"kind": "global_xai"},
+        {"kind": "observed_gap", "source": "Declaration SUBMITTED by EMPLOYEE", "target": "Declaration APPROVED by ADMINISTRATION"}
+      ]
+    }
+  ]
+}

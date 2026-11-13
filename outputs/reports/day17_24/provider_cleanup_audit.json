@@ -1,0 +1,95 @@
+{
+  "runtime_references": [],
+  "remaining_references": [
+    {
+      "path": "docs/DAY17_24_VALIDATION_AND_CLEANUP.md",
+      "tokens": [
+        "/api/chat",
+        "Ollama",
+        "SMARTBPM_LLM_MODEL",
+        "SMARTBPM_LLM_PROVIDER"
+      ],
+      "category": "historical or current audit documentation"
+    },
+    {
+      "path": "scripts/audit_provider_cleanup.py",
+      "tokens": [
+        "/api/chat",
+        "/api/generate",
+        "ChatOllama",
+        "OLLAMA",
+        "Ollama",
+        "SMARTBPM_LLM_MODEL",
+        "SMARTBPM_LLM_PROVIDER",
+        "langchain_ollama",
+        "localhost:11434",
+        "ollama",
+        "qwen3"
+      ],
+      "category": "negative regression/inspection criteria"
+    },
+    {
+      "path": "tests/test_provider_readiness.py",
+      "tokens": [
+        "/api/chat",
+        "/api/generate",
+        "SMARTBPM_LLM_PROVIDER",
+        "chatollama",
+        "localhost:11434",
+        "ollama",
+        "qwen3"
+      ],
+      "category": "negative regression/inspection criteria"
+    },
+    {
+      "path": "tests/test_recommendations.py",
+      "tokens": [
+        "OLLAMA",
+        "SMARTBPM_LLM_MODEL",
+        "SMARTBPM_LLM_PROVIDER",
+        "localhost:11434",
+        "ollama"
+      ],
+      "category": "negative regression/inspection criteria"
+    },
+    {
+      "path": "outputs/reports/day13_15/provider_status.json",
+      "tokens": [
+        "Ollama",
+        "ollama",
+        "qwen3"
+      ],
+      "category": "historical audit artifact"
+    },
+    {
+      "path": "outputs/reports/day17_24/provider_cleanup_audit.json",
+      "tokens": [
+        "/api/chat",
+        "/api/generate",
+        "ChatOllama",
+        "OLLAMA",
+        "Ollama",
+        "SMARTBPM_LLM_MODEL",
+        "SMARTBPM_LLM_PROVIDER",
+        "chatollama",
+        "langchain_ollama",
+        "localhost:11434",
+        "ollama",
+        "qwen3"
+      ],
+      "category": "historical audit artifact"
+    }
+  ],
+  "installed_provider_packages": {
+    "ollama": null,
+    "langchain-ollama": null,
+    "langchain": null,
+    "langchain-groq": null,
+    "groq": null
+  },
+  "requirements_modified": false,
+  "exclusive_dependencies_removed": [],
+  "shared_requests_required_by_streamlit": true,
+  "scope": "Project source, scripts, tests, documentation, configuration templates and text reports; VCS history, virtual environment contents, original data, binary assets, recoverable checkpoint and credential files excluded. Installed package metadata inspected separately.",
+  "no_runtime_retired_provider_references": true
+}

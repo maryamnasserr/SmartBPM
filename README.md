@@ -1,132 +1,172 @@
-﻿
 # SmartBPM
 
 **Designing an AI-Augmented Business Process Management Platform**
 
-Bachelor Thesis · Business Informatics · German International University (GIU)  
+Bachelor Thesis · Business Informatics · German International University (GIU)
 **Author:** Maryam Nasser Mosaad
 
-## Description
+## Overview
 
-SmartBPM is a Python-based research prototype that helps users explore historical business process event logs, investigate process performance, and examine predictive insights through an interactive web dashboard. It combines process mining, machine learning, and explainable AI (XAI) to support evidence-based process analysis.
+SmartBPM is a Python/Streamlit research prototype for evidence-based analysis of a business process. It works on
+one **fixed event log**: the BPI Challenge 2020 *Domestic Declarations* log, prepared once by offline scripts. The
+app has no log upload or import.
 
-The current implementation focuses on historical process analysis and predictive validation using the **BPI Challenge 2020 Domestic Declarations** event log. Days 13–15 add an evidence-grounded recommendation workflow with human approval and a configurable local Ollama adapter. **Real-model generation has not yet succeeded on this machine**; explicitly labeled mock responses support offline development and testing. Days 16–17 add a baseline stochastic simulator and independent simulation holdout evaluation. **The current baseline fails several predefined validation criteria**; improved scenarios and an optional AI investigation agent remain planned work.
+| Capability | What it does |
+|---|---|
+| Process exploration | Cohort filters, case explorer, activities, resources, variants, repetition and case boundaries |
+| Process mining | Interactive directly-follows process map, transition gaps, **high-delay transitions** (where recorded waiting accumulates), variant performance and repetition analysis (PM4Py) |
+| Performance & ML | Long-case investigation; early long-span risk models (logistic regression, decision tree, random forest, gradient boosting) with saved **historical validation** results; the final test set is **locked** |
+| Explainable AI | Permutation importance and exact grouped Shapley explanations on the six original features |
+| AI recommendations | Verified evidence → one explicit Groq request (`openai/gpt-oss-20b`) → strict validation → human review in SQLite. Optional local RAG grounding |
+| Simulation & comparison | Complete-history baseline simulation (with the legacy model kept for comparison) and paired baseline-vs-scenario runs for approved recommendations, with an exact closed-form expectation |
 
-## Implemented Features
+Everything except AI generation works offline without credentials. For how it is built see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a page-by-page guide see [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
-| Feature | Description |
-| --- | --- |
-| Data preparation | Import and validate XES event logs; audit timestamps and data quality; generate processed Parquet data. |
-| Interactive dashboard | Explore cases, activities, resources, process durations, and individual case histories using filters and charts. |
-| Process mining | Explore directly-follows relationships, interactive process maps, variants, transitions, and repeated activities. |
-| Performance analysis | Investigate case-duration distributions, repetition patterns, and longer-running cases. |
-| Predictive machine learning | Compare historical validation results for baseline models, Logistic Regression, Decision Tree, Random Forest, and Gradient Boosting. |
-| Explainable AI | Inspect feature importance and case-level explanations for saved predictions. |
-| Data export | Download supported analytical reports and results. |
-| AI recommendations | Retrieve verified evidence, validate structured improvement hypotheses, approve/reject with notes, and export approved scenario inputs. Mock and real-model outputs are separated. |
-| Baseline process simulation | Calibrate empirical semi-Markov activity/termination/gap models, generate reproducible synthetic cases, and inspect independent validation errors. Baseline only; not adequately validated for improved-scenario claims. |
+## Pipeline
 
-**Prediction scope:** The model estimates whether a case's total observed duration exceeds a training-derived threshold, using information available after its second recorded event. The dashboard presents saved validation results; it is not a live prediction service for newly uploaded cases.
-
-## Tech Stack
-
-| Area | Technology |
-| --- | --- |
-| Programming language | Python 3.12 |
-| Web application | Streamlit |
-| Data processing | pandas, NumPy, PyArrow / Parquet |
-| Process mining | PM4Py |
-| Machine learning | scikit-learn |
-| Explainability | Permutation importance and project-implemented Shapley explanations |
-| Visualization | Plotly, Streamlit ECharts, Matplotlib |
-| Testing | pytest, Streamlit AppTest |
-| Data format | XES event log; generated Parquet, CSV, and JSON outputs |
-| Optional LLM provider | Local Ollama with Qwen3 4B or 1.7B; configurable OpenAI-compatible HTTP adapter |
-
-## Launch SmartBPM
-
-The following commands are for **Windows PowerShell**, run from the repository root. Python **3.12** and the Windows `py` launcher are required. The dataset and generated model artifacts are not included in a fresh clone.
-
-### 1. Install dependencies
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+data/raw/DomesticDeclarations.xes
+  └─ scripts/run_day2.py ─────────────► data/processed/*cleaned.parquet ──► app (Overview, Discovery, Performance)
+       └─ scripts/run_day6.py, prepare_ml_dataset.py ─► ML-ready data
+            └─ scripts/run_day9_10.py, run_day11_12.py ─► outputs/models/ (frozen) ──► Predictive Analytics
+       └─ scripts/run_trace_baseline.py ─► outputs/simulations/ ──► Process Simulation
+  app: evidence → Groq → validation → human review → Scenario Comparison
 ```
 
-### 2. Add and prepare the dataset
+Every script, its order and whether it writes outputs or retrains is listed in [scripts/README.md](scripts/README.md).
+The `run_dayN.py` names are kept because the thesis cites them.
 
-Place the original `DomesticDeclarations.xes` file in `data/raw/`, then run:
+## Quick start (Windows PowerShell)
+
+Run all commands from the repository root. Python **3.12** and the `py` launcher are required.
 
 ```powershell
-New-Item -ItemType Directory -Force data/raw | Out-Null
+# 1. Create .venv with the exact pinned environment (requirements-lock.txt)
+powershell -ExecutionPolicy Bypass -File scripts/bootstrap_env.ps1
+
+# 2. Put the dataset in data/raw/ (see "Data" below), then prepare it
 .\.venv\Scripts\python.exe scripts/inspect_dataset.py
 .\.venv\Scripts\python.exe scripts/run_day2.py --no-figures
-```
 
-The historical exploration dashboard can be started after this step. To enable the saved ML and XAI views on a fresh setup, also generate their artifacts in order:
-
-```powershell
+# 3. Only on a fresh clone without saved artifacts: build the ML and simulation artifacts
 .\.venv\Scripts\python.exe scripts/run_day6.py
 .\.venv\Scripts\python.exe scripts/prepare_ml_dataset.py
 .\.venv\Scripts\python.exe scripts/run_day9_10.py
 .\.venv\Scripts\python.exe scripts/run_day11_12.py
+.\.venv\Scripts\python.exe scripts/run_trace_baseline.py
 ```
 
-### 3. Start the application
+- **Dependency files:**
+  - `requirements.txt` lists the 14 direct runtime packages.
+  - `requirements-dev.txt` adds pytest.
+  - `requirements-lock.txt` is the full pinned set (60 packages) and the reproducible default.
+  - `bootstrap_env.ps1 -Direct` installs `requirements-dev.txt` instead.
+- **Portability:** a `.venv` copied from another computer does not work. Recreate it.
+- **Saved models:** step 3 retrains models. Skip it when `outputs/models/` already exists; the saved models are
+  frozen.
+
+## Run the app
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
 ```
 
-Open **http://localhost:8501** in your browser, or use the address shown in the terminal. Press `Ctrl+C` to stop the server.
+Open **http://localhost:8501**. `.streamlit/config.toml` also sets port 8501.
 
-## AI Recommendations (Days 13–15)
+- **Hidden server:** `.\scripts\start_localhost.ps1` starts a hidden server on 8501, or the next free port, and checks
+  its health.
+- **AI generation:** set the key in the same terminal before starting:
+  `$env:GROQ_API_KEY = Read-Host -MaskInput` (PowerShell 7).
+  - Generation runs only when you click **Generate recommendations**.
+  - Unchanged inputs reuse the saved result without contacting Groq.
+  - `.env` files are not loaded, and the key is never stored.
 
-Open **AI Recommendations** in the sidebar. Select **Offline mock (no LLM)** to test without installing Ollama or supplying an API key. Load verified evidence, select relevant findings, and generate hypotheses. Review exact observations, assumptions, risks, and scenario parameters before approving or rejecting with notes. No approval changes the historical dataset.
-
-The preferred real provider is local Ollama at `http://localhost:11434`, model `qwen3:4b`. On an 8 GB laptop, use `qwen3:1.7b` if needed, start with one suggestion, and keep evidence/context small. There is no automatic paid-provider fallback. Ollama is currently unavailable locally, so real LLM operation and recommendation quality remain unverified.
-
-```powershell
-# Explicit offline/mock workflow; no provider call:
-.\.venv\Scripts\python.exe scripts/run_recommendations.py
-# After separately installing Ollama and pulling a model:
-ollama pull qwen3:4b
-$env:SMARTBPM_LLM_PROVIDER="ollama"
-$env:SMARTBPM_LLM_MODEL="qwen3:4b"
-.\.venv\Scripts\python.exe scripts/run_recommendations.py --status
-.\.venv\Scripts\python.exe scripts/run_recommendations.py --live
-```
-
-No environment variables are required for existing analytics or offline mock mode. Optional `SMARTBPM_LLM_*` environment variables or matching Streamlit secrets configure the provider; local Ollama requires no API key. `.env.example` documents safe defaults, but `.env` files are not loaded automatically. Keep credentials in environment variables or ignored `.streamlit/secrets.toml`.
-
-See [Days 13–15 architecture, setup, evaluation, and limitations](docs/DAY13_15_LLM_RECOMMENDATIONS.md) for all settings, smaller-model instructions, and the live-success criteria. Recommendation/review storage is local under ignored `outputs/recommendations/`. **Prepared for Future Simulation — Not Yet Evaluated** means a validated intervention handoff format. The baseline simulator does not apply those interventions or establish their benefits.
-
-## Baseline Process Simulation (Days 16–17)
-
-This is an **event-log-calibrated stochastic process simulation**, not an operational digital twin. It samples historical activities, observed termination and inter-event elapsed gaps. Those gaps are not measured active processing, service, queue or employee working times. No staffing or resource-capacity assumptions are invented.
-
-Calibration/evaluation use only the 5,951 cases in the frozen ML-training audit, with a separate simulation split: 3,272 training, 869 validation, 1,191 holdout, and 619 documented endpoint-overlap exclusions. The locked ML test histories are not read by the simulation component. This restricted population does not represent every case in the full log.
-
-```powershell
-# Calibrate candidates, freeze selection, and evaluate final simulation holdout once:
-.\.venv\Scripts\python.exe scripts/run_baseline_simulation.py
-# Explore the frozen baseline against SIMULATION VALIDATION only:
-.\.venv\Scripts\python.exe scripts/run_baseline_simulation.py --validation-only --cases 1000 --replications 3 --seed 42
-```
-
-The first command reuses verified existing final artifacts on repeat runs; it refuses a different final design after holdout evaluation. No LLM or new dependency is required. Open **Process Simulation** in the existing app for controls, historical/synthetic charts, acceptance results, Monte Carlo uncertainty, synthetic case inspection and CSV/JSON export. Custom dashboard runs compare only with simulation validation.
-
-The selected previous-activity semi-Markov model was evaluated with ten fixed seeds and 2,000 synthetic cases per replication. Historical/synthetic holdout mean durations were **8.338/10.142 days**, medians **7.170/7.136**, and P95 **17.033/25.389**. Tail-duration and several behavior-distribution criteria failed. No threshold was relaxed or model retuned on holdout. **The engine works, but the baseline is not sufficiently validated for credible scenario-improvement comparisons.**
-
-See [Days 16–17 methodology, actual results, limitations, and commands](docs/DAY16_17_BASELINE_SIMULATION.md). Runtime models, split memberships and synthetic logs are under ignored `outputs/simulations/`; concise reports are under `outputs/reports/day16_17/`. Days 18–20 scenario intervention logic is not implemented.
-
-## Verification
+## Tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe scripts/evaluate_recommendations.py
 ```
 
-During Days 13–15 verification, the full suite completed with **181 passed**, one optional PM4Py warning, and no broken requirements. A subsequent focused run after provider-response hardening completed with **42 recommendation tests passed**, including the two integration tests; the full suite was not repeated after that small change. The deterministic recommendation evaluation uses real evidence with clearly labeled mock/adversarial outputs; it does not measure live-model recommendation quality. Browser verification remains incomplete: its session disconnected, and disk exhaustion blocked further work. Full setup, input preparation, and ML regeneration commands were inspected against the source; dependency reinstallation and model retraining were not repeated for this stage.
+- **Count:** **469 tests: 468 pass and 1 is skipped** (status 2026-11-13 after Blocks 4–5, the eval ledger and prompt v2.2; the pre-cleanup baseline was 330).
+- **Skipped test:** marked `locked`, because it reads rows of the reserved final ML test partition. It runs only
+  with `pytest -m locked`.
+- **No live Groq calls:** Groq traffic is mocked in every test.
+- **UI coverage:** `tests/test_app_pages.py` renders all 12 app sections, plus the High-delay transitions tab, with Streamlit AppTest.
+- **History:** current results are recorded in [docs/status/](docs/status/).
+
+## Reproduce results
+
+`scripts/reproduce_results.py` recomputes headline numbers from the local artifacts. It compares them with the
+expected values saved in `outputs/reports/final/` and prints PASS/FAIL per item, exiting 1 on any FAIL. It makes no
+network calls and fits no models.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/reproduce_results.py --stage data
+```
+
+| Stage | Checks | Status |
+|---|---|---|
+| `data` | Cases, events, activity types, variants, DFG edges, transition occurrences, date range, case-duration mean/median/p90 and SHA-256 of every processed Parquet (`expected_data.json`) | implemented |
+| `process` | Top-10 high-delay transitions of the full log: frequency, cases, mean/median/p95 gap hours, total delay, share (`expected_process.json`) | implemented |
+| `ml` (`--stage ml`) | Saved-model and artifact hashes, split sizes (train/validation read filtered; test size from the manifest only), threshold, and validation metrics recomputed from the saved models (`expected_ml.json`). Never loads locked test rows | implemented |
+| `recommendations`, `scenarios` | — | print "not implemented yet" and exit 0 |
+
+Current values beside the previously reported ones: [docs/status/DATA_STATS_2026-11-13.md](docs/status/DATA_STATS_2026-11-13.md).
+`--write-expected` rewrites an expected file from the current values. Use it only after a verified, intended change.
+
+## Data
+
+| Item | Value |
+|---|---|
+| Dataset | B. F. van Dongen, *BPI Challenge 2020: Domestic Declarations*, 4TU.ResearchData, 2020 |
+| DOI | [10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5](https://doi.org/10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5) |
+| Licence | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (as stated on the [4TU.ResearchData page](https://data.4tu.nl/articles/dataset/BPI_Challenge_2020_Domestic_Declarations/12692543), checked 2026-11-13) |
+| Citation | van Dongen, Boudewijn (2020): BPI Challenge 2020: Domestic Declarations. Version 1. 4TU.ResearchData. dataset. https://doi.org/10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5 |
+| File | `data/raw/DomesticDeclarations.xes` (not in git; download it from the DOI) |
+| Expected SHA-256 | `b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f` |
+| Content | 10,500 cases · 56,437 events · 17 activities · 99 variants |
+
+Check the file with `Get-FileHash data\raw\DomesticDeclarations.xes -Algorithm SHA256` before preparing it.
+`run_day2.py` records the source hash in `outputs/reports/preprocessing_report.json`. Later loaders (dashboard
+evidence, ML, simulation) fail closed if the raw or processed files no longer match the recorded hashes.
+Processed data, models and simulations are generated locally and git-ignored.
+
+**Derived data in this repository.** Some tracked files under `outputs/reports/` are derived from the dataset above.
+Most are aggregates; a few contain case-level rows keyed by the dataset's anonymised declaration IDs
+(`case_summary.csv`, `repeated_activities_by_case.csv` and the `day7_8_*` ML audit files). They are adaptations
+shared under the same licence, CC BY-NC 4.0: credit the dataset as cited above, indicate changes, and do not use
+them commercially. The SmartBPM code itself is not covered by the dataset licence.
+
+## Limitations
+
+In short:
+- One historical log with completion timestamps only.
+- Elapsed spans include waiting.
+- ML results are historical validation only; the test set is locked.
+- One real LLM generation, and RAG has not been used live.
+- The simulations replay or reweight recorded histories. They are not queueing models, both temporal baselines fail
+  validation, and no causal time savings are estimated.
+- Observed-gap scenarios are backend-only until Day 2.
+
+Full list: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Project structure
+
+```
+app.py                     Streamlit entry point: sidebar, filters, Overview and Discovery sections
+src/smartbpm/              analytics, ML, LLM/RAG and simulation packages; ui_*.py page renderers
+  simulation/              baselines (trace bootstrap, legacy) and scenario engines (repetition, gap)
+  prompts/, schemas/       LLM prompt templates and JSON schemas
+scripts/                   pipeline and verification scripts (see scripts/README.md)
+  manual/                  live Groq smoke check (requires --live and GROQ_API_KEY)
+  archive/                 one-time browser checks and audits
+tests/                     pytest suite (AppTest UI tests, mocked Groq)
+data/raw/                  original XES (git-ignored)
+data/processed/            prepared Parquet (git-ignored)
+data/rag_knowledge/        reviewed RAG passages and source manifest
+outputs/                   reports (tracked), models/simulations/recommendation DB (git-ignored)
+docs/                      ARCHITECTURE, USER_GUIDE, LIMITATIONS, status/ (dated status), archive/ (history)
+SmartBPM_RAG_Codex_Starter/ RAG source package and source register
+```

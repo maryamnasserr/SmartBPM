@@ -1,0 +1,36 @@
+{
+  "selection_id": "SEL-A-payment-end",
+  "arm": "groq_rag",
+  "request_key": "cb3311df2be580e01d0a72e2942f37c15e3627f9ec85f300e02c71d568b3d065",
+  "evidence_ids": [
+    "EV-b710dc6aea58f006bea6",
+    "EV-f6b680aaa7c247a6a99f"
+  ],
+  "passages": [
+    "OFF-002",
+    "OFF-006",
+    "OFF-003"
+  ],
+  "call_number": 1,
+  "attempt_number": 1,
+  "created_at": "2026-11-13T16:32:55+00:00",
+  "status": "invalid_output",
+  "validation_error": "Model output failed validation. No recommendations saved. Review the evidence and explicitly try again.",
+  "failure_reasons": [
+    "validator: No numerical claims, code, formulas or commands in proposal prose",
+    "screen: number or % in prose in suggested_change: \"n the transition from  to , targeting a 20% reduction in the\"",
+    "screen: number or % in prose in assumptions: \"Assumes that a 20% reduction is tech\"",
+    "screen: no assumption contains the word \"hypothetical\"",
+    "screen: suggested_change lacks investigate/review/examine/check/explore: \"Apply a hypothetical proportional shortening of the recorded elapsed gap on the transition\""
+  ],
+  "raw_response": {
+    "content": "{\"recommendations\":[{\"title\":\"Reduce observed waiting between Request Payment and Payment Handled\",\"suggested_change\":\"Apply a hypothetical proportional shortening of the recorded elapsed gap on the transition from Request Payment to Payment Handled, targeting a 20% reduction in the observed gap duration.\",\"affected_activities\":[\"Request Payment\",\"Payment Handled\"],\"target_activity\":\"Payment Handled\",\"intervention_type\":\"observed_gap_scale_adjustment\",\"parameter\":\"observed_gap_hours\",\"expected_mechanism\":\"A proportional scaling of the recorded elapsed time between the two activities would hypothetically lower the overall case duration for cases that experience this transition.\",\"expected_direction\":\"Hypothesized reduction in observed case duration; not evaluated\",\"proposed_scenarios\":[{\"name\":\"conservative\",\"relative_change\":-0.2}],\"assumptions\":[\"Assumes the observed gap reflects a consistent, repeatable delay that can be proportionally reduced without violating process controls.\",\"Assumes that a 20% reduction is technically feasible within system constraints.\",\"Assumes that the reduction does not impact required approvals or audit trails.\"],\"risks\":[\"Potential misalignment with regulatory or audit requirements if the gap reduction is interpreted as shortening actual processing time.\",\"Risk of unintended side effects on downstream activities if the gap is tied to legitimate waiting periods.\",\"Risk that the observed gap includes legitimate waiting for approvals, so scaling may not reflect real improvement.\"],\"uncertainty\":[\"Uncertain whether the observed gap is due to process inefficiency or necessary waiting for approvals.\",\"Uncertain impact on overall throughput given unknown staffing or resource constraints.\",\"Uncertain whether a proportional reduction is realistic in operational practice.\"],\"evidence_ids\":[\"EV-f6b680aaa7c247a6a99f\"],\"source_citations\":[{\"source_id\":\"S1\",\"passage_id\":\"OFF-002\"}]}],\"abstention_reason\":\"\"}",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 2593,
+      "output_tokens": 513
+    }
+  },
+  "transport_error": null,
+  "seconds": 2.2720489999992424
+}

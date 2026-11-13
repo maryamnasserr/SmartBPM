@@ -70,4 +70,4 @@ def render_performance(events, full_events, tables):
         candidates=candidate_comparison(stats)
         st.dataframe(candidates,hide_index=True,width="stretch")
         st.download_button("Export candidate comparison",csv_bytes(candidates),"smartbpm_candidate_targets.csv","text/csv",on_click="ignore")
-        st.caption("Future human-reviewed interventions need additional evidence. Simulation can explore explicitly assumed span/path scenarios; completion-only timestamps cannot identify service times, capacity or queues. No recommendation or simulation is implemented.")
+        st.caption("Future human-reviewed interventions need additional evidence. Simulation can explore explicitly assumed span/path scenarios; completion-only timestamps cannot identify service times, capacity or queues. Recommendation review and baseline simulation are available in their respective main pages; approved repetition hypotheses can be explored as retrospective composition sensitivity in Scenario Comparison; causal intervention effects are not estimated.")

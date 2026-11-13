@@ -95,3 +95,27 @@ Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 /Microsoft/
+
+# Reproducible local RAG indexes and isolated PDF audit tooling
+/data/rag_knowledge/index/
+/outputs/rag_audit_tools/
+/outputs/reports/rag/browser/profile_*/
+
+# Disposable headless browser profiles from Days 30-32 verification
+/outputs/reports/day30_32/browser/profile_*/
+
+# Disposable Day 33 browser verification profiles
+/outputs/reports/day33/browser/profile_*/
+
+# Any headless browser profile used by verification scripts (may hold cookies,
+# history and Crashpad crash dumps) and local recovery checkpoints
+/outputs/reports/**/browser/profile_*/
+/outputs/checkpoints/
+*.dmp
+
+# Third-party paper kept locally only (redistribution rights unconfirmed); source URL in
+# SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/01_SOURCE_REGISTER.md
+/SmartBPM_RAG_Codex_Starter/reference_only/*.pdf
+
+# Local kill switch for live Groq evaluation runs (scripts/evaluate_rag.py)
+outputs/eval/LIVE_RUNS_PAUSED

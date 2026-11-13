@@ -1,0 +1,41 @@
+{
+  "stage": "audit completed before implementation",
+  "research_questions": "No formal numbered research questions found in searched repository documentation; audit rows refer to user-stated objectives, not invented RQs.",
+  "baseline_candidate": {
+    "rule": "Use later half of original simulation-training cases by start timestamp, grouping equal starts; no validation-driven window search. Whole-history bootstrap.",
+    "evidence": "Training-only early/late transition TV 0.39887340115576714 and mean span change 11.66508845394141 to 8.9487067104161 days.",
+    "calibration": "Original simulation train only, endpoints already purged before simulation validation.",
+    "evaluation": "Original development validation, held out from fitting but previously examined. Not a pristine independent evaluation.",
+    "seeds": [
+      27001,
+      27002,
+      27003,
+      27004,
+      27005
+    ],
+    "cases_per_replication": 2000,
+    "criteria": "Existing simulation.evaluation.CRITERIA unchanged; all must pass; retain candidate failure. No new legacy holdout evaluation and no retry/search based on results."
+  },
+  "structural_experiment": {
+    "rule": "On selected eligible repeated-target cases, remove every occurrence after the first. A case is eligible only if the last event is not the target, so first/last endpoints and all remaining timestamps are preserved.",
+    "probability": "q=(-relative_change)*training_repeated_cases/training_eligible_cases; fail if q>1 or no eligible cases. q is frozen before validation. Repetition-case probability is reduced in expectation on calibration population, not by percentage points.",
+    "relative_change": -0.3,
+    "calibration": "Original simulation train only",
+    "evaluation": "Apply fixed operator/q to untreated development-validation histories. This assesses structural invariants out of calibration; it cannot validate intervention efficacy without treated outcomes.",
+    "seeds": [
+      34001,
+      34002,
+      34003,
+      34004,
+      34005
+    ],
+    "duration": "All case spans fixed by construction; causal duration effect unidentifiable, report null estimate, never count zero span change as evidence of no real effect.",
+    "downstream": "Other event labels/order/timestamps fixed. New adjacency edges are hypothetical bypasses; report unseen edges and unverified control feasibility.",
+    "production": "Research-only experiment. Do not silently extend existing production approval to new event-deletion assumptions."
+  },
+  "implementation_decisions": [
+    "Keep frozen ML models and final test untouched; audit existing selection/threshold/calibration caveats.",
+    "Add export traceability: exact mining citations, separately labelled descriptive performance context, explicit absent ML link, recommendation, approval, model/configuration/results, source/code hashes.",
+    "Preserve retrospective mixture and failed chronological results."
+  ]
+}

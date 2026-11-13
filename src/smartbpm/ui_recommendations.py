@@ -1,18 +1,18 @@
 """Human-controlled recommendation workbench; all model/repository logic is separate."""
-from dataclasses import replace
-import json
 import os
 from pathlib import Path
 import sqlite3
-from urllib.parse import urlsplit
 
 import streamlit as st
 
 from smartbpm.recommendation_evidence import canonical, retrieve, select_evidence
-from smartbpm.recommendation_llm import LLMClient, ProviderError, load_config
-from smartbpm.recommendation_repository import RecommendationRepository
+from smartbpm.recommendation_llm import LLMClient, load_config, ProviderError
 from smartbpm.recommendation_service import generate_recommendations
 from smartbpm.recommendation_validation import RecommendationError
+from smartbpm.recommendation_repository import RecommendationRepository
+from smartbpm.rag_knowledge import KnowledgeError, load_knowledge
+from smartbpm.rag_retrieval import retrieve_context
+from smartbpm.rag_validation import retrieval_citation_summary
 
 
 def repository_for(root):
@@ -20,50 +20,61 @@ def repository_for(root):
         str(Path(root)/'outputs/recommendations/recommendations.sqlite3'))))
 
 
+def show_sources(context, citations=None):
+    st.caption('Knowledge version: ' + context['knowledge_version'][:16])
+    cited = {(c['source_id'],c['passage_id']) for c in citations} if citations is not None else None
+    for passage in context['passages']:
+        if cited is not None and (passage['source_id'],passage['passage_id']) not in cited:
+            continue
+        with st.expander(passage['title'] + ' · ' + passage['source_id'] + ' / ' + passage['passage_id']):
+            st.caption('Documented context · ' + passage['authority'] + ' · scope: ' + passage['scope'])
+            st.write(passage['text'])
+            st.markdown('[Open source](' + passage['source_url'] + ')')
+            st.caption('Location: ' + passage['locator'])
+            st.caption('Limitations: ' + passage['limitations'])
+
+
+def go_to_scenarios():
+    st.session_state['navigation'] = 'Simulation & Comparison'
+    st.session_state['section_Simulation & Comparison'] = 'Scenario Comparison'
+
+
 def render_recommendations(root, activities):
     st.subheader('AI Recommendations')
     st.caption('SmartBPM AI Process Improvement Analyst')
-    st.info('Improvement hypotheses require human review. No process changes or simulation are executed.')
+    st.info('Improvement hypotheses require human review. Approved repetition scenarios can be tested in Simulation & Comparison; business processes are not changed.')
+    client = LLMClient(load_config())
+    st.info(client.status()['message'])
+    st.caption('Groq: openai/gpt-oss-20b. One request per click, no automatic retries. Saved results are reused for unchanged inputs. Only selected aggregate findings leave the backend.')
+    rag_enabled = st.checkbox('Ground recommendations with documented process knowledge (RAG)',
+        value=False, key='rec_rag_enabled', help='Local retrieval makes no API request. Review sources before explicitly generating.')
+    knowledge, rag_error = None, None
+    if rag_enabled:
+        try:
+            knowledge = load_knowledge(Path(root)/'data/rag_knowledge')
+            if not knowledge['ready']:
+                raise KnowledgeError('No approved domestic knowledge is available')
+            st.success(f"RAG ready · {len(knowledge['records'])} reviewed domestic-context passages")
+            st.caption('Reviewed short official factual summaries. Unverified repository findings and international-only research are excluded. Citation checks still require human review of meaning.')
+        except KnowledgeError as exc:
+            rag_error = str(exc)
+            st.warning('RAG unavailable: ' + rag_error + '. Restore the reviewed knowledge files or switch RAG off explicitly.')
+    else:
+        st.caption('RAG off · recommendations use calculated evidence only.')
     try:
-        secrets = dict(st.secrets) if st.secrets else {}
-    except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
-        secrets = {}
-    try:
-        config = load_config(secrets)
         repository = repository_for(root)
         records = repository.recommendations()
     except (ValueError, OSError, sqlite3.Error):
-        st.error('Configuration or local recommendation storage is invalid. Check settings and storage permissions; existing analytics remain available.')
+        st.error('Local recommendation storage is unavailable. Check storage permissions; existing analytics remain available.')
         return
-    mode = st.radio('Generation mode', ['Configured provider', 'Offline mock (no LLM)'], horizontal=True, key='rec_mode')
-    mock = mode == 'Offline mock (no LLM)'
-    active = replace(config, provider='mock') if mock else config
-    client = LLMClient(active)
-    st.write('Selected model: ' + ('deterministic-fixture-v1 — MOCK' if mock else config.model))
-    status_key = canonical([config.provider, config.model, config.base_url])
-    if mock or config.provider == 'mock':
-        st.warning('MOCK responses only. This mode tests the workflow and is not evidence of LLM recommendation quality.')
-    else:
-        if st.button('Check provider connection'):
-            st.session_state['rec_connection'] = (status_key, client.status())
-        saved_status = st.session_state.get('rec_connection')
-        if saved_status and saved_status[0] == status_key:
-            status = saved_status[1]
-            (st.success if status['model_available'] else st.warning)(status['message'])
-        else:
-            st.caption('Connection status: not checked. A reachable server is not a verified generation call.')
-    live = [g for g in repository.generations() if g['metadata'].get('live_call_succeeded')]
-    st.caption('Validated real-model generations stored: ' + str(len(live)))
-    cards = st.columns(4)
-    cards[0].metric('Recommendations (includes mocks)', len(records))
+    show_fixtures = st.checkbox('Show archived MOCK test fixtures', value=False,
+        help='Archived workflow fixtures are not AI recommendations or evidence of model quality.')
+    records = [r for r in records if show_fixtures or not r['generation']['metadata']['mock']]
+    cards = [column.empty() for column in st.columns(4)]
+    cards[0].metric('Saved proposals' if not show_fixtures else 'Saved proposals (includes MOCK)', len(records))
     for column, state in zip(cards[1:], ['pending', 'approved', 'rejected']):
         column.metric(state.title(), sum(r['review_status'] == state for r in records))
-    with st.expander('Local Ollama setup and connection help'):
-        st.markdown('Install Ollama when ready, then run the commands below. No API key is required. Start with one suggestion and a small evidence selection on an 8 GB laptop. If memory is tight, use the smaller model. Availability and speed depend on free memory and hardware.')
-        st.code('ollama pull qwen3:4b\n# If needed instead:\nollama pull qwen3:1.7b\n# Start the server only if it is not already running:\nollama serve', language='powershell')
-        st.code('$env:SMARTBPM_LLM_PROVIDER="ollama"\n$env:SMARTBPM_LLM_BASE_URL="http://localhost:11434"\n$env:SMARTBPM_LLM_MODEL="qwen3:4b"\n.\\.venv\\Scripts\\python.exe -m streamlit run app.py', language='powershell')
-        st.markdown('See [the setup guide](https://docs.ollama.com/quickstart) and `docs/DAY13_15_LLM_RECOMMENDATIONS.md`. Calls disable thinking, use a bounded context, and unload the model after generation. No automatic model installation or paid-provider fallback occurs.')
-    st.markdown('### Generate recommendations')
+    st.markdown('### Prepare verified evidence')
     st.caption('This page uses its own explicit whole-case scope. Other sidebar filters do not change the evidence or frozen global ML validation results.')
     scope = st.selectbox('Process analysis scope', ['Full event log', 'Cases containing activity'])
     activity = st.selectbox('Scope activity', activities) if scope != 'Full event log' else None
@@ -86,41 +97,49 @@ def render_recommendations(root, activities):
             st.warning(warning + '. Only the remaining verified historical evidence is available.')
         options = [e['evidence_id'] for e in package['evidence']]
         lookup = {e['evidence_id']: e for e in package['evidence']}
-        defaults = [e['evidence_id'] for e in package['evidence'] if e['kind'] == 'repetition'][:1]
+        defaults = [e['evidence_id'] for e in package['evidence'] if e['kind'] in ('historical_summary', 'repetition', 'observed_gap')][:4]
         selected = st.multiselect('Evidence supplied to the analyst', options, default=defaults,
             format_func=lambda eid: lookup[eid]['kind'] + ' · ' + ', '.join(lookup[eid]['activities']) + ' · ' + eid,
             key='rec_evidence_' + package['package_id'])
-        maximum = st.slider('Maximum suggestions', 1, 3, 1)
-        remote = urlsplit(active.base_url).hostname not in ('localhost', '127.0.0.1', '::1') and active.provider != 'mock'
-        consent = st.checkbox('Send the selected aggregate evidence to the configured external provider; charges may apply', value=False) if remote else True
-        if st.button('Generate recommendations', disabled=not selected or not consent, type='primary'):
+        chosen = select_evidence(package, selected)
+        rag = None
+        if rag_enabled and knowledge is not None:
+            with st.spinner('Retrieving relevant documented context locally...'):
+                rag = retrieve_context(knowledge, chosen)
+            st.markdown('### Relevant process knowledge')
+            if rag['passages']:
+                st.caption('Review these sources before generating. Documentation supplies context; observed measurements remain in the evidence inspector.')
+                show_sources(rag)
+                st.download_button('Export retrieved source snapshot', canonical(rag),
+                    file_name='smartbpm_rag_sources.json', mime='application/json')
+            else:
+                rag_error = 'No relevant approved passages match this evidence selection'
+                st.warning(rag_error + '. Select relevant process evidence or explicitly switch RAG off.')
+        st.download_button('Export selected verified evidence', canonical(chosen),
+            file_name='smartbpm_verified_evidence.json', mime='application/json')
+        if st.button('Generate recommendations', disabled=not selected or bool(rag_enabled and (rag_error or rag is None)),
+                     help='Generate one concise hypothesis or reuse a saved result for these inputs.'):
             try:
-                chosen = select_evidence(package, selected)
-                # Refuse stale evidence rather than silently modifying a reviewed snapshot.
-                fresh = select_evidence(retrieve(root, activity, include_ml, local_case and include_ml), selected)
-                if fresh['package_id'] != chosen['package_id']:
-                    raise ValueError('Stale evidence')
-                with st.spinner('Generating and validating proposals. No process changes are executed...'):
-                    generation = generate_recommendations(chosen, client, repository, maximum)
-                st.session_state['rec_last_generation'] = generation['generation_id']
-                st.rerun()
+                with st.spinner('Checking saved results or requesting a Groq hypothesis...'):
+                    result, reused = generate_recommendations(chosen, client, repository, maximum=1, return_status=True, rag=rag)
+                st.info('Reused saved result; no Groq request made.' if reused else 'New Groq result received and validated.')
+                if result['output']['abstention_reason']:
+                    st.warning(result['output']['abstention_reason'])
+                else:
+                    st.success('Validated recommendations available below for human review.')
+                records = repository.recommendations()
+                records = [r for r in records if show_fixtures or not r['generation']['metadata']['mock']]
+                cards[0].metric('Saved proposals' if not show_fixtures else 'Saved proposals (includes MOCK)', len(records))
+                for column, state in zip(cards[1:], ['pending', 'approved', 'rejected']):
+                    column.metric(state.title(), sum(r['review_status'] == state for r in records))
             except (ProviderError, RecommendationError) as exc:
                 st.error(str(exc))
-            except (ValueError, OSError, KeyError, TypeError, sqlite3.Error):
-                st.error('Evidence or storage changed. Reload verified evidence before trying again.')
+            except (ValueError, OSError, sqlite3.Error):
+                st.error('Recommendation storage or evidence validation failed. No unvalidated output is displayed.')
         st.markdown('### Evidence inspector')
         for item in package['evidence']:
             with st.expander(item['kind'] + ' · ' + item['evidence_id']):
                 show_evidence(item)
-    last = st.session_state.get('rec_last_generation')
-    for generation in repository.generations():
-        if generation['generation_id'] == last:
-            meta = generation['metadata']
-            st.success('MOCK workflow completed; not real AI output.' if meta['mock'] else 'A real provider call returned a mechanically validated result; human quality review is still required.')
-            if generation['output']['abstention_reason']:
-                st.info('Analyst abstained: ' + generation['output']['abstention_reason'])
-            st.write({'model': meta['model'], 'usage_by_attempt': meta['usage_by_attempt'],
-                      'estimated_API_cost': meta['total_estimated_cost']})
     st.markdown('### Recommendation review')
     for record in records:
         rec = record['content']
@@ -128,6 +147,17 @@ def render_recommendations(root, activities):
         label = 'MOCK · ' if record['generation']['metadata']['mock'] else 'MODEL · '
         with st.expander(label + rec['title'] + ' · ' + record['review_status'], expanded=False):
             st.caption(rid)
+            st.markdown('**Why did SmartBPM recommend this?**')
+            saved_context = record['generation']['metadata'].get('rag')
+            if saved_context is not None:
+                st.markdown('**Relevant documented knowledge and source citations**')
+                summary = retrieval_citation_summary(saved_context, rec.get('source_citations', []))
+                st.caption(f"Retrieved {len(summary['retrieved'])}: {', '.join(summary['retrieved']) or 'none'} · "
+                           f"Cited {len(summary['cited'])}: {', '.join(summary['cited']) or 'none'}")
+                show_sources(saved_context, rec.get('source_citations', []))
+                st.caption('These are the sources saved with this generation. Citation identity is checked; factual entailment and applicability need human review.')
+            else:
+                st.caption('Generated without document retrieval. No external source citations were supplied.')
             st.markdown('**Observed problem — exact retrieved findings**')
             for evidence in record['evidence_provenance']:
                 show_evidence(evidence)
@@ -143,7 +173,8 @@ def render_recommendations(root, activities):
             st.write({'intervention': rec['intervention_type'], 'parameter': rec['parameter'],
                       'target': rec['target_activity'], 'affected_activities': rec['affected_activities']})
             st.dataframe(rec['proposed_scenarios'], hide_index=True, width='stretch')
-            st.caption('Schema-compatible, pending semantic/feasibility review. Simulation does not yet support or evaluate these changes.')
+            from smartbpm import interventions_catalog as catalogue
+            st.caption('Executable as: ' + catalogue.entry(rec['intervention_type'])['mechanism'] + ' No causal duration benefit is estimated.')
             with st.form('review_' + rid):
                 notes = st.text_area('Review notes', value=record['review_notes'], key='notes_' + rid, max_chars=2000)
                 decision = st.selectbox('Review decision', ['pending', 'approved', 'rejected'],
@@ -153,28 +184,43 @@ def render_recommendations(root, activities):
                     if decision == 'approved' and (not checked or not notes.strip()):
                         st.error('Approval requires the review checkbox and review notes.')
                     else:
-                        repository.review(rid, decision, notes)
-                        st.rerun()
+                        try:
+                            repository.review(rid, decision, notes)
+                        except ValueError as exc:
+                            st.error(str(exc) + '. Keep it pending or reject it.')
+                        else:
+                            st.rerun()
             with st.expander('Review history'):
                 st.write(record['review_history'])
-    st.markdown('### Prepared for Future Simulation — Not Yet Evaluated')
+    st.markdown('### Approved hypotheses and simulation hand-off')
+    st.caption('Approved real-model hypotheses with a supported intervention type can be run as retrospective reweighting scenarios in Simulation & Comparison. Exports below contain no simulation results.')
     approved = [r for r in records if r['review_status'] == 'approved']
+    st.button('Continue to Simulation & Comparison', on_click=go_to_scenarios,
+              disabled=not any(not r['generation']['metadata']['mock'] for r in approved),
+              help='Use an approved supported real-model hypothesis for retrospective comparison.')
     if approved:
         st.dataframe([{'id': r['recommendation_id'], 'title': r['content']['title'],
             'parameter': r['content']['parameter'], 'target': r['content']['target_activity'],
             'mock': r['generation']['metadata']['mock']} for r in approved], hide_index=True, width='stretch')
     else:
         st.caption('No approved recommendations yet.')
+    from smartbpm.simulation_interventions import executable_specs
+    specs = executable_specs(repository)
+    st.download_button('Export approved intervention specifications',
+                       canonical(specs), file_name='smartbpm_intervention_specs.json',
+                       mime='application/json', disabled=not specs)
     real_export = repository.export_approved()
     st.download_button('Export approved real-model recommendations', canonical(real_export),
                        file_name='smartbpm_approved_recommendations.json', mime='application/json',
                        disabled=not real_export['recommendations'])
-    mock_export = repository.export_approved(allow_mock=True)
-    mock_export['recommendations'] = [r for r in mock_export['recommendations'] if r['mock']]
-    mock_export['contains_mock'] = bool(mock_export['recommendations'])
-    st.download_button('Export approved MOCK examples (workflow testing only)', canonical(mock_export),
-                       file_name='smartbpm_MOCK_recommendations.json', mime='application/json',
-                       disabled=not mock_export['recommendations'])
+    if show_fixtures:
+        mock_export = repository.export_approved(allow_mock=True)
+        mock_export['recommendations'] = [r for r in mock_export['recommendations'] if r['mock']]
+        mock_export['contains_mock'] = bool(mock_export['recommendations'])
+        st.download_button('Export approved MOCK examples (workflow testing only)', canonical(mock_export),
+                           file_name='smartbpm_MOCK_recommendations.json', mime='application/json',
+                           disabled=not mock_export['recommendations'])
+
 
 
 def show_evidence(item):

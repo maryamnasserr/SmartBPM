@@ -1,0 +1,22 @@
+{
+  "status": "post-primary-results diagnostic, not confirmatory",
+  "question": "How much does the span result depend on the assumed intervention representation?",
+  "baseline": "Exact existing full-scope mixture baseline draws",
+  "seeds": [
+    31001,
+    31002,
+    31003,
+    31004,
+    31005
+  ],
+  "cases_per_replication": 2000,
+  "thinning_seeds": [
+    131001,
+    131002,
+    131003,
+    131004,
+    131005
+  ],
+  "operator_probability_source": "Frozen original simulation-training calibration; never refitted on these histories",
+  "validation_claim": "None; same-population retrospective assumption sensitivity only"
+}

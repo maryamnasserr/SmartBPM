@@ -18,7 +18,7 @@ def main():
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     try:
-        quality, preprocessing, summary = run_day2(args.dataset, args.processed_dir, args.report_dir, export_figures=not args.no_figures)
+        quality, preprocessing, summary = run_day2(args.dataset, args.processed_dir, args.report_dir, export_figures=not args.no_figures, root=ROOT)
     except (OSError, ValueError, TypeError, RuntimeError, AssertionError, ET.ParseError) as exc:
         logging.error("Day 2 failed: %s", exc)
         return 1

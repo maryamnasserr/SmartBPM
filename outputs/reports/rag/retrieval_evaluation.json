@@ -1,0 +1,127 @@
+{
+  "retrieval": {
+    "knowledge_version": "6e885e7c58bda7c5ffaa23fed7efca902a643b18387b607020f2eaf57d1ce311",
+    "retrieval_config": {
+      "version": "lexical-1.0",
+      "maximum_passages": 3,
+      "minimum_overlap": 1,
+      "scope": "domestic_factual",
+      "maximum_query_characters": 2000
+    },
+    "cases": [
+      {
+        "id": "resubmission",
+        "query": "rejection resubmission repeat",
+        "relevant": [
+          "OFF-003"
+        ],
+        "retrieved": [
+          "OFF-003",
+          "OFF-006"
+        ],
+        "retrieval_ms": 0.6412999998701707,
+        "precision": 0.5,
+        "recall": 1.0,
+        "empty_correct": null,
+        "top_one_correct": true
+      },
+      {
+        "id": "permission",
+        "query": "prior travel permit permission",
+        "relevant": [
+          "OFF-001"
+        ],
+        "retrieved": [
+          "OFF-001"
+        ],
+        "retrieval_ms": 0.1460000000861328,
+        "precision": 1.0,
+        "recall": 1.0,
+        "empty_correct": null,
+        "top_one_correct": true
+      },
+      {
+        "id": "approval",
+        "query": "approval supervisor payment director",
+        "relevant": [
+          "OFF-002"
+        ],
+        "retrieved": [
+          "OFF-002"
+        ],
+        "retrieval_ms": 0.13480000006893533,
+        "precision": 1.0,
+        "recall": 1.0,
+        "empty_correct": null,
+        "top_one_correct": true
+      },
+      {
+        "id": "coverage",
+        "query": "pilot department university coverage",
+        "relevant": [
+          "OFF-004"
+        ],
+        "retrieved": [
+          "OFF-004"
+        ],
+        "retrieval_ms": 0.13480000006893533,
+        "precision": 1.0,
+        "recall": 1.0,
+        "empty_correct": null,
+        "top_one_correct": true
+      },
+      {
+        "id": "limitations",
+        "query": "bottlenecks throughput questions",
+        "relevant": [
+          "OFF-006"
+        ],
+        "retrieved": [
+          "OFF-006"
+        ],
+        "retrieval_ms": 0.12820000006286136,
+        "precision": 1.0,
+        "recall": 1.0,
+        "empty_correct": null,
+        "top_one_correct": true
+      },
+      {
+        "id": "cross_process",
+        "query": "international budget overspend percentages",
+        "relevant": [],
+        "retrieved": [],
+        "retrieval_ms": 0.08319999983541493,
+        "precision": null,
+        "recall": null,
+        "empty_correct": true,
+        "top_one_correct": null
+      },
+      {
+        "id": "unrelated",
+        "query": "quantum photons galaxies",
+        "relevant": [],
+        "retrieved": [],
+        "retrieval_ms": 0.11969999991379154,
+        "precision": null,
+        "recall": null,
+        "empty_correct": true,
+        "top_one_correct": null
+      },
+      {
+        "id": "empty",
+        "query": "",
+        "relevant": [],
+        "retrieved": [],
+        "retrieval_ms": 0.11060000019824656,
+        "precision": null,
+        "recall": null,
+        "empty_correct": true,
+        "top_one_correct": null
+      }
+    ],
+    "macro_recall_nonempty": 1.0,
+    "top_one_accuracy_nonempty": 1.0,
+    "correct_empty_cases": 3,
+    "limitation": "Tiny hand-authored development set, not an independent retrieval benchmark or evidence of better recommendations."
+  }
+}

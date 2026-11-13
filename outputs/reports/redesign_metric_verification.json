@@ -1,0 +1,212 @@
+[
+  {
+    "metric": "Cases",
+    "definition": "Distinct case IDs",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 10500,
+    "frontend_payload": 10500,
+    "status": "PASS"
+  },
+  {
+    "metric": "Events",
+    "definition": "Recorded event occurrences",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 56437,
+    "frontend_payload": 56437,
+    "status": "PASS"
+  },
+  {
+    "metric": "Activities",
+    "definition": "Distinct recorded activity labels",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 17,
+    "frontend_payload": 17,
+    "status": "PASS"
+  },
+  {
+    "metric": "Resources",
+    "definition": "Distinct nonmissing resource categories",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 2,
+    "frontend_payload": 2,
+    "status": "PASS"
+  },
+  {
+    "metric": "Paths",
+    "definition": "Distinct timestamp/source-ordered activity sequences",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 99,
+    "frontend_payload": 99,
+    "status": "PASS"
+  },
+  {
+    "metric": "Repeating cases",
+    "definition": "Cases with any activity occurring more than once",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 1019,
+    "frontend_payload": 1019,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration count",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 10500.0,
+    "frontend_payload": 10500.0,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration mean",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 11.525721979717813,
+    "frontend_payload": 11.525721979717813,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration std",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 17.02056573180521,
+    "frontend_payload": 17.02056573180521,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration min",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 0.0,
+    "frontend_payload": 0.0,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration 5%",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 2.3537754629629632,
+    "frontend_payload": 2.3537754629629632,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration 25%",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 5.817022569444445,
+    "frontend_payload": 5.817022569444445,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration 50%",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 7.330289351851851,
+    "frontend_payload": 7.330289351851851,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration 75%",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 12.241634837962962,
+    "frontend_payload": 12.241634837962962,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration 90%",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 20.120839120370373,
+    "frontend_payload": 20.120839120370373,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration 95%",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 29.20535358796295,
+    "frontend_payload": 29.20535358796295,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration 99%",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 76.29458449074089,
+    "frontend_payload": 76.29458449074089,
+    "status": "PASS"
+  },
+  {
+    "metric": "Duration max",
+    "definition": "Case-level last minus first recorded UTC timestamp, days; pandas linear quantiles",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 469.23631944444446,
+    "frontend_payload": 469.23631944444446,
+    "status": "PASS"
+  },
+  {
+    "metric": "Activity frequencies",
+    "definition": "Event occurrences per activity",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": {
+      "Declaration SUBMITTED by EMPLOYEE": 11531,
+      "Declaration FINAL_APPROVED by SUPERVISOR": 10131,
+      "Payment Handled": 10044,
+      "Request Payment": 10040,
+      "Declaration APPROVED by ADMINISTRATION": 8202,
+      "Declaration APPROVED by BUDGET OWNER": 2820,
+      "Declaration REJECTED by EMPLOYEE": 1365,
+      "Declaration REJECTED by ADMINISTRATION": 952,
+      "Declaration APPROVED by PRE_APPROVER": 685,
+      "Declaration REJECTED by SUPERVISOR": 293,
+      "Declaration SAVED by EMPLOYEE": 135,
+      "Declaration REJECTED by MISSING": 91,
+      "Declaration REJECTED by PRE_APPROVER": 86,
+      "Declaration REJECTED by BUDGET OWNER": 59,
+      "Declaration FOR_APPROVAL by ADMINISTRATION": 1,
+      "Declaration FOR_APPROVAL by SUPERVISOR": 1,
+      "Declaration FOR_APPROVAL by PRE_APPROVER": 1
+    },
+    "frontend_payload": {
+      "Declaration SUBMITTED by EMPLOYEE": 11531,
+      "Declaration FINAL_APPROVED by SUPERVISOR": 10131,
+      "Payment Handled": 10044,
+      "Request Payment": 10040,
+      "Declaration APPROVED by ADMINISTRATION": 8202,
+      "Declaration APPROVED by BUDGET OWNER": 2820,
+      "Declaration REJECTED by EMPLOYEE": 1365,
+      "Declaration REJECTED by ADMINISTRATION": 952,
+      "Declaration APPROVED by PRE_APPROVER": 685,
+      "Declaration REJECTED by SUPERVISOR": 293,
+      "Declaration SAVED by EMPLOYEE": 135,
+      "Declaration REJECTED by MISSING": 91,
+      "Declaration REJECTED by PRE_APPROVER": 86,
+      "Declaration REJECTED by BUDGET OWNER": 59,
+      "Declaration FOR_APPROVAL by ADMINISTRATION": 1,
+      "Declaration FOR_APPROVAL by SUPERVISOR": 1,
+      "Declaration FOR_APPROVAL by PRE_APPROVER": 1
+    },
+    "status": "PASS"
+  },
+  {
+    "metric": "Resource frequencies",
+    "definition": "Event occurrences per resource category",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": {
+      "STAFF MEMBER": 36353,
+      "SYSTEM": 20084
+    },
+    "frontend_payload": {
+      "STAFF MEMBER": 36353,
+      "SYSTEM": 20084
+    },
+    "status": "PASS"
+  },
+  {
+    "metric": "Variant coverage",
+    "definition": "Sum of case counts over all exact paths",
+    "source": "Raw XES XML, UTC; all recorded events retained",
+    "independent": 10500,
+    "frontend_payload": 10500,
+    "status": "PASS"
+  }
+]

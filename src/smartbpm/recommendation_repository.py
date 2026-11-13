@@ -62,12 +62,12 @@ class RecommendationRepository:
         if fingerprint([item['package'], item['output'], item['metadata']]) != item['content_hash']:
             raise ValueError('Stored recommendation content integrity failure')
         validate_package(item['package'])
-        validate_output(canonical(item['output']), item['package'], maximum=3)
+        validate_output(canonical(item['output']), item['package'], maximum=3, rag=item['metadata'].get('rag'))
         return item
 
     def save(self, request_key, package, output, metadata):
         validate_package(package)
-        validate_output(canonical(output), package, maximum=3)
+        validate_output(canonical(output), package, maximum=3, rag=metadata.get('rag'))
         identifier = 'GEN-' + uuid.uuid4().hex
         content_hash = fingerprint([package, output, metadata])
         with self.connect() as db:
@@ -100,14 +100,26 @@ class RecommendationRepository:
                     evidence_provenance=cited, generation=generation,
                     review_status=review[-1]['status'] if review else 'pending',
                     review_notes=review[-1]['notes'] if review else '', review_history=review,
-                    simulation_ready=True, semantic_review_required=True))
+                    simulation_ready=False, semantic_review_required=True))
         return result
 
     def review(self, recommendation_id, status, notes):
         if status not in ('approved', 'rejected', 'pending') or not isinstance(notes, str) or len(notes) > 2000:
             raise ValueError('Invalid review status or notes')
-        if not any(r['recommendation_id'] == recommendation_id for r in self.recommendations()):
+        record = next((r for r in self.recommendations() if r['recommendation_id'] == recommendation_id), None)
+        if record is None:
             raise ValueError('Unknown recommendation')
+        if status == 'approved':
+            from smartbpm import interventions_catalog as catalogue
+            kind = record['content']['intervention_type']
+            if kind not in catalogue.CATALOGUE:
+                raise ValueError('This intervention is unsupported for simulation; keep pending or reject it')
+            item = catalogue.entry(kind)
+            supporting = [e for e in record['evidence_provenance'] if e['kind'] == item['evidence_kind']
+                          and e['facts'].get(item['evidence_target_field']) == record['content']['target_activity']]
+            problem = 'Simulation approval requires exactly one binding finding; unsupported' if len(supporting) != 1                 else catalogue.binding_problem(kind, supporting[0])
+            if problem:
+                raise ValueError(problem)
         if status == 'approved' and not notes.strip():
             raise ValueError('Approval requires notes confirming evidence, assumptions and feasibility were reviewed')
         with self.connect() as db:
@@ -136,9 +148,9 @@ class RecommendationRepository:
                     'baseline_repeated_case_fraction': (binding['facts']['cases'] / binding['facts']['cohort_cases']) if kind == 'repetition' else None,
                     'interpretation': 'Descriptive baseline only; future engine must validate units, mappings and feasibility'},
                 evidence_package_id=item['generation']['package']['package_id'],
-                content_hash=item['generation']['content_hash'], mock=mock, simulation_ready=True,
+                content_hash=item['generation']['content_hash'], mock=mock, simulation_ready=False,
                 generation_metadata=item['generation']['metadata']))
-        result = dict(schema_version='1.0', purpose='Prepared for Future Simulation — Not Yet Evaluated',
+        result = dict(schema_version='1.0', purpose='Approved recommendation export. Contains no simulation results; executable support is decided per engine when a scenario runs in Simulation & Comparison.',
             simulation_implemented=False, contains_mock=any(r['mock'] for r in records), recommendations=records)
         from jsonschema import Draft202012Validator
         schema = json.loads((Path(__file__).parent/'schemas/simulation-handoff-v1.json').read_text())

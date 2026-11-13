@@ -1,29 +1,24 @@
 """Deterministic, bounded retrieval from verified analytics; no semantic/vector search."""
-import hashlib
 import json
 from pathlib import Path
 
-import pandas as pd
-
 from smartbpm.dashboard import C, load_dashboard_events, prepare_dashboard
-from smartbpm.process_mining import discover_transitions, variant_performance
-from smartbpm.ml_training import sha256
+from smartbpm.process_mining import (HIGH_DELAY_DEFINITION, HIGH_DELAY_MIN_FREQUENCY, discover_transitions,
+                                     high_delay_transitions, variant_performance)
+from smartbpm.io_utils import canonical, digest as fingerprint, file_hash as sha256
 
 VERSION = '13-15.1'
+# Package schema: 1.1 adds the optional `high_delay_transitions` summary. 1.0 packages stay valid.
+SCHEMA_VERSION = '1.1'
+HIGH_DELAY_TOP_N = 10
+# Top-N high-delay transitions sent to the LLM and made bindable as observed_gap findings.
+PROMPT_HIGH_DELAY_TOP_N = 5
 LIMITATIONS = [
     'Historical associations do not establish causes or intervention benefits.',
     'Observed gaps are not measured service times or queue times; staffing is unknown.',
     'Endpoints may be censored; timestamp ties retain source order.',
     'Proposed scenarios are hypothetical, not measured improvements.',
 ]
-
-
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
-
-
-def fingerprint(value):
-    return hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
 
 
 def evidence_id(body):
@@ -101,6 +96,16 @@ def retrieve(root, activity=None, include_ml=True, local_case=False):
         add('observed_gap', row, sorted({row['source'], row['target']}),
             'discover_transitions: PM4Py adjacency cross-checked; elapsed gaps only',
             'data/processed/domestic_declarations_cleaned.parquet')
+    # Top high-delay transitions also become bindable observed_gap findings, so an observed-gap
+    # recommendation on any of them is simulation-compatible. Same facts format; existing items unchanged.
+    covered = set(zip(gaps.source, gaps.target))
+    top = high_delay_transitions(transitions, min_frequency=HIGH_DELAY_MIN_FREQUENCY, top_n=PROMPT_HIGH_DELAY_TOP_N)
+    extra = transitions.set_index(['source', 'target']).loc[
+        [pair for pair in zip(top.source, top.target) if pair not in covered]].reset_index()
+    for row in json.loads(extra[transitions.columns].to_json(orient='records', double_precision=15)):
+        add('observed_gap', row, sorted({row['source'], row['target']}),
+            'high_delay_transitions: top transitions by total recorded delay; discover_transitions elapsed gaps only',
+            'data/processed/domestic_declarations_cleaned.parquet')
     variants = variant_performance(tables['case_summary'], tables['process_variants']).head(2)
     for row in json.loads(variants.to_json(orient='records', double_precision=15)):
         sequence = json.loads(row.pop('sequence'))
@@ -139,11 +144,25 @@ def retrieve(root, activity=None, include_ml=True, local_case=False):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             # Do not send raw exception text (which can contain data) to a provider.
             unavailable.append('ML/XAI unavailable or failed verification: ' + type(exc).__name__)
-    package = dict(schema_version='1.0', analysis_version=VERSION, dataset_sha256=digest,
+    package = dict(schema_version=SCHEMA_VERSION, analysis_version=VERSION, dataset_sha256=digest,
                    dataset_identifier='DomesticDeclarations.xes', scope=scope, activities=activities,
-                   evidence=evidence, unavailable=unavailable, limitations=LIMITATIONS)
+                   evidence=evidence, unavailable=unavailable, limitations=LIMITATIONS,
+                   high_delay_transitions=high_delay_summary(transitions))
     package['package_id'] = fingerprint(package)
     return validate_package(package)
+
+
+def high_delay_summary(transitions, top_n=HIGH_DELAY_TOP_N, min_frequency=HIGH_DELAY_MIN_FREQUENCY):
+    """Aggregate top-N high-delay transitions of the scoped cohort. No event rows or case IDs."""
+    ranked = high_delay_transitions(transitions, min_frequency=min_frequency, top_n=top_n)
+    rows = json.loads(ranked.to_json(orient='records', double_precision=15))
+    return {'definition': HIGH_DELAY_DEFINITION, 'ranking': 'total_delay_hours', 'min_frequency': min_frequency,
+            'top_n': top_n,
+            'transitions': [{'transition': r['transition'], 'source': r['source'], 'target': r['target'],
+                             'frequency': r['frequency'], 'cases': r['case_count'], 'mean_hours': r['mean_hours'],
+                             'median_hours': r['median_hours'], 'p95_hours': r['p95_hours'],
+                             'total_delay_hours': r['total_delay_hours'], 'delay_share_pct': r['delay_share_pct']}
+                            for r in rows]}
 
 
 def select_evidence(package, selected_ids):

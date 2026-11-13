@@ -1,4 +1,4 @@
-"""Bounded Ollama native / OpenAI-compatible HTTP adapters. No SDK or key required."""
+"""Bounded backend Groq transport and provider-independent completion contract."""
 from dataclasses import dataclass, field
 import json
 import logging
@@ -6,28 +6,42 @@ import math
 import os
 from pathlib import Path
 import time
-from urllib.parse import urlsplit
-
-import requests
+from typing import Protocol
 
 from smartbpm.recommendation_evidence import canonical
 
 LOG = logging.getLogger(__name__)
 ASSETS = Path(__file__).parent
+UNCONFIGURED_MESSAGE = 'Groq is not yet configured. Set GROQ_API_KEY in the backend environment.'
+
 
 
 class ProviderError(RuntimeError):
-    pass
+    """Safe error that can be presented without credentials or provider bodies."""
+
+
+class RetryableProviderError(ProviderError):
+    """Adapter-normalized timeout, temporary failure or rate limit."""
+
+
+class CompletionAdapter(Protocol):
+    def complete(self, *, messages: list, schema: dict, config: 'LLMConfig') -> dict:
+        """Return content, finish_reason='stop', and optional token usage.
+
+        Adapters own authentication, supported model selection and
+        transport timeouts. Normalize rate limits/timeouts to RetryableProviderError;
+        never include credentials, request bodies or raw provider errors in messages.
+        """
+        ...
 
 
 @dataclass(frozen=True)
 class LLMConfig:
-    provider: str = 'ollama'
-    base_url: str = 'http://localhost:11434'
-    model: str = 'qwen3:4b'
+    provider: str = 'unconfigured'
+    model: str = ''
     api_key: str = field(default='', repr=False)
     timeout: float = 120
-    temperature: float = 0.1
+    temperature: float = .1
     max_tokens: int = 1024
     context_tokens: int = 4096
     retries: int = 1
@@ -35,15 +49,12 @@ class LLMConfig:
     output_price_per_million: float | None = None
 
     def __post_init__(self):
-        url = urlsplit(self.base_url)
-        if self.provider not in ('ollama', 'openai_compatible', 'mock'):
-            raise ValueError('Unsupported provider')
-        if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password or url.query or url.fragment:
-            raise ValueError('Base URL must be HTTP(S), without embedded credentials, query or fragment')
-        if url.scheme == 'http' and url.hostname not in ('localhost', '127.0.0.1', '::1'):
-            raise ValueError('Remote providers require HTTPS')
-        if not self.model.strip() or len(self.model) > 200:
-            raise ValueError('Model name is required')
+        if not isinstance(self.provider, str) or not self.provider.strip():
+            raise ValueError('Provider identifier must be nonblank')
+        if not isinstance(self.model, str) or len(self.model) > 200:
+            raise ValueError('Invalid model name')
+        if self.provider not in ('unconfigured', 'mock') and not self.model.strip():
+            raise ValueError('Explicitly configured adapters require a model name')
         if not math.isfinite(self.timeout) or not 1 <= self.timeout <= 600:
             raise ValueError('Timeout must be between one and six hundred seconds')
         if not math.isfinite(self.temperature) or not 0 <= self.temperature <= 1:
@@ -60,137 +71,175 @@ class LLMConfig:
 
 
 def load_config(secrets=None):
-    """Environment overrides optional Streamlit secrets; no secret values are logged."""
-    secrets = secrets or {}
-    def get(name, default):
-        return os.environ.get('SMARTBPM_LLM_' + name, secrets.get('SMARTBPM_LLM_' + name, default))
-    provider = get('PROVIDER', 'ollama')
-    base = get('BASE_URL', 'http://localhost:11434')
-    def price(name):
-        value = get(name, '')
-        return float(value) if value != '' else None
-    return LLMConfig(provider=provider, base_url=base, model=get('MODEL', 'qwen3:4b'),
-        api_key=get('API_KEY', ''), timeout=float(get('TIMEOUT', 120)),
-        temperature=float(get('TEMPERATURE', .1)), max_tokens=int(get('MAX_TOKENS', 1024)),
-        context_tokens=int(get('CONTEXT_TOKENS', 4096)), retries=int(get('RETRIES', 1)),
-        input_price_per_million=price('INPUT_PRICE_PER_MILLION'),
-        output_price_per_million=price('OUTPUT_PRICE_PER_MILLION'))
+    """Read credentials only from the backend process environment; never probe Groq."""
+    key = os.environ.get('GROQ_API_KEY', '').strip()
+    if not key:
+        return LLMConfig()
+    return groq_config(key)
+
+
+def groq_config(api_key=''):
+    """The single Groq setting set used by the app, CLI and evaluation runner (no retries)."""
+    return LLMConfig(provider='groq', model='openai/gpt-oss-20b', api_key=api_key,
+                     timeout=30, max_tokens=2048, context_tokens=8192, retries=0)
+
+
+class GroqAdapter:
+    """Single bounded HTTP request; no SDK retries, fallback models or raw errors."""
+    def complete(self, *, messages, schema, config):
+        import requests
+        if not config.api_key:
+            raise ProviderError(UNCONFIGURED_MESSAGE)
+        try:
+            with requests.post(
+                'https://api.groq.com/openai/v1/chat/completions',
+                headers={'Authorization': 'Bearer ' + config.api_key},
+                json={'model': config.model, 'messages': messages,
+                      'temperature': config.temperature, 'max_completion_tokens': config.max_tokens,
+                      'reasoning_effort': 'low', 'include_reasoning': False,
+                      'response_format': {'type': 'json_object'}, 'stream': False},
+                timeout=config.timeout, allow_redirects=False,
+            ) as response:
+                if response.status_code == 429:
+                    raise ProviderError('Groq rate limit reached. Wait before explicitly trying again; no automatic retry was made.')
+                if response.status_code in (401, 403):
+                    raise ProviderError('Groq authentication or access failed. Check the backend GROQ_API_KEY and model access.')
+                if response.status_code in (400, 404):
+                    raise ProviderError('Groq rejected the request or the configured model is unavailable. Check model access and request compatibility.')
+                if response.status_code != 200:
+                    raise ProviderError('Groq is unavailable. No automatic retry was made; try again later.')
+                result = response.json()
+            choice = result['choices'][0]
+            usage = result.get('usage', {})
+            return {'content': choice['message']['content'], 'finish_reason': choice['finish_reason'],
+                    'usage': {'input_tokens': usage.get('prompt_tokens'),
+                              'output_tokens': usage.get('completion_tokens')}}
+        except requests.Timeout:
+            raise ProviderError('Groq request timed out. No automatic retry was made; try again explicitly.') from None
+        except requests.RequestException:
+            raise ProviderError('Could not reach Groq. Check backend network access; no automatic retry was made.') from None
+        except (ValueError, TypeError, KeyError, IndexError):
+            raise ProviderError('Groq returned an invalid response. No recommendations saved.') from None
+
+
+
+PROMPT_VERSION = '2.2'
+# v2.1 (prompts/process_analyst_v2.txt) is kept unchanged: it produced the recorded pilot calls.
+HIGH_DELAY_NOTE = ('Context only. Elapsed time between recorded events, not active work time. A high value shows '
+                   'where cases wait, not why. Propose a change only for a transition that is a selected '
+                   'observed_gap finding in untrusted_evidence.')
+PROMPT_FILE = 'prompts/process_analyst_v2_2.txt'
 
 
 def output_schema():
-    return json.loads((ASSETS/'schemas/recommendations-v1.json').read_text())
+    """Recommendation schema v1; its intervention enums must equal the executable catalogue."""
+    from smartbpm import interventions_catalog as catalogue
+    schema = json.loads((ASSETS/'schemas/recommendations-v1.json').read_text())
+    item = schema['properties']['recommendations']['items']['properties']
+    if item['intervention_type']['enum'] != catalogue.types() or item['parameter']['enum'] != catalogue.parameters():
+        raise RuntimeError('Recommendation schema enums differ from the intervention catalogue')
+    return schema
 
 
-def messages_for(package, maximum):
-    # The model receives bounded aggregate facts, not file contents or raw event rows.
+def system_prompt():
+    """Rendered system prompt: the allowed-change paragraph comes from the catalogue."""
+    from smartbpm import interventions_catalog as catalogue
+    template = (ASSETS/PROMPT_FILE).read_text(encoding='utf-8')
+    if f'Prompt version {PROMPT_VERSION}.' not in template.splitlines()[0]:
+        raise RuntimeError('Prompt file header differs from PROMPT_VERSION')
+    if template.count('{ALLOWED_INTERVENTIONS}') != 1:
+        raise RuntimeError('Prompt template must contain exactly one catalogue placeholder')
+    return template.replace('{ALLOWED_INTERVENTIONS}', catalogue.prompt_paragraph())
+
+
+def messages_for(package, maximum, *, rag=None):
+    # Bounded aggregate facts only: no raw histories, personal IDs or file contents.
     facts = [{'evidence_id': e['evidence_id'], 'kind': e['kind'], 'facts': e['facts'],
               'activities': e['activities']} for e in package['evidence']]
-    prompt = (ASSETS/'prompts/process_analyst_v1.txt').read_text()
-    return [{'role': 'system', 'content': prompt}, {'role': 'user', 'content': canonical({
-        'maximum_recommendations': maximum, 'scope': package['scope'],
+    prompt = system_prompt()
+    payload = {
+        'maximum_recommendations': maximum, 'dataset_identifier': package['dataset_identifier'],
+        'dataset_sha256': package['dataset_sha256'], 'scope': package['scope'],
         'untrusted_evidence': facts, 'limitations': package['limitations'],
-        'required_schema': output_schema()})}]
+        'required_schema': output_schema()}
+    high_delay = package.get('high_delay_transitions')
+    if high_delay:
+        from smartbpm.recommendation_evidence import PROMPT_HIGH_DELAY_TOP_N
+        payload['high_delay_transitions'] = {'note': HIGH_DELAY_NOTE, 'transitions': [
+            {'transition': row['transition'], 'occurrences': row['frequency'], 'median_hours': round(row['median_hours'], 2),
+             'p95_hours': round(row['p95_hours'], 2), 'delay_share_pct': round(row['delay_share_pct'], 2)}
+            for row in high_delay['transitions'][:PROMPT_HIGH_DELAY_TOP_N]]}
+    if rag is not None:
+        from smartbpm.rag_context import INSTRUCTIONS, prompt_context
+        prompt += '\n' + INSTRUCTIONS
+        payload['untrusted_retrieved_knowledge'] = prompt_context(rag, package['package_id'])
+    return [{'role': 'system', 'content': prompt}, {'role': 'user', 'content': canonical(payload)}]
 
 
 class LLMClient:
-    def __init__(self, config, transport=None, sleep=time.sleep):
-        self.config = config
-        self.transport = transport or requests.Session()
-        self.sleep = sleep
-
-    def _request(self, method, path, payload=None, timeout=None):
-        config = self.config
-        headers = {'Content-Type': 'application/json'}
-        if config.api_key:
-            headers['Authorization'] = 'Bearer ' + config.api_key
-        for attempt in range(config.retries + 1):
-            try:
-                with self.transport.request(method, config.base_url.rstrip('/') + path,
-                        json=payload, headers=headers, timeout=(5, timeout or config.timeout),
-                        allow_redirects=False, stream=True) as response:
-                    if response.status_code in (429, 500, 502, 503, 504):
-                        raise requests.ConnectionError('Transient provider failure')
-                    if response.status_code != 200:
-                        raise ProviderError('Provider HTTP error ' + str(response.status_code) +
-                            '; check the model, base URL, API settings and provider support.')
-                    chunks, size = [], 0
-                    for chunk in response.iter_content(8192):
-                        size += len(chunk)
-                        if size > 256_000:
-                            raise ProviderError('Provider response exceeded the size limit')
-                        chunks.append(chunk)
-                    result = json.loads(b''.join(chunks))
-                    if not isinstance(result, dict):
-                        raise ProviderError('Provider response must be a JSON object')
-                    return result
-            except (requests.Timeout, requests.ConnectionError):
-                # Never log request bodies, headers, URLs, exception strings or evidence.
-                LOG.warning('LLM request unavailable; attempt %s', attempt + 1)
-                if attempt == config.retries:
-                    raise ProviderError('Provider unavailable or timed out. Start Ollama, pull the selected model, or use explicit offline mock mode.') from None
-                self.sleep(.5 * (2 ** attempt))
-            except (ValueError, RecursionError, requests.RequestException):
-                raise ProviderError('Provider returned an unreadable response or network failure') from None
+    def __init__(self, config, adapter: CompletionAdapter | None = None, sleep=time.sleep):
+        self.config, self.sleep = config, sleep
+        self.adapter = adapter if adapter is not None else (GroqAdapter() if config.provider == 'groq' else None)
 
     def status(self):
-        if self.config.provider == 'mock':
-            return {'connected': False, 'model_available': False, 'message': 'MOCK mode: no real model connected'}
-        path = '/api/tags' if self.config.provider == 'ollama' else '/models'
-        try:
-            result = self._request('GET', path, timeout=3)
-            models = [x.get('name') for x in result.get('models', [])] if self.config.provider == 'ollama' else [x.get('id') for x in result.get('data', [])]
-            ready = self.config.model in models
-            return {'connected': True, 'model_available': ready,
-                    'message': 'Server reachable; model listed (generation not yet verified)' if ready else 'Server reachable; selected model is not listed. Pull or configure it first.'}
-        except (ProviderError, AttributeError, TypeError):
-            return {'connected': False, 'model_available': False, 'message': 'Provider unavailable. Offline mock mode remains available.'}
+        # Status is local configuration only and never probes a server.
+        return {'connected': False, 'model_available': False,
+                'message': UNCONFIGURED_MESSAGE if self.adapter is None else
+                'Groq is configured locally; no connection or model availability has been verified.' if self.config.provider == 'groq' else
+                'An adapter was explicitly supplied; no generation or connection has been verified.'}
 
-    def generate(self, package, maximum=1):
+    def generate(self, package, maximum=1, *, rag=None):
+        if type(maximum) is not int or not 1 <= maximum <= 3:
+            raise ValueError('Choose between one and three suggestions')
         if self.config.provider == 'mock':
             from smartbpm.recommendation_validation import mock_response
-            return canonical(mock_response(package, maximum)), {'mock': True, 'live_call_succeeded': False,
-                'provider': 'mock', 'model': 'deterministic-fixture-v1', 'usage': {}, 'estimated_cost': None}
-        messages = messages_for(package, maximum)
-        # Conservative UTF-8 heuristic, not a tokenizer or a guaranteed token count.
+            fixture = mock_response(package, maximum)
+            if rag is not None:
+                from smartbpm.rag_validation import validate_context
+                validate_context(rag, package['package_id'], require_passages=True)
+                # Explicit fixture only, not a semantic evaluation of the sources.
+                for rec in fixture['recommendations']:
+                    p = rag['passages'][0]
+                    rec['source_citations'] = [{'source_id':p['source_id'], 'passage_id':p['passage_id']}]
+            return canonical(fixture), dict(mock=True, live_call_succeeded=False,
+                provider='mock', model='deterministic-fixture-v1', usage={}, estimated_cost=None)
+        if self.adapter is None or self.config.provider == 'unconfigured':
+            raise ProviderError(UNCONFIGURED_MESSAGE)
+        messages = messages_for(package, maximum, rag=rag)
         estimated_input = math.ceil(len(canonical(messages).encode('utf-8')) / 3)
         if estimated_input + self.config.max_tokens + 256 > self.config.context_tokens:
-            raise ProviderError('Evidence exceeds the conservative context budget. Select fewer evidence items; start with one historical item and one model/XAI item.')
-        config = self.config
-        if config.provider == 'ollama':
-            payload = dict(model=config.model, messages=messages, stream=False, think=False,
-                           format=output_schema(), keep_alive=0,
-                           options=dict(temperature=config.temperature, num_predict=config.max_tokens,
-                                        num_ctx=config.context_tokens))
-            result = self._request('POST', '/api/chat', payload)
-        else:
-            payload = dict(model=config.model, messages=messages, temperature=config.temperature,
-                           max_tokens=config.max_tokens, stream=False,
-                           response_format={'type': 'json_schema', 'json_schema': {
-                               'name': 'smartbpm_recommendations', 'strict': True, 'schema': output_schema()}})
-            result = self._request('POST', '/chat/completions', payload)
+            raise ProviderError('Evidence exceeds the conservative context budget. Select fewer evidence items.')
+        for attempt in range(self.config.retries + 1):
+            try:
+                result = self.adapter.complete(messages=messages, schema=output_schema(), config=self.config)
+                break
+            except RetryableProviderError:
+                LOG.warning('Completion temporarily unavailable; attempt %s', attempt + 1)
+                if attempt == self.config.retries:
+                    raise ProviderError('Provider unavailable or timed out; retry limit reached.') from None
+                self.sleep(.5 * 2**attempt)
+            except ProviderError:
+                raise
+            except Exception:
+                raise ProviderError('Provider completion failed; no recommendation saved.') from None
         try:
-            if config.provider == 'ollama':
-                if result.get('done') is not True or result.get('done_reason') == 'length':
-                    raise ProviderError('Model output was incomplete; reduce suggestions or increase output budget')
-                content = result['message']['content']
-                usage = {'input_tokens': result.get('prompt_eval_count'), 'output_tokens': result.get('eval_count')}
-            else:
-                if result['choices'][0].get('finish_reason') != 'stop':
-                    raise ProviderError('Model output was incomplete or refused')
-                content = result['choices'][0]['message']['content']
-                usage = {'input_tokens': result.get('usage', {}).get('prompt_tokens'),
-                         'output_tokens': result.get('usage', {}).get('completion_tokens')}
-            if not isinstance(content, str) or len(content) > 50_000:
-                raise ValueError()
-            for value in usage.values():
-                if value is not None and (type(value) is not int or value < 0):
-                    raise ValueError()
-        except (KeyError, IndexError, TypeError, ValueError, AttributeError):
-            raise ProviderError('Provider response lacks valid completion content or usage') from None
+            if not isinstance(result, dict):
+                raise ValueError('Completion must be a JSON object')
+            if result.get('finish_reason') != 'stop':
+                raise ValueError('Incomplete output')
+            content = result['content']
+            if not isinstance(content, str) or len(content.encode('utf-8')) > 50_000:
+                raise ValueError('Invalid completion content')
+            usage = result.get('usage', {})
+            if not isinstance(usage, dict):
+                raise ValueError('Invalid usage')
+            usage = {name: usage.get(name) for name in ('input_tokens', 'output_tokens')}
+            if any(v is not None and (type(v) is not int or v < 0) for v in usage.values()):
+                raise ValueError('Invalid usage')
+        except (ValueError, TypeError, KeyError):
+            raise ProviderError('Adapter returned invalid, oversized or incomplete completion content or usage.') from None
         cost = None
-        if config.provider == 'ollama':
-            cost = 0.0  # No API charge; hardware/electricity are not estimated.
-        elif all(v is not None for v in usage.values()) and config.input_price_per_million is not None and config.output_price_per_million is not None:
-            cost = (usage['input_tokens'] * config.input_price_per_million + usage['output_tokens'] * config.output_price_per_million) / 1_000_000
-        return content, dict(mock=False, live_call_succeeded=True, provider=config.provider,
-            model=config.model, usage=usage, estimated_cost=cost, estimated_input_tokens=estimated_input)
+        if all(v is not None for v in usage.values()) and self.config.input_price_per_million is not None and self.config.output_price_per_million is not None:
+            cost = (usage['input_tokens'] * self.config.input_price_per_million + usage['output_tokens'] * self.config.output_price_per_million) / 1_000_000
+        return content, dict(mock=False, live_call_succeeded=True, provider=self.config.provider,
+            model=self.config.model, usage=usage, estimated_cost=cost, estimated_input_tokens=estimated_input)

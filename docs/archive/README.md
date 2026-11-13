@@ -1,0 +1,16 @@
+# Documentation archive
+
+Point-in-time reports, kept unchanged apart from path updates after files moved. They hold the detailed evidence
+behind [ARCHITECTURE.md](../ARCHITECTURE.md) and [LIMITATIONS.md](../LIMITATIONS.md). Test counts and
+provider/simulation statements in them describe the day they were written.
+
+| Topic | Reports |
+|---|---|
+| Data and process mining | DAY2_METHODOLOGY, PROCESS_MINING_METHODOLOGY, DAY3_APPLICATION, DAY4_5_VERIFICATION, PROCESS_MAP_UI_VERIFICATION |
+| Performance and ML | DAY6_ML_PROBLEM_DEFINITION, DAY6_UI_VERIFICATION, DAY9_10_ML_RESULTS, DAY11_12_ADVANCED_ML_XAI, ML_PREFINAL_AUDIT (the frozen ML spec DAY7_8_ML_PREPARATION stays in `docs/`) |
+| Recommendations and Groq | DAY13_15_LLM_RECOMMENDATIONS, GROQ_INTEGRATION, DAY17_24_VALIDATION_AND_CLEANUP, DAY29_VERIFICATION |
+| RAG | RAG_ARCHITECTURE, RAG_SOURCES, RAG_SOURCE_AUDIT, RAG_EVALUATION, RAG_LIMITATIONS, RAG_TEST_REPORT, RAG_UI_UX_CHECKLIST |
+| Simulation and scenarios | DAY16_17_BASELINE_SIMULATION, BASELINE_SIMULATION_IMPLEMENTATION, DAYS30_32_WORKFLOW, DAYS30_32_EVALUATION, SCENARIO_ANALYTIC_EXPECTATION |
+| Scientific audit | RESEARCH_ALIGNMENT_AUDIT, SCIENTIFIC_GAP_RESULTS, SCIENTIFIC_METHODS_AND_LIMITS |
+| UI, UAT and progress | REDESIGN_VERIFICATION_REPORT, SMARTBPM_UAT_REPORT, SMARTBPM_USER_TESTING_GUIDE (superseded by USER_GUIDE), DAY33_VERIFICATION, DAY33_MANUAL_CHECKLIST, DEVELOPMENT_PROGRESS |
+| Screenshots | [screenshots/](screenshots/): browser-check PNGs and verification JSON, moved from `outputs/reports/browser_checks/` |

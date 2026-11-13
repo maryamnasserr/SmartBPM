@@ -3,8 +3,9 @@ import json
 import pandas as pd
 import streamlit as st
 from smartbpm.dashboard import C, csv_bytes
-from smartbpm.process_mining import discover_transitions, select_transitions, variant_performance, repetition_performance
-from smartbpm.process_mining_charts import process_map, duration_comparison
+from smartbpm.process_mining import (HIGH_DELAY_DEFINITION, HIGH_DELAY_MIN_FREQUENCY, discover_transitions, high_delay_transitions,
+                                     select_transitions, variant_performance, repetition_performance)
+from smartbpm.process_mining_charts import process_map, duration_comparison, high_delay_chart
 from smartbpm.process_map_data import selected_activity_statistics
 
 
@@ -13,7 +14,47 @@ def cached_discovery(events):
     return discover_transitions(events)
 
 
-def render_mining(events, summary, tables):
+HIGH_DELAY_CAPTION = "Elapsed time between recorded events, not active work time. A high value shows where cases wait, not why."
+HIGH_DELAY_HEADERS = {"rank": "Rank", "transition": "Transition", "frequency": "Occurrences", "case_count": "Cases",
+                      "mean_hours": "Mean gap (hours)", "median_hours": "Median gap (hours)", "p95_hours": "P95 gap (hours)",
+                      "total_delay_hours": "Total delay (hours)", "delay_share_pct": "Share of all waiting (%)"}
+
+
+def render_high_delay(transitions, cohort_cases, full_cases=None):
+    """High-delay transitions: where recorded waiting accumulates (descriptive; no cause is inferred)."""
+    st.markdown("#### High-delay transitions")
+    st.caption(HIGH_DELAY_CAPTION)
+    if full_cases is None or cohort_cases == full_cases:
+        st.info(f"Scope: full dataset ({cohort_cases:,} declarations). Sidebar filters change this table.")
+    else:
+        st.info(f"Scope: current filter ({cohort_cases:,} of {full_cases:,} declarations). Reset the sidebar filters for the full dataset.")
+    a, b, c = st.columns(3)
+    top_n = a.number_input("Show top N transitions", min_value=1, max_value=50, value=10, step=1, key="delay_top_n")
+    ranking = b.radio("Rank by", ["Total delay contribution", "P95 gap"], horizontal=True, key="delay_rank_by",
+                      help="Total delay = sum of all recorded gaps on the transition. P95 = 95th percentile gap.")
+    minimum = c.number_input("Minimum occurrences", min_value=1, value=HIGH_DELAY_MIN_FREQUENCY, step=1, key="delay_min_frequency",
+                             help="Rare transitions are hidden so a few extreme gaps do not dominate the P95 ranking. Shares still use all transitions.")
+    ranked = high_delay_transitions(transitions, rank_by="total" if ranking == "Total delay contribution" else "p95",
+                                    min_frequency=int(minimum), top_n=int(top_n))
+    if ranked.empty:
+        st.info("No transition meets the minimum number of occurrences in this cohort. Lower the minimum or broaden the filters.")
+        return
+    st.plotly_chart(high_delay_chart(ranked), key="high_delay_chart", width="stretch")
+    st.dataframe(ranked.drop(columns=["source", "target"]).rename(columns=HIGH_DELAY_HEADERS), hide_index=True, width="stretch")
+    hidden = int(transitions.frequency.lt(int(minimum)).sum())
+    st.caption(f"{hidden} of {len(transitions)} transitions hidden (fewer than {int(minimum)} occurrences). "
+               "Lower the minimum to see rare paths such as rejection loops.")
+    shown_share = ranked.delay_share_pct.sum()
+    st.caption(f"These {len(ranked)} transitions account for {shown_share:.1f}% of all recorded waiting between consecutive events in this cohort. "
+               "Gaps include waiting, unrecorded work and observation effects; they are not service or queue times. "
+               "The process map is not highlighted from this table; use the map's activity focus to inspect a transition.")
+    with st.expander("Definition"):
+        st.write(HIGH_DELAY_DEFINITION)
+    st.download_button("Export high-delay transitions (CSV)", csv_bytes(ranked), "smartbpm_high_delay_transitions.csv",
+                       "text/csv", on_click="ignore")
+
+
+def render_mining(events, summary, tables, full_cases=None):
     st.subheader("Process Intelligence Workspace")
     st.caption("Understand the routes cases take, explore an activity, and compare observed performance.")
     transitions, discovered = cached_discovery(events)
@@ -21,7 +62,7 @@ def render_mining(events, summary, tables):
     metrics[0].metric("Observed transitions", f"{discovered['transition_occurrences']:,}", border=True, help="Consecutive within-case event pairs, counting each occurrence.")
     metrics[1].metric("Distinct relationships", f"{discovered['distinct_transitions']:,}", border=True)
     metrics[2].metric("Observed variants", f"{summary['variant_count']:,}", border=True)
-    map_tab, variant_tab, repeat_tab = st.tabs(["Process map & transitions", "Variant performance", "Repetition & duration"])
+    map_tab, variant_tab, repeat_tab, delay_tab = st.tabs(["Process map & transitions", "Variant performance", "Repetition & duration", "High-delay transitions"])
     with map_tab:
         st.markdown("#### Explore the process")
 
@@ -137,6 +178,8 @@ def render_mining(events, summary, tables):
         st.dataframe(tables["repeated_activity_summary"], hide_index=True, width="stretch")
         st.download_button("Export repetition group statistics", csv_bytes(groups), "smartbpm_repetition_groups.csv", "text/csv", on_click="ignore")
         st.download_button("Export case repetition flags", csv_bytes(labeled), "smartbpm_case_repetition_flags.csv", "text/csv", on_click="ignore")
+    with delay_tab:
+        render_high_delay(transitions, summary["total_cases"], full_cases)
 
 
 

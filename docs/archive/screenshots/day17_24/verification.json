@@ -1,0 +1,8 @@
+{
+  "mode": "Unconfigured; real analytical evidence only",
+  "checks": {
+    "unconfigured_notice": true,
+    "evidence_and_disabled_generation": true
+  },
+  "passed": true
+}

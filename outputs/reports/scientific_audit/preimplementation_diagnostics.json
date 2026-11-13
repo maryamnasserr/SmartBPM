@@ -1,0 +1,92 @@
+{
+  "train_early_to_late_distances": {
+    "duration_ks": 0.05195599022004893,
+    "duration_wasserstein_days": 2.7676802754007017,
+    "normalized_duration_wasserstein": 0.30928271145362063,
+    "activity_tv": 0.19037394770425375,
+    "transition_tv": 0.39887340115576714,
+    "variant_tv": 0.6674816625916871,
+    "initial_activity_tv": 0.0006112469437652618,
+    "final_activity_tv": 0.02689486552567237,
+    "event_count_tv": 0.45904645476772615
+  },
+  "train_early_metrics": {
+    "cases": 1636,
+    "events": 7454,
+    "mean_days": 11.66508845394141,
+    "median_days": 7.116140046296296,
+    "p90_days": 19.664322916666666,
+    "p95_days": 31.96251736111111,
+    "average_events": 4.556234718826406,
+    "repetition_rate": 0.08068459657701711,
+    "forced_truncation_rate": 0.0
+  },
+  "train_late_metrics": {
+    "cases": 1636,
+    "events": 8501,
+    "mean_days": 8.9487067104161,
+    "median_days": 7.073402777777778,
+    "p90_days": 16.068310185185183,
+    "p95_days": 20.093428819444444,
+    "average_events": 5.196210268948655,
+    "repetition_rate": 0.07212713936430318,
+    "forced_truncation_rate": 0.0
+  },
+  "early_late_cutoff": "2017-10-16T10:08:16+00:00",
+  "partitions": {
+    "train": {
+      "cases": 3272,
+      "repeated_cases": 250,
+      "interior_eligible_repeated_cases": 250,
+      "excess_occurrences": 270,
+      "zero_elapsed_pairs": 0,
+      "start_min": "2017-01-09T08:49:50+00:00",
+      "start_max": "2018-03-06T12:22:34+00:00"
+    },
+    "validation": {
+      "cases": 869,
+      "repeated_cases": 47,
+      "interior_eligible_repeated_cases": 47,
+      "excess_occurrences": 56,
+      "zero_elapsed_pairs": 0,
+      "start_min": "2018-03-08T11:45:38+00:00",
+      "start_max": "2018-04-24T08:43:58+00:00"
+    }
+  },
+  "train_to_validation": {
+    "duration_ks": 0.07800010410189606,
+    "duration_wasserstein_days": 2.433558617401124,
+    "normalized_duration_wasserstein": 0.3000046574582258,
+    "activity_tv": 0.15859289795346906,
+    "transition_tv": 0.3340920899666224,
+    "variant_tv": 0.6766503667481663,
+    "initial_activity_tv": 0.00030562347188265864,
+    "final_activity_tv": 0.009168704156479215,
+    "event_count_tv": 0.4581053173560369
+  },
+  "split_counts": {
+    "train": 3272,
+    "holdout": 1191,
+    "validation": 869,
+    "purged_overlap": 619
+  },
+  "provenance": {
+    "dataset_identifier": "DomesticDeclarations.xes",
+    "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+    "raw_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+    "ml_audit_sha256": "3f43d8628b1aa026582ac8f5874de1f8a042132a36f334da72aba56f4e263758",
+    "ml_split_summary_sha256": "fe85f3e4522c76d59f3950f8fd18e345bb19b49fadba1bc05f76f7edfc1745b9",
+    "permitted_id_sha256": "ca0d23fedacd012054de440fd8ba48d68e9d718a07a2d49660c52d7ba8ed20d6",
+    "permitted_cases": 5951,
+    "permitted_events": 31089,
+    "policy": "Only frozen ML train (including known positives); no ML test/validation histories used",
+    "ml_validation_start": "2018-06-27T09:27:50+00:00",
+    "split_membership_sha256": "2ee97bdefe25150936c83d403775440f93ba5676c8425348d9f2906a7195bc4d",
+    "limitations": [
+      "Restricted mature ML-training population, not full-log representativeness.",
+      "No single-event cases in this permitted population.",
+      "Simulation holdout independent of simulator fitting, not independent of previous ML development.",
+      "Endpoint purging introduces selection bias; excluded cases remain in the split audit."
+    ]
+  }
+}
