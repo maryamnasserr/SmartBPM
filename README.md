@@ -89,7 +89,7 @@ Open **http://localhost:8501**. `.streamlit/config.toml` also sets port 8501.
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-- **Count:** **377 tests: 376 pass and 1 is skipped** (status 2026-11-13 after Blocks 2–3; the pre-cleanup baseline was 330).
+- **Count:** **426 tests: 425 pass and 1 is skipped** (status 2026-11-13 after Blocks 4–5; the pre-cleanup baseline was 330).
 - **Skipped test:** marked `locked`, because it reads rows of the reserved final ML test partition. It runs only
   with `pytest -m locked`.
 - **No live Groq calls:** Groq traffic is mocked in every test.

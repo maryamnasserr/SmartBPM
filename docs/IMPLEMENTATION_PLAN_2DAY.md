@@ -42,7 +42,7 @@ messages. This section replaces the former `docs/status/PLAN_2DAY_PROGRESS.md`.
 | B2 Data verified + `--stage data` | Done | `day1-block2-data` | [status/DATA_STATS_2026-11-13.md](status/DATA_STATS_2026-11-13.md), [status/BLOCKS_2_3_REPORT_2026-11-13.md](status/BLOCKS_2_3_REPORT_2026-11-13.md) |
 | B3 High-delay transitions + `--stage process` | Done | `day1-block3-delay` | [status/BLOCKS_2_3_REPORT_2026-11-13.md](status/BLOCKS_2_3_REPORT_2026-11-13.md) |
 | B4 ML/XAI audit, LOCKED_TEST_PROTOCOL, `--stage ml` | Done | `day1-block4-ml` | [status/ML_AUDIT_2026-11-13.md](status/ML_AUDIT_2026-11-13.md), [LOCKED_TEST_PROTOCOL.md](LOCKED_TEST_PROTOCOL.md) |
-| B5 RAG + LLM recommendation (mocked, then live) | Not started | — | — |
+| B5 RAG + LLM recommendation (mocked, then live) | Partly done: part 1 (mocked pipeline, eval set, dry-run) done; live runs not started | `day2-block5-mocked` | [status/BLOCKS_4_5_REPORT_2026-11-13.md](status/BLOCKS_4_5_REPORT_2026-11-13.md) |
 | B6 Human review + blind rubric | Not started | — | — |
 | B7 Simulation (gap engine in UI, CRN, sweep, final outputs) | Not started | — | [status/STALE_OUTPUTS.md](status/STALE_OUTPUTS.md) |
 | B8 End-to-end + all pages + browser | Not started | — | — |
