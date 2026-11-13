@@ -122,6 +122,8 @@ Current values beside the previously reported ones: [docs/status/DATA_STATS_2026
 |---|---|
 | Dataset | B. F. van Dongen, *BPI Challenge 2020: Domestic Declarations*, 4TU.ResearchData, 2020 |
 | DOI | [10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5](https://doi.org/10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5) |
+| Licence | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (as stated on the [4TU.ResearchData page](https://data.4tu.nl/articles/dataset/BPI_Challenge_2020_Domestic_Declarations/12692543), checked 2026-11-13) |
+| Citation | van Dongen, Boudewijn (2020): BPI Challenge 2020: Domestic Declarations. Version 1. 4TU.ResearchData. dataset. https://doi.org/10.4121/uuid:3f422315-ed9d-4882-891f-e180b5b4feb5 |
 | File | `data/raw/DomesticDeclarations.xes` (not in git; download it from the DOI) |
 | Expected SHA-256 | `b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f` |
 | Content | 10,500 cases · 56,437 events · 17 activities · 99 variants |
@@ -130,6 +132,12 @@ Check the file with `Get-FileHash data\raw\DomesticDeclarations.xes -Algorithm S
 `run_day2.py` records the source hash in `outputs/reports/preprocessing_report.json`. Later loaders (dashboard
 evidence, ML, simulation) fail closed if the raw or processed files no longer match the recorded hashes.
 Processed data, models and simulations are generated locally and git-ignored.
+
+**Derived data in this repository.** Some tracked files under `outputs/reports/` are derived from the dataset above.
+Most are aggregates; a few contain case-level rows keyed by the dataset's anonymised declaration IDs
+(`case_summary.csv`, `repeated_activities_by_case.csv` and the `day7_8_*` ML audit files). They are adaptations
+shared under the same licence, CC BY-NC 4.0: credit the dataset as cited above, indicate changes, and do not use
+them commercially. The SmartBPM code itself is not covered by the dataset licence.
 
 ## Limitations
 
