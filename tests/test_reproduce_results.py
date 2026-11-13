@@ -96,3 +96,26 @@ def test_unimplemented_stages_exit_zero(stage, fixture_root):
 def test_cli_rejects_unknown_stage():
     with pytest.raises(SystemExit):
         reproduce.main(['--stage', 'everything'])
+
+
+def test_process_stage_on_fixture(fixture_root):
+    result = reproduce.process_statistics(fixture_root, min_frequency=1)
+    rows = result['high_delay_transitions']
+    # Approve -> Pay: 24 + 24 h = 48 h; Submit -> Approve: 24 + 2 = 26 h; Submit -> Reject: 5 h (total 79 h).
+    assert [r['transition'] for r in rows] == ['Approve → Pay', 'Submit → Approve', 'Submit → Reject']
+    assert [r['total_delay_hours'] for r in rows] == pytest.approx([48, 26, 5])
+    assert rows[0]['delay_share_pct'] == pytest.approx(100 * 48 / 79)
+    assert result['parameters'] == {'scope': 'full_log', 'ranking': 'total_delay_hours', 'top_n': 10, 'min_frequency': 1}
+
+
+def test_process_stage_passes_then_fails_on_changed_ranking(fixture_root, monkeypatch):
+    monkeypatch.setitem(reproduce.COMPUTE, 'process', lambda root: reproduce.process_statistics(root, min_frequency=1))
+    assert lines('process', fixture_root, write_expected=True)[0] == 0
+    code, out = lines('process', fixture_root)
+    assert code == 0 and out[-1].endswith(' 0 FAIL')
+    path = fixture_root / 'outputs/reports/final/expected_process.json'
+    expected = json.loads(path.read_text(encoding='utf-8'))
+    expected['high_delay_transitions'][0], expected['high_delay_transitions'][1] = expected['high_delay_transitions'][1], expected['high_delay_transitions'][0]
+    path.write_text(json.dumps(expected), encoding='utf-8')
+    code, out = lines('process', fixture_root)
+    assert code == 1 and any('high_delay_transitions[0].transition: Approve → Pay' in line for line in out)

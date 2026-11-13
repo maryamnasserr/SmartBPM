@@ -1,6 +1,7 @@
 """Recompute headline thesis numbers from local artifacts and compare them with saved expectations.
 
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data
+    .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage process
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data --write-expected   # (re)create the expected file
 
 Read-only for analytical data: no network, no model fitting, no access to the locked ML test partition.
@@ -45,7 +46,19 @@ def data_statistics(root):
     return {'statistics': statistics, 'processed_sha256': hashes}
 
 
-COMPUTE = {'data': data_statistics}
+def process_statistics(root, top_n=10, min_frequency=30):
+    """Top-N high-delay transitions of the full processed log (ranking: total delay contribution)."""
+    from smartbpm.dashboard import load_dashboard_events
+    from smartbpm.process_mining import discover_transitions, high_delay_transitions
+    events = load_dashboard_events(Path(root) / PROCESSED)
+    transitions, _ = discover_transitions(events)
+    ranked = high_delay_transitions(transitions, min_frequency=min_frequency, top_n=top_n)
+    return {'parameters': {'scope': 'full_log', 'ranking': 'total_delay_hours', 'top_n': top_n,
+                           'min_frequency': min_frequency},
+            'high_delay_transitions': json.loads(ranked.to_json(orient='records', double_precision=15))}
+
+
+COMPUTE = {'data': data_statistics, 'process': process_statistics}
 
 
 def flatten(value, prefix=''):
@@ -112,6 +125,9 @@ def main(argv=None):
     parser.add_argument('--write-expected', action='store_true',
                         help='write the current values as the expected file instead of comparing')
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, 'reconfigure'):
+        # Activity labels contain "→"; never crash on a legacy (e.g. cp1252) redirected console.
+        sys.stdout.reconfigure(errors='backslashreplace')
     return run_stage(args.stage, args.root, write_expected=args.write_expected)
 
 
