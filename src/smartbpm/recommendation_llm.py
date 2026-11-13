@@ -75,7 +75,12 @@ def load_config(secrets=None):
     key = os.environ.get('GROQ_API_KEY', '').strip()
     if not key:
         return LLMConfig()
-    return LLMConfig(provider='groq', model='openai/gpt-oss-20b', api_key=key,
+    return groq_config(key)
+
+
+def groq_config(api_key=''):
+    """The single Groq setting set used by the app, CLI and evaluation runner (no retries)."""
+    return LLMConfig(provider='groq', model='openai/gpt-oss-20b', api_key=api_key,
                      timeout=30, max_tokens=2048, context_tokens=8192, retries=0)
 
 
