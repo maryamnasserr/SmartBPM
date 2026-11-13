@@ -1,0 +1,28 @@
+{
+  "selection_id": "SEL-D-budget-owner-path",
+  "arm": "groq_only",
+  "request_key": "392f12e05cb78be7f7cd1ec7e701f54b48cf1101ea80a3bead4e99342eb79059",
+  "evidence_ids": [
+    "EV-a7905e70c07ce8573256",
+    "EV-1d8e3ee29387e6af0c98"
+  ],
+  "passages": [],
+  "call_number": 5,
+  "attempt_number": 1,
+  "created_at": "2026-11-13T19:37:50+00:00",
+  "status": "valid_stored",
+  "generation_id": "GEN-5679813e012e48a38c62d59b2bddbaab",
+  "recommendation_count": 1,
+  "review_flags": [],
+  "failure_reasons": [],
+  "raw_response": {
+    "content": "{\"recommendations\":[{\"title\":\"Investigate the elapsed gap between Declaration APPROVED by BUDGET OWNER and Declaration FINAL_APPROVED by SUPERVISOR\",\"evidence_ids\":[\"EV-a7905e70c07ce8573256\"],\"suggested_change\":\"Investigate with process owners whether the handover from Declaration APPROVED by BUDGET OWNER to Declaration FINAL_APPROVED by SUPERVISOR could be coordinated sooner while preserving required controls\",\"expected_mechanism\":\"Earlier coordination might shorten the recorded elapsed gap; the gap includes waiting and is not service time\",\"affected_activities\":[\"Declaration APPROVED by BUDGET OWNER\",\"Declaration FINAL_APPROVED by SUPERVISOR\"],\"intervention_type\":\"observed_gap_scale_adjustment\",\"target_activity\":\"Declaration FINAL_APPROVED by SUPERVISOR\",\"parameter\":\"observed_gap_hours\",\"proposed_scenarios\":[{\"name\":\"conservative\",\"relative_change\":-0.1},{\"name\":\"moderate\",\"relative_change\":-0.2}],\"assumptions\":[\"Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls\"],\"expected_direction\":\"Hypothesized reduction in observed case duration; not evaluated\",\"risks\":[\"Required checks could be weakened if the handover is rushed; compliance needs human review\"],\"uncertainty\":[\"The causes of the waiting are unknown and endpoints may be censored; any benefit remains unevaluated\"],\"source_citations\":[]}],\"abstention_reason\":\"\"}",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 2523,
+      "output_tokens": 505
+    }
+  },
+  "transport_error": null,
+  "seconds": 1.4071873000029882
+}

@@ -1,0 +1,167 @@
+{
+  "calls_sent": 2,
+  "max_calls": 2,
+  "stopped_reason": null,
+  "retry_invalid": false,
+  "delay_seconds": 70.0,
+  "model": "openai/gpt-oss-20b",
+  "retries": 0,
+  "records": [
+    {
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_only",
+      "request_key": "b6f6590385ecd61531628ee6bffe9a1d49a4c7dfd9f9b3f7641112b302ebc4e5",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-f6b680aaa7c247a6a99f"
+      ],
+      "passages": [],
+      "call_number": 1,
+      "attempt_number": 1,
+      "created_at": "2026-11-13T19:30:26+00:00",
+      "status": "valid_stored",
+      "generation_id": "GEN-96c6ab8b0ee047f29ba14601d82e33af",
+      "recommendation_count": 1,
+      "review_flags": [],
+      "failure_reasons": [],
+      "transport_error": null,
+      "seconds": 1.3171823999982735,
+      "role": "primary"
+    },
+    {
+      "selection_id": "SEL-A-payment-end",
+      "arm": "groq_rag",
+      "request_key": "45e2839a745caeb4fb8763d2b7d4a3fc284153ac7b8e007fbe507ad0c41f37c4",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-f6b680aaa7c247a6a99f"
+      ],
+      "passages": [
+        "OFF-002",
+        "OFF-006",
+        "OFF-003"
+      ],
+      "call_number": 2,
+      "attempt_number": 1,
+      "created_at": "2026-11-13T19:31:37+00:00",
+      "status": "valid_stored",
+      "generation_id": "GEN-7c429cf5ec9d443f9ead3b028d57043b",
+      "recommendation_count": 1,
+      "review_flags": [],
+      "failure_reasons": [],
+      "transport_error": null,
+      "seconds": 1.5135866000018723,
+      "role": "primary"
+    },
+    {
+      "selection_id": "SEL-B-supervisor-to-payment",
+      "arm": "groq_only",
+      "request_key": "ec9c63c468eb3cfc4d0842dc8b97795a9c49df37068eb377686a1dc70f79d9a0",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-f1ec96a3b8a5e3150c3f"
+      ],
+      "passages": [],
+      "status": "not_sent_call_cap"
+    },
+    {
+      "selection_id": "SEL-B-supervisor-to-payment",
+      "arm": "groq_rag",
+      "request_key": "0e0dbe85c94579c9346756679e8a1e08c313fab2335f95eb8a99cf4bb7605e5a",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-f1ec96a3b8a5e3150c3f"
+      ],
+      "passages": [
+        "OFF-002",
+        "OFF-006",
+        "OFF-003"
+      ],
+      "status": "not_sent_call_cap"
+    },
+    {
+      "selection_id": "SEL-C-rejection-resubmission",
+      "arm": "groq_only",
+      "request_key": "17c0cd2fc9cb4427060e12c713fc3b5ddd9d25155aed30ca6c104129f44caa00",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-c060420ae0852ebb0df9",
+        "EV-b614e2cbd165cbee866a"
+      ],
+      "passages": [],
+      "status": "not_sent_call_cap"
+    },
+    {
+      "selection_id": "SEL-C-rejection-resubmission",
+      "arm": "groq_rag",
+      "request_key": "9e0f68eaea32f96c6d03d74f0cabd80d5eec420dfa6c0ca818fb6eaf925e3de4",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-c060420ae0852ebb0df9",
+        "EV-b614e2cbd165cbee866a"
+      ],
+      "passages": [
+        "OFF-003",
+        "OFF-002",
+        "OFF-006"
+      ],
+      "status": "not_sent_call_cap"
+    },
+    {
+      "selection_id": "SEL-D-budget-owner-path",
+      "arm": "groq_only",
+      "request_key": "392f12e05cb78be7f7cd1ec7e701f54b48cf1101ea80a3bead4e99342eb79059",
+      "evidence_ids": [
+        "EV-a7905e70c07ce8573256",
+        "EV-1d8e3ee29387e6af0c98"
+      ],
+      "passages": [],
+      "status": "not_sent_call_cap"
+    },
+    {
+      "selection_id": "SEL-D-budget-owner-path",
+      "arm": "groq_rag",
+      "request_key": "debf4d7063f46184b601be340e2b754ea9d3e04d6082bc40f153adaafa45ebbb",
+      "evidence_ids": [
+        "EV-a7905e70c07ce8573256",
+        "EV-1d8e3ee29387e6af0c98"
+      ],
+      "passages": [
+        "OFF-002",
+        "OFF-003",
+        "OFF-006"
+      ],
+      "status": "not_sent_call_cap"
+    },
+    {
+      "selection_id": "SEL-E-long-running-ml-xai",
+      "arm": "groq_only",
+      "request_key": "2bb1b60f8d261d447b7642c7e7be7f44974e65a870ed69b0058e358bea2a9f14",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-4973b3d37584a4570421",
+        "EV-f88defdbb94a150dba9b",
+        "EV-231899bd120aa4918bfc"
+      ],
+      "passages": [],
+      "status": "not_sent_call_cap"
+    },
+    {
+      "selection_id": "SEL-E-long-running-ml-xai",
+      "arm": "groq_rag",
+      "request_key": "863852ee5eb42b6c2e51811cad21e101cd7e317980f830f2f6c1cbe76ba14ed8",
+      "evidence_ids": [
+        "EV-b710dc6aea58f006bea6",
+        "EV-4973b3d37584a4570421",
+        "EV-f88defdbb94a150dba9b",
+        "EV-231899bd120aa4918bfc"
+      ],
+      "passages": [
+        "OFF-002",
+        "OFF-003",
+        "OFF-006"
+      ],
+      "status": "not_sent_call_cap"
+    }
+  ]
+}
