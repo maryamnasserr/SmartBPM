@@ -2,14 +2,34 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object", "additionalProperties": false,
   "required": ["schema_version", "analysis_version", "dataset_sha256", "dataset_identifier", "scope", "activities", "evidence", "unavailable", "limitations", "package_id"],
+  "if": {"properties": {"schema_version": {"const": "1.0"}}},
+  "then": {"not": {"required": ["high_delay_transitions"]}},
   "properties": {
-    "schema_version": {"const": "1.0"}, "analysis_version": {"type": "string"},
+    "schema_version": {"enum": ["1.0", "1.1"]}, "analysis_version": {"type": "string"},
     "dataset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "package_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "dataset_identifier": {"type": "string"}, "scope": {"type": "string"},
     "activities": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
     "unavailable": {"type": "array", "items": {"type": "string"}},
     "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "high_delay_transitions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["definition", "ranking", "min_frequency", "top_n", "transitions"],
+      "properties": {
+        "definition": {"type": "string"}, "ranking": {"const": "total_delay_hours"},
+        "min_frequency": {"type": "integer", "minimum": 1}, "top_n": {"type": "integer", "minimum": 1},
+        "transitions": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["transition", "source", "target", "frequency", "cases", "mean_hours", "median_hours", "p95_hours", "total_delay_hours", "delay_share_pct"],
+          "properties": {
+            "transition": {"type": "string"}, "source": {"type": "string"}, "target": {"type": "string"},
+            "frequency": {"type": "integer", "minimum": 1}, "cases": {"type": "integer", "minimum": 1},
+            "mean_hours": {"type": "number"}, "median_hours": {"type": "number"}, "p95_hours": {"type": "number"},
+            "total_delay_hours": {"type": "number", "minimum": 0}, "delay_share_pct": {"type": "number", "minimum": 0, "maximum": 100}
+          }
+        }}
+      }
+    },
     "evidence": {"type": "array", "items": {
       "type": "object", "additionalProperties": false,
       "required": ["evidence_id", "kind", "facts", "activities", "method", "source", "source_sha256", "dataset_sha256", "scope", "analysis_version", "limitations"],

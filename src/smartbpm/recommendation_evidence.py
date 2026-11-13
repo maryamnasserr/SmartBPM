@@ -3,10 +3,14 @@ import json
 from pathlib import Path
 
 from smartbpm.dashboard import C, load_dashboard_events, prepare_dashboard
-from smartbpm.process_mining import discover_transitions, variant_performance
+from smartbpm.process_mining import (HIGH_DELAY_DEFINITION, HIGH_DELAY_MIN_FREQUENCY, discover_transitions,
+                                     high_delay_transitions, variant_performance)
 from smartbpm.io_utils import canonical, digest as fingerprint, file_hash as sha256
 
 VERSION = '13-15.1'
+# Package schema: 1.1 adds the optional `high_delay_transitions` summary. 1.0 packages stay valid.
+SCHEMA_VERSION = '1.1'
+HIGH_DELAY_TOP_N = 10
 LIMITATIONS = [
     'Historical associations do not establish causes or intervention benefits.',
     'Observed gaps are not measured service times or queue times; staffing is unknown.',
@@ -128,11 +132,25 @@ def retrieve(root, activity=None, include_ml=True, local_case=False):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             # Do not send raw exception text (which can contain data) to a provider.
             unavailable.append('ML/XAI unavailable or failed verification: ' + type(exc).__name__)
-    package = dict(schema_version='1.0', analysis_version=VERSION, dataset_sha256=digest,
+    package = dict(schema_version=SCHEMA_VERSION, analysis_version=VERSION, dataset_sha256=digest,
                    dataset_identifier='DomesticDeclarations.xes', scope=scope, activities=activities,
-                   evidence=evidence, unavailable=unavailable, limitations=LIMITATIONS)
+                   evidence=evidence, unavailable=unavailable, limitations=LIMITATIONS,
+                   high_delay_transitions=high_delay_summary(transitions))
     package['package_id'] = fingerprint(package)
     return validate_package(package)
+
+
+def high_delay_summary(transitions, top_n=HIGH_DELAY_TOP_N, min_frequency=HIGH_DELAY_MIN_FREQUENCY):
+    """Aggregate top-N high-delay transitions of the scoped cohort. No event rows or case IDs."""
+    ranked = high_delay_transitions(transitions, min_frequency=min_frequency, top_n=top_n)
+    rows = json.loads(ranked.to_json(orient='records', double_precision=15))
+    return {'definition': HIGH_DELAY_DEFINITION, 'ranking': 'total_delay_hours', 'min_frequency': min_frequency,
+            'top_n': top_n,
+            'transitions': [{'transition': r['transition'], 'source': r['source'], 'target': r['target'],
+                             'frequency': r['frequency'], 'cases': r['case_count'], 'mean_hours': r['mean_hours'],
+                             'median_hours': r['median_hours'], 'p95_hours': r['p95_hours'],
+                             'total_delay_hours': r['total_delay_hours'], 'delay_share_pct': r['delay_share_pct']}
+                            for r in rows]}
 
 
 def select_evidence(package, selected_ids):
