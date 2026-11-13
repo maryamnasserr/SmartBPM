@@ -41,6 +41,9 @@ def render_high_delay(transitions, cohort_cases, full_cases=None):
         return
     st.plotly_chart(high_delay_chart(ranked), key="high_delay_chart", width="stretch")
     st.dataframe(ranked.drop(columns=["source", "target"]).rename(columns=HIGH_DELAY_HEADERS), hide_index=True, width="stretch")
+    hidden = int(transitions.frequency.lt(int(minimum)).sum())
+    st.caption(f"{hidden} of {len(transitions)} transitions hidden (fewer than {int(minimum)} occurrences). "
+               "Lower the minimum to see rare paths such as rejection loops.")
     shown_share = ranked.delay_share_pct.sum()
     st.caption(f"These {len(ranked)} transitions account for {shown_share:.1f}% of all recorded waiting between consecutive events in this cohort. "
                "Gaps include waiting, unrecorded work and observation effects; they are not service or queue times. "

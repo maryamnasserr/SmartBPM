@@ -56,7 +56,13 @@ def test_high_delay_transitions_section_renders_and_responds(monkeypatch):
     assert len(table) == 10 and table['Rank'].tolist() == list(range(1, 11))
     assert {'Median gap (hours)', 'P95 gap (hours)', 'Share of all waiting (%)'} <= set(table.columns)
     assert table['Total delay (hours)'].is_monotonic_decreasing
+    # 22 of the 39 full-log transitions have at least 30 occurrences.
+    assert any(c.value.startswith('17 of 39 transitions hidden (fewer than 30 occurrences).') and 'rejection loops' in c.value
+               for c in app.caption)
     assert any(b.label == 'Export high-delay transitions (CSV)' for b in app.get('download_button'))
+    app.number_input(key='delay_min_frequency').set_value(1).run()
+    assert any(c.value.startswith('0 of 39 transitions hidden (fewer than 1 occurrences).') for c in app.caption)
+    app.number_input(key='delay_min_frequency').set_value(30).run()
     app.number_input(key='delay_top_n').set_value(5).run()
     app.radio(key='delay_rank_by').set_value('P95 gap').run()
     assert not app.exception
