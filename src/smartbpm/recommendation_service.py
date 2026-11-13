@@ -53,6 +53,7 @@ def _generate(package, client, repository, maximum, return_status, rag, key, pro
             continue
         repository.log_validation(key, True, 'Schema, evidence references, activities, parameters and conservative safety checks passed; semantic human review required')
         metadata.update(validation_contract_sha256=contract_hash, prompt_version=PROMPT_VERSION, prompt_sha256=prompt_hash, schema_version='1.0',
+            evidence_schema_version=package['schema_version'], recommendation_schema_version='1.0',
             validation_attempts=attempt+1, usage_by_attempt=usages, configured_temperature=client.config.temperature,
             total_estimated_cost=sum(costs) if all(c is not None for c in costs) else None,
             quality_status='mechanically_validated_human_review_required')

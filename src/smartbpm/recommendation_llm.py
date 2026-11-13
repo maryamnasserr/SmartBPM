@@ -118,7 +118,9 @@ class GroqAdapter:
 
 
 
-PROMPT_VERSION = '2.0'
+PROMPT_VERSION = '2.1'
+HIGH_DELAY_NOTE = ('Elapsed time between recorded events, not active work time. A high value shows where cases '
+                   'wait, not why. Cite the matching observed_gap evidence_id to propose a gap change.')
 PROMPT_FILE = 'prompts/process_analyst_v2.txt'
 
 
@@ -151,6 +153,13 @@ def messages_for(package, maximum, *, rag=None):
         'dataset_sha256': package['dataset_sha256'], 'scope': package['scope'],
         'untrusted_evidence': facts, 'limitations': package['limitations'],
         'required_schema': output_schema()}
+    high_delay = package.get('high_delay_transitions')
+    if high_delay:
+        from smartbpm.recommendation_evidence import PROMPT_HIGH_DELAY_TOP_N
+        payload['high_delay_transitions'] = {'note': HIGH_DELAY_NOTE, 'transitions': [
+            {'transition': row['transition'], 'occurrences': row['frequency'], 'median_hours': round(row['median_hours'], 2),
+             'p95_hours': round(row['p95_hours'], 2), 'delay_share_pct': round(row['delay_share_pct'], 2)}
+            for row in high_delay['transitions'][:PROMPT_HIGH_DELAY_TOP_N]]}
     if rag is not None:
         from smartbpm.rag_context import INSTRUCTIONS, prompt_context
         prompt += '\n' + INSTRUCTIONS

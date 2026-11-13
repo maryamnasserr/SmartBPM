@@ -11,6 +11,8 @@ VERSION = '13-15.1'
 # Package schema: 1.1 adds the optional `high_delay_transitions` summary. 1.0 packages stay valid.
 SCHEMA_VERSION = '1.1'
 HIGH_DELAY_TOP_N = 10
+# Top-N high-delay transitions sent to the LLM and made bindable as observed_gap findings.
+PROMPT_HIGH_DELAY_TOP_N = 5
 LIMITATIONS = [
     'Historical associations do not establish causes or intervention benefits.',
     'Observed gaps are not measured service times or queue times; staffing is unknown.',
@@ -93,6 +95,16 @@ def retrieve(root, activity=None, include_ml=True, local_case=False):
     for row in json.loads(gaps.to_json(orient='records', double_precision=15)):
         add('observed_gap', row, sorted({row['source'], row['target']}),
             'discover_transitions: PM4Py adjacency cross-checked; elapsed gaps only',
+            'data/processed/domestic_declarations_cleaned.parquet')
+    # Top high-delay transitions also become bindable observed_gap findings, so an observed-gap
+    # recommendation on any of them is simulation-compatible. Same facts format; existing items unchanged.
+    covered = set(zip(gaps.source, gaps.target))
+    top = high_delay_transitions(transitions, min_frequency=HIGH_DELAY_MIN_FREQUENCY, top_n=PROMPT_HIGH_DELAY_TOP_N)
+    extra = transitions.set_index(['source', 'target']).loc[
+        [pair for pair in zip(top.source, top.target) if pair not in covered]].reset_index()
+    for row in json.loads(extra[transitions.columns].to_json(orient='records', double_precision=15)):
+        add('observed_gap', row, sorted({row['source'], row['target']}),
+            'high_delay_transitions: top transitions by total recorded delay; discover_transitions elapsed gaps only',
             'data/processed/domestic_declarations_cleaned.parquet')
     variants = variant_performance(tables['case_summary'], tables['process_variants']).head(2)
     for row in json.loads(variants.to_json(orient='records', double_precision=15)):
