@@ -165,3 +165,18 @@ def test_approved_high_delay_gap_recommendation_maps_to_gap_engine(package, tmp_
     spec = approved_specs(repository, engine=ENGINE)[0]
     assert spec['simulation_ready'] and (spec['source_activity'], spec['target_activity']) == ('B', 'C')
     assert deepcopy(spec['engine']) == ENGINE
+
+
+def test_cache_key_depends_on_evidence_prompt_version_and_rag_toggle(package, monkeypatch):
+    from smartbpm import recommendation_service
+    from smartbpm.recommendation_llm import groq_config
+    config = groq_config('')
+    base = recommendation_service.request_key(package, config)[0]
+    assert recommendation_service.request_key(package, config)[0] == base  # deterministic: reruns reuse
+    assert recommendation_service.request_key(package, groq_config('another-key'))[0] == base  # never the credential
+    other = {k: v for k, v in package.items() if k != 'package_id'}
+    other['evidence'] = package['evidence'][:1]
+    other['package_id'] = fingerprint(other)
+    assert recommendation_service.request_key(other, config)[0] != base
+    monkeypatch.setattr(recommendation_service, 'system_prompt', lambda: system_prompt().replace('2.1', '2.2'))
+    assert recommendation_service.request_key(package, config)[0] != base

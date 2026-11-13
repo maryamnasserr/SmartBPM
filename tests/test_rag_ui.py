@@ -138,3 +138,16 @@ def test_saved_proposal_shows_retrieved_and_cited_sources(ui,package,monkeypatch
     assert summary['cited_subset_of_retrieved'] and summary['cited']==retrieved[:1] and summary['uncited']==retrieved[1:]
     assert retrieval_citation_summary(None,[])=={'retrieved':[],'cited':[],'uncited':[],'cited_subset_of_retrieved':True}
     assert not retrieval_citation_summary(seen['rag'],[{'source_id':'X','passage_id':'Y'}])['cited_subset_of_retrieved']
+
+
+def test_reruns_and_widget_changes_never_generate(ui,monkeypatch):
+    """Generation is button-triggered only: loading, toggling RAG and other reruns make no call."""
+    calls=[]
+    monkeypatch.setattr(LLMClient,'generate',lambda *a,**k:calls.append(1) or pytest.fail('generate called without a click'))
+    app=ui
+    app.sidebar.radio[0].set_value('AI Recommendations').run()
+    button(app,'Load verified evidence').click().run()
+    checkbox(app,'Ground recommendations').check().run()
+    checkbox(app,'Ground recommendations').uncheck().run()
+    app.run();app.run()
+    assert not app.exception and calls==[]
