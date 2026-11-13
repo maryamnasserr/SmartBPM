@@ -54,6 +54,7 @@ MAX_ANSWERED_ATTEMPTS = 2  # attempt 1 (primary) + at most one explicit --retry-
 MAX_DELAY_SECONDS = 3600
 STOP_MARKERS = ('rate limit', 'authentication or access failed')  # GroqAdapter messages for HTTP 429 and 401/403
 ANSWERED = ('valid_stored', 'invalid_output')
+PAUSE_FILE = 'LIVE_RUNS_PAUSED'  # while <out-root>/LIVE_RUNS_PAUSED exists, --live refuses before reading the key
 
 
 def evaluate(knowledge):
@@ -472,9 +473,11 @@ def _portable(path):
 
 
 def import_legacy_runs(ledger, requests, out_root, out=print):
-    """Backfill sent calls from pre-ledger live_* folders, oldest first; idempotent (keyed by raw-file path).
+    """Record every sent call found in live_* folders that the ledger lacks, oldest first; idempotent (raw-file path).
 
-    The pre-ledger script re-sent invalid requests, so later calls for the same request become role 'retry'.
+    The raw files are the ground truth, so an empty ledger rebuilt with this function is lossless. Pre-ledger runs
+    re-sent invalid requests, so later calls for the same request become role 'retry'. A ledger-native file keeps
+    its own timestamp and reasons; its file-name attempt number is what the ledger held when it was sent.
     """
     from smartbpm.recommendation_llm import PROMPT_VERSION
     by_pair = {(r['selection_id'], r['arm']): r for r in requests}
@@ -484,26 +487,34 @@ def import_legacy_runs(ledger, requests, out_root, out=print):
         stamp = datetime.strptime(run_dir.name[5:], '%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc)
         for path in sorted(run_dir.glob('SEL-*.json')):
             record = json.loads(path.read_text(encoding='utf-8'))
-            if 'call_number' not in record or 'attempt_number' in record or _portable(path) in known:
-                continue  # not sent, already ledger-native, or already imported
+            if 'call_number' not in record or _portable(path) in known:
+                continue  # not sent, or already recorded
+            native = 'attempt_number' in record
             request = by_pair.get((record['selection_id'], record['arm']))
             same = request is not None and request['request_key'] == record['request_key']
             raw = record.get('raw_response') or {}
-            if record['status'] == 'invalid_output' and same and raw.get('content') is not None:
+            if native:
+                reasons = record.get('failure_reasons') or []
+            elif record['status'] == 'invalid_output' and same and raw.get('content') is not None:
                 reasons = failure_reasons(raw['content'], request['package'], request['rag'], raw.get('finish_reason'))
             elif record['status'] == 'valid_stored':
                 reasons = []
             else:
                 reasons = [record.get('validation_error') or record.get('error') or record['status']]
             usage = raw.get('usage') or {}
+            if native:
+                note = (f"re-recorded from {run_dir.name}; sent as file attempt {record['attempt_number']} by the "
+                        'ledger script, numbered here in chronological order')
+            else:
+                note = (f'backfilled from pre-ledger run {run_dir.name} (run start time; the pre-ledger script '
+                        're-sent invalid requests)')
             row = ledger.add(request_key=record['request_key'], selection_id=record['selection_id'], arm=record['arm'],
                              status=record['status'], failure_reasons=reasons, input_tokens=usage.get('input_tokens'),
                              output_tokens=usage.get('output_tokens'), finish_reason=raw.get('finish_reason'),
-                             latency_seconds=record.get('seconds'), created_at=stamp.isoformat(timespec='seconds'),
+                             latency_seconds=record.get('seconds'),
+                             created_at=record.get('created_at') or stamp.isoformat(timespec='seconds'),
                              raw_response_path=_portable(path), prompt_version=PROMPT_VERSION if same else 'unknown',
-                             model='openai/gpt-oss-20b', generation_id=record.get('generation_id'),
-                             note=f'backfilled from pre-ledger run {run_dir.name} (run start time; the pre-ledger '
-                                  'script re-sent invalid requests)')
+                             model='openai/gpt-oss-20b', generation_id=record.get('generation_id'), note=note)
             added.append(row)
             out(f"imported {run_dir.name}: {row['selection_id']} / {row['arm']} -> attempt {row['attempt_number']} "
                 f"({row['role']}, {row['status']})")
@@ -554,6 +565,10 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
             return 2
     from smartbpm.recommendation_llm import groq_config, load_config
     if args.live:
+        pause = args.out_root / PAUSE_FILE
+        if pause.exists():
+            out(f'Refusing: live runs are paused while {pause} exists (delete it to resume). Nothing was sent.')
+            return 3
         if args.max_calls is None or not 1 <= args.max_calls <= MAX_LIVE_CALLS:
             out(f'Refusing: --live needs --max-calls between 1 and {MAX_LIVE_CALLS}. Nothing was sent.')
             return 2

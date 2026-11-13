@@ -253,6 +253,36 @@ def test_provider_error_is_logged_but_is_not_the_answer(inputs, tmp_path, monkey
     assert adapter.calls == 1 and [(r['role'], r['attempt_number']) for r in rows] == [('no_response', 1), ('primary', 2)]
 
 
+@pytest.mark.integration
+def test_rebuilt_ledger_orders_native_and_legacy_files_chronologically(inputs, tmp_path, monkeypatch):
+    """A ledger-native file sent before the backfill must not keep 'attempt 1' after a chronological rebuild."""
+    import sqlite3
+    package, knowledge, selections = inputs
+    only = runner.build_requests(package, knowledge, selections, groq_config(''))[0]
+    legacy = tmp_path / 'eval' / 'live_20261113T100000Z'
+    legacy.mkdir(parents=True)
+    (legacy / 'SEL-A-payment-end__groq_only.json').write_text(json.dumps(legacy_record(only, 'invalid_output', NEITHER)), encoding='utf-8')
+    monkeypatch.setenv('GROQ_API_KEY', 'TEST-ONLY-DO-NOT-USE')
+    live(['--max-calls', '1', '--retry-invalid'], inputs, tmp_path, FakeGroq(content=NEITHER))  # ledger still empty
+    assert ledger_of(tmp_path).attempts()[0]['raw_response_path'].endswith('__attempt1.json')
+    with sqlite3.connect(tmp_path / 'eval.sqlite3') as db:
+        db.execute('DROP TABLE eval_attempts')  # repair path: the raw files are the ground truth
+    runner.import_legacy_runs(ledger_of(tmp_path), [only], tmp_path / 'eval', out=lambda *_: None)
+    rows = ledger_of(tmp_path).attempts()
+    assert [(Path(r['raw_response_path']).parent.name == legacy.name, r['attempt_number'], r['role']) for r in rows] \
+        == [(True, 1, 'primary'), (False, 2, 'retry')]
+    assert 're-recorded from' in rows[1]['note'] and rows[1]['failure_reasons'][0].startswith('validator:')
+
+
+def test_pause_file_blocks_live_before_the_key_is_read(tmp_path, monkeypatch):
+    monkeypatch.setenv('GROQ_API_KEY', 'TEST-ONLY-DO-NOT-USE')
+    (tmp_path / 'eval').mkdir()
+    (tmp_path / 'eval' / runner.PAUSE_FILE).write_text('paused', encoding='utf-8')
+    adapter = FakeGroq()
+    code, lines = run(['--live', '--max-calls', '1'], ('unused', 'unused', 'unused'), tmp_path, adapter=adapter)
+    assert code == 3 and 'paused' in lines[0] and 'Nothing was sent' in lines[0] and adapter.calls == 0
+
+
 @pytest.mark.parametrize('argv,message', [
     (['--retry-invalid'], '--retry-invalid is only valid together with --live'),
     (['--delay-seconds', '70'], '--delay-seconds is only valid together with --live'),

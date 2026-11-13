@@ -116,3 +116,6 @@ $RECYCLE.BIN/
 # Third-party paper kept locally only (redistribution rights unconfirmed); source URL in
 # SmartBPM_RAG_Codex_Starter/SmartBPM_RAG_Documentation/01_SOURCE_REGISTER.md
 /SmartBPM_RAG_Codex_Starter/reference_only/*.pdf
+
+# Local kill switch for live Groq evaluation runs (scripts/evaluate_rag.py)
+outputs/eval/LIVE_RUNS_PAUSED
