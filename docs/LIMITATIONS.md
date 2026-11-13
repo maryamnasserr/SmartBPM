@@ -12,6 +12,12 @@ Status items tied to the 2-day plan are marked **(Day 2)**.
 | Real-browser verification | The browser scripts were archived. Section rendering is covered by Streamlit AppTest (`tests/test_app_pages.py`), not a real browser. The last real-browser run (`outputs/reports/day33/summary.json`) recorded `browser_passed: false` |
 | Locked ML test | The 2,001-case final test partition has never been scored. One regression test that reads its rows is marked `locked` and skipped by default (`pytest -m locked` runs it) |
 
+## Repository and data rights
+
+- The third-party paper `SmartBPM_RAG_Codex_Starter/reference_only/ICPM_2020_paper_98.pdf` is untracked from
+  2026-11-13 onward, and git-ignored. It **remains in earlier git history**: the history was deliberately not
+  rewritten. Its source URL is kept in the RAG source register.
+
 ## Data
 
 - **One log:** a single historical log (BPI 2020 Domestic Declarations, 10,500 cases), prepared offline. There is no
