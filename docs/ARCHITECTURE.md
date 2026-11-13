@@ -136,7 +136,7 @@ flowchart TD
     B --> C{"RAG on?"}
     C -- yes --> D["rag_retrieval.retrieve_context()<br/>≤3 reviewed domestic passages, source IDs"]
     C -- no --> E
-    D --> E["recommendation_llm.messages_for()<br/>prompt v2.1 + catalogue paragraph<br/>payload: findings, top-5 high-delay block, schema, optional passages"]
+    D --> E["recommendation_llm.messages_for()<br/>prompt v2.2 + catalogue paragraph<br/>payload: findings, top-5 high-delay block, schema, optional passages"]
     E --> F["recommendation_service.request_key()<br/>evidence + settings + prompt hash + contract hash (+ RAG)"]
     F --> G{"stored result for this key?"}
     G -- yes --> R["reuse (no Groq call)"]
@@ -158,26 +158,32 @@ flowchart TD
   - JSON-object mode, a 2,048-token completion cap, an 8,192-token budget and a 30 s timeout.
   - **No retries** and no fallback models. The key is read only from `GROQ_API_KEY` in the backend environment;
     `.env` files are not loaded.
-- **What the LLM receives (prompt 2.1):** the selected findings (ID, kind, aggregate facts, activities); a bounded
+- **What the LLM receives (prompt 2.2):** the selected findings (ID, kind, aggregate facts, activities); a bounded
   `high_delay_transitions` block with the top 5 transitions (transition, occurrences, median and p95 hours, share %)
-  and the note "elapsed time between recorded events, not active work time"; scope, dataset hash and
+  and the note "Context only … not active work time … propose a change only for a selected observed_gap finding"; scope, dataset hash and
   limitations; the output schema; and, with RAG, the retrieved passages as untrusted data. The top-5 high-delay
-  transitions are also present as `observed_gap` findings, so a gap proposal on any of them can bind to the gap
-  engine.
-- **Versions recorded on every stored generation:** `prompt_version` (2.1), `prompt_sha256`,
+  transitions are also present as `observed_gap` findings, but a proposal can bind only to findings in the
+  selected evidence: the table itself is context only.
+- **Versions recorded on every stored generation:** `prompt_version` (2.2), `prompt_sha256`,
   `evidence_schema_version` (1.0/1.1) and `recommendation_schema_version` (1.0).
 - **Evaluation runner:** `scripts/evaluate_rag.py` (dry-run by default; `--live --max-calls ≤10`) runs the 5 fixed
   selections in `outputs/eval/evidence_selections.json` × {Groq-only, Groq+RAG} through the same
-  `generate_recommendations` path, into `outputs/eval/eval_recommendations.sqlite3`.
+  `generate_recommendations` path, into `outputs/eval/eval_recommendations.sqlite3`. Every request is answered at most
+  once (append-only `eval_attempts` ledger; one explicit `--retry-invalid`, reported separately); reports and the
+  rubric use only `comparison_set()`: primary attempts under the current prompt version. The 10 calls under prompt
+  2.1 are a pilot, excluded ([status/PILOT_V2_1_2026-11-13.md](status/PILOT_V2_1_2026-11-13.md)).
 - **Prompt and schema:**
-  - The prompt is `prompts/process_analyst_v2.txt` (version 2.1). Its allowed-intervention paragraph is generated from
-    `interventions_catalog.py`. `process_analyst_v1.txt` is kept because the stored generations record prompt 1.0.
+  - The prompt is `prompts/process_analyst_v2_2.txt` (version 2.2, with one neutral Step X → Step Y example). Its
+    allowed-intervention paragraph is generated from `interventions_catalog.py`. `process_analyst_v2.txt` (2.1, the
+    pilot) and `process_analyst_v1.txt` (1.0, the stored generations) are kept unchanged.
   - The schema is `schemas/recommendations-v1.json`. Its intervention enums must equal the catalogue, or the
     app refuses to start generation.
 - **Validation** (simulation-compatible by construction): strict finite JSON with no duplicate keys; the schema
   (exactly one catalogue `intervention_type` per recommendation, matching `parameter`, no extra fields); cited
-  evidence IDs must exist; every affected activity must occur in the cited evidence; a gap proposal must bind to
-  exactly one `observed_gap` finding with the same source → target (so unknown transitions are rejected);
+  evidence IDs must exist; every affected activity must occur in the cited evidence; the proposed transition or activity must
+  be a selected finding it cites (affected activities = that gap's source and target, or that repetition's
+  activity); a gap proposal must bind to exactly one `observed_gap` finding with the same source → target (so
+  unknown transitions are rejected);
   relative change in [−0.5, 0); **no digits at all in proposal prose** (statistics come only from the attached
   evidence); screening for causal/guarantee claims; RAG citations must be a subset of the retrieved passages.
   Invalid output is never stored and never retried.
@@ -244,7 +250,7 @@ Details: [archive/DAYS30_32_WORKFLOW.md](archive/DAYS30_32_WORKFLOW.md),
 - **Persistence:** the only database is SQLite (recommendations and reviews). Everything else is Parquet, JSON or
   joblib under `data/processed/` and `outputs/`. Generated data is git-ignored; see `scripts/README.md` to
   regenerate it.
-- **Tests:** `tests/` holds 440 tests: 439 run by default, plus 1 `locked` test that is skipped. They include
+- **Tests:** `tests/` holds 469 tests: 468 run by default, plus 1 `locked` test that is skipped. They include
   - synthetic known-answer tests;
   - real-data integration tests (`integration` marker);
   - Streamlit AppTest UI tests, including a sweep over all 12 sections (`tests/test_app_pages.py`);
