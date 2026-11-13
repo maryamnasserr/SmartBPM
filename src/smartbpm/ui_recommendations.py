@@ -67,6 +67,13 @@ def render_recommendations(root, activities):
     except (ValueError, OSError, sqlite3.Error):
         st.error('Local recommendation storage is unavailable. Check storage permissions; existing analytics remain available.')
         return
+    from smartbpm.eval_review import ledger_attempts
+    evaluation_db = bool(ledger_attempts(repository.path))
+    if evaluation_db:
+        st.info('Evaluation review database: ' + repository.path.name + '. These proposals come from the Groq-only vs '
+                'Groq + RAG evaluation (prompt v2.2). Reviews here never touch the production database.')
+    else:
+        st.caption('Review database: ' + repository.path.name)
     show_fixtures = st.checkbox('Show archived MOCK test fixtures', value=False,
         help='Archived workflow fixtures are not AI recommendations or evidence of model quality.')
     records = [r for r in records if show_fixtures or not r['generation']['metadata']['mock']]
@@ -145,8 +152,16 @@ def render_recommendations(root, activities):
         rec = record['content']
         rid = record['recommendation_id']
         label = 'MOCK · ' if record['generation']['metadata']['mock'] else 'MODEL · '
-        with st.expander(label + rec['title'] + ' · ' + record['review_status'], expanded=False):
-            st.caption(rid)
+        if record['legacy_approval']:
+            label = LEGACY_LABEL + ' · ' + label
+        status_text = 'pending review' if record['review_status'] == 'pending' else record['review_status']
+        with st.expander(label + rec['title'] + ' · ' + status_text, expanded=False):
+            st.caption(rid + ' · prompt ' + str(record['generation']['metadata'].get('prompt_version', 'unknown')))
+            if record['legacy_approval']:
+                st.warning(LEGACY_LABEL + ': this approval was recorded without a reviewer name (for example '
+                           'approved in chat). Re-review it with the form below; the record is kept as it is.')
+            st.markdown('**Intervention:** ' + intervention_text(rec))
+            st.caption('Abstention review flag: not applicable (this is a proposal, not an abstention).')
             st.markdown('**Why did SmartBPM recommend this?**')
             saved_context = record['generation']['metadata'].get('rag')
             if saved_context is not None:
@@ -176,22 +191,26 @@ def render_recommendations(root, activities):
             from smartbpm import interventions_catalog as catalogue
             st.caption('Executable as: ' + catalogue.entry(rec['intervention_type'])['mechanism'] + ' No causal duration benefit is estimated.')
             with st.form('review_' + rid):
+                reviewer = st.text_input('Reviewer name', value=record['reviewer'], key='reviewer_' + rid, max_chars=100)
                 notes = st.text_area('Review notes', value=record['review_notes'], key='notes_' + rid, max_chars=2000)
                 decision = st.selectbox('Review decision', ['pending', 'approved', 'rejected'],
                     index=['pending', 'approved', 'rejected'].index(record['review_status']), key='decision_' + rid)
                 checked = st.checkbox('I reviewed the evidence, assumptions, risks, and process-owner feasibility requirements', key='checked_' + rid)
                 if st.form_submit_button('Save review'):
-                    if decision == 'approved' and (not checked or not notes.strip()):
+                    if decision in ('approved', 'rejected') and not reviewer.strip():
+                        st.error('Approve or reject requires the reviewer name.')
+                    elif decision == 'approved' and (not checked or not notes.strip()):
                         st.error('Approval requires the review checkbox and review notes.')
                     else:
                         try:
-                            repository.review(rid, decision, notes)
+                            repository.review(rid, decision, notes, reviewer)
                         except ValueError as exc:
                             st.error(str(exc) + '. Keep it pending or reject it.')
                         else:
                             st.rerun()
             with st.expander('Review history'):
                 st.write(record['review_history'])
+    show_unreviewable(root, repository, evaluation_db)
     st.markdown('### Approved hypotheses and simulation hand-off')
     st.caption('Approved real-model hypotheses with a supported intervention type can be run as retrospective reweighting scenarios in Simulation & Comparison. Exports below contain no simulation results.')
     approved = [r for r in records if r['review_status'] == 'approved']
@@ -221,6 +240,58 @@ def render_recommendations(root, activities):
                            file_name='smartbpm_MOCK_recommendations.json', mime='application/json',
                            disabled=not mock_export['recommendations'])
 
+
+
+LEGACY_LABEL = 'Legacy approval – re-review required'
+
+
+def intervention_text(rec):
+    """Type, transition (source → target) or repeated activity, and scenario sizes in plain words."""
+    sizes = ', '.join(f"{s['name']} {s['relative_change']:+.0%}" for s in rec['proposed_scenarios'])
+    if rec['intervention_type'] == 'observed_gap_scale_adjustment':
+        return f"shorten the recorded gap on {' → '.join(rec['affected_activities'])} ({sizes})"
+    return f"reduce repetition of {rec['target_activity']} ({sizes})"
+
+
+def show_unreviewable(root, repository, evaluation_db):
+    """Invalid answers (never stored as proposals) and abstentions: visible, never reviewable or approvable."""
+    from smartbpm.eval_review import abstention_flags, invalid_attempts, pilot_attempt_count
+    from smartbpm.recommendation_llm import PROMPT_VERSION
+    abstentions = [g for g in repository.generations() if not g['output']['recommendations']]
+    if evaluation_db:
+        invalid = invalid_attempts(repository.path, root, PROMPT_VERSION)
+        st.markdown('### Invalid – not reviewable')
+        st.caption('These answers failed validation, so they were never stored as proposals. They cannot be approved '
+                   'and can never reach the simulation. Shown for transparency only.')
+        if not invalid:
+            st.caption('No invalid answers under prompt v' + PROMPT_VERSION + '.')
+        for row in invalid:
+            proposal = row['proposal'] or {}
+            with st.expander(f"INVALID · {row['selection_id']} · {row['arm']} · attempt {row['attempt_number']}"):
+                st.write('Failure reasons:')
+                for reason in row['failure_reasons']:
+                    st.write('- ' + reason)
+                if proposal:
+                    st.write({'intervention': proposal['intervention_type'],
+                              'transition_or_activity': proposal['transition_or_activity'],
+                              'relative_change': proposal['relative_change'],
+                              'source_citations': proposal['source_citations']})
+                st.caption('Raw response: ' + row['raw_response_path'])
+        pilot = pilot_attempt_count(repository.path, PROMPT_VERSION)
+        if pilot:
+            st.caption(f'{pilot} earlier attempt(s) under other prompt versions (the v2.1 pilot) are excluded from '
+                       'this review and from the comparison.')
+    if abstentions:
+        st.markdown('### Abstentions – not reviewable')
+        for generation in abstentions:
+            reason = generation['output']['abstention_reason']
+            flags = abstention_flags(reason)
+            version = str(generation['metadata'].get('prompt_version', 'unknown'))
+            pilot = '' if version == PROMPT_VERSION else ' · pilot – excluded from the main comparison'
+            with st.expander('ABSTENTION · prompt ' + version + pilot + (' · REVIEW FLAG' if flags else '')):
+                st.write(reason)
+                for flag in flags:
+                    st.warning('Review flag: ' + flag)
 
 
 def show_evidence(item):

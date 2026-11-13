@@ -34,6 +34,9 @@ class RecommendationRepository:
                 CREATE TRIGGER IF NOT EXISTS immutable_generations
                     BEFORE UPDATE ON generations BEGIN SELECT RAISE(ABORT, 'Immutable generation'); END;
             ''')
+            # Additive migration: reviews recorded before reviewer names keep NULL (shown as legacy approvals).
+            if 'reviewer' not in [row[1] for row in db.execute('PRAGMA table_info(reviews)')]:
+                db.execute('ALTER TABLE reviews ADD COLUMN reviewer TEXT')
 
     @contextmanager
     def connect(self):
@@ -94,18 +97,24 @@ class RecommendationRepository:
                 rid = generation['generation_id'] + '-REC-' + str(index + 1)
                 cited = [evidence[eid] for eid in rec['evidence_ids']]
                 review = history.get(rid, [])
+                latest = review[-1] if review else None
                 result.append(dict(recommendation_id=rid, content=rec,
                     # Observed facts are attached verbatim, never composed by an LLM.
                     observed_problem=[{'evidence_id': e['evidence_id'], 'kind': e['kind'], 'facts': e['facts']} for e in cited],
                     evidence_provenance=cited, generation=generation,
                     review_status=review[-1]['status'] if review else 'pending',
                     review_notes=review[-1]['notes'] if review else '', review_history=review,
+                    reviewer=(latest.get('reviewer') or '') if latest else '',
+                    # Approved before reviewer names were recorded (e.g. "approved in chat"): needs a re-review.
+                    legacy_approval=bool(latest and latest['status'] == 'approved' and not (latest.get('reviewer') or '').strip()),
                     simulation_ready=False, semantic_review_required=True))
         return result
 
-    def review(self, recommendation_id, status, notes):
+    def review(self, recommendation_id, status, notes, reviewer=''):
         if status not in ('approved', 'rejected', 'pending') or not isinstance(notes, str) or len(notes) > 2000:
             raise ValueError('Invalid review status or notes')
+        if not isinstance(reviewer, str) or len(reviewer.strip()) > 100:
+            raise ValueError('Reviewer name must be text of at most 100 characters')
         record = next((r for r in self.recommendations() if r['recommendation_id'] == recommendation_id), None)
         if record is None:
             raise ValueError('Unknown recommendation')
@@ -123,8 +132,8 @@ class RecommendationRepository:
         if status == 'approved' and not notes.strip():
             raise ValueError('Approval requires notes confirming evidence, assumptions and feasibility were reviewed')
         with self.connect() as db:
-            db.execute('INSERT INTO reviews(recommendation_id,status,notes,created_at) VALUES(?,?,?,?)',
-                       (recommendation_id, status, notes.strip(), utc_now()))
+            db.execute('INSERT INTO reviews(recommendation_id,status,notes,created_at,reviewer) VALUES(?,?,?,?,?)',
+                       (recommendation_id, status, notes.strip(), utc_now(), reviewer.strip() or None))
 
     def export_approved(self, allow_mock=False):
         records = []

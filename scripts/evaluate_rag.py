@@ -380,22 +380,17 @@ def failure_reasons(text, package, rag=None, finish_reason=None):
     return reasons
 
 
-EVIDENCE_ID = re.compile(r'EV-[0-9a-f]{20}')
-
-
 def review_flags(text):
     """Flags for Block 6 human review on VALID answers (not validation rules): pilot v2.1 abstained while quoting the
-    very finding a gap proposal would cite."""
+    very finding a gap proposal would cite. Shared with the dashboard via smartbpm.eval_review."""
+    from smartbpm.eval_review import abstention_flags
     try:
         output = json.loads(text)
     except (TypeError, ValueError):
         return []
-    flags = []
     if isinstance(output, dict) and not output.get('recommendations'):
-        ids = sorted(set(EVIDENCE_ID.findall(str(output.get('abstention_reason', '')))))
-        if ids:
-            flags.append(f'abstention quotes finding ID(s) {ids}: check that no selected finding supports a change')
-    return flags
+        return abstention_flags(output.get('abstention_reason', ''))
+    return []
 
 
 def status_report(requests, ledger):

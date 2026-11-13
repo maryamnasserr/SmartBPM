@@ -69,6 +69,7 @@ def test_generate_review_reuse_and_navigation(ui,package,monkeypatch):
     assert not app.exception and len(calls)==1
     assert any('Reused saved result' in i.value for i in app.info)
     assert button(app,'Continue to Simulation & Comparison').disabled
+    next(t for t in app.text_input if t.label=='Reviewer name').set_value('Test reviewer')
     next(t for t in app.text_area if t.label=='Review notes').set_value('Test review of evidence and documented context; hypothetical feasibility.')
     next(s for s in app.selectbox if s.label=='Review decision').set_value('approved')
     checkbox(app,'I reviewed').check()

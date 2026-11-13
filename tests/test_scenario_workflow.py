@@ -130,6 +130,7 @@ def test_actual_ui_approval_comparison_export_and_rejection(repository,model,eve
     app.sidebar.radio[1].set_value('Scenario Comparison').run()
     assert not app.exception and any('No approved supported' in x.value for x in app.info)
     app.sidebar.radio[0].set_value('AI Recommendations').run()
+    next(t for t in app.text_input if t.label=='Reviewer name').set_value('Test reviewer')
     next(t for t in app.text_area if t.label=='Review notes').set_value('Automated isolated review; not production human approval.')
     next(s for s in app.selectbox if s.label=='Review decision').set_value('approved')
     next(c for c in app.checkbox if c.label.startswith('I reviewed')).check()
