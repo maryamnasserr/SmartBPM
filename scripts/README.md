@@ -42,6 +42,7 @@ Run every script from the repository root with the project interpreter, for exam
 | `verify_day32_workflow.py` | Real-data AppTest of recommendation → scenario; `--isolated-review` uses a separate review DB | writes `outputs/reports/day30_32/*`. **Do not run before Day 2** |
 | `verify_day33_workflow.py` | Read-only AppTest plus actual download-payload checks | writes `outputs/reports/day33/*` |
 | `verify_day33_browser.py` | Real Chromium/Edge (CDP) UI and download check, kept for the Day 2 browser block; uses the helper in `archive/verify_uat_browser.py` | needs a local browser; writes `outputs/reports/day33/browser/` |
+| `reproduce_results.py` | `--stage data`: recomputes headline data statistics and processed-file hashes and compares them with `outputs/reports/final/expected_data.json` (PASS/FAIL, exit 1 on FAIL). Later stages are added per plan block | read-only (`--write-expected` writes the expected file) |
 | `start_localhost.ps1` | Starts a hidden Streamlit server on the first free port from 8501 and checks `/_stcore/health` | starts a server |
 
 ## Other folders

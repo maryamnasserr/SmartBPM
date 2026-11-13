@@ -96,8 +96,23 @@ Open **http://localhost:8501**. `.streamlit/config.toml` also sets port 8501.
 - **UI coverage:** `tests/test_app_pages.py` renders all 12 app sections with Streamlit AppTest.
 - **History:** current results are recorded in [docs/status/](docs/status/).
 
-A single "reproduce all thesis numbers" script (`scripts/reproduce_results.py`) is **planned for Day 1 Block 2** and
-does not exist yet.
+## Reproduce results
+
+`scripts/reproduce_results.py` recomputes headline numbers from the local artifacts. It compares them with the
+expected values saved in `outputs/reports/final/` and prints PASS/FAIL per item, exiting 1 on any FAIL. It makes no
+network calls and fits no models.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/reproduce_results.py --stage data
+```
+
+| Stage | Checks | Status |
+|---|---|---|
+| `data` | Cases, events, activity types, variants, DFG edges, transition occurrences, date range, case-duration mean/median/p90 and SHA-256 of every processed Parquet (`expected_data.json`) | implemented |
+| `process`, `ml`, `recommendations`, `scenarios` | — | print "not implemented yet" and exit 0 |
+
+Current values beside the previously reported ones: [docs/status/DATA_STATS_2026-11-13.md](docs/status/DATA_STATS_2026-11-13.md).
+`--write-expected` rewrites an expected file from the current values. Use it only after a verified, intended change.
 
 ## Data
 
