@@ -23,7 +23,6 @@ The stored files were produced before those fields existed. Their `comparison` l
 |---|---|---|---|---|---|
 | `outputs/reports/day30_32/scenario_comparison.json` | `9ade9ff7da0ae99a` | historical-repeat-mixture-1.0 | `analytic_expectation`, analytic per-metric fields, p90, share_above_threshold | `scripts/audit_scientific_gaps.py:148` reads it as the "previous" result; `docs/archive/RESEARCH_ALIGNMENT_AUDIT.md`, `docs/archive/SCIENTIFIC_GAP_RESULTS.md` | Regenerate to `outputs/reports/final/` |
 | `outputs/reports/day30_32/scenario_comparison.csv` | — | (table of the above) | same rows missing | — | Regenerate |
-| `outputs/reports/day30_32/isolated_review/scenario_comparison.csv` | — | (byte-identical to the CSV above) | same | — | Open decision: remove like the JSON twin |
 | `outputs/reports/day33/smartbpm_scenario_comparison.json` (+ `smartbpm_scenario_comparison.csv`, `smartbpm_baseline_SYNTHETIC.csv`, `smartbpm_scenario_SYNTHETIC.csv`) | `2bfef21d95177a22` | historical-repeat-mixture-1.0 | same as above | `docs/archive/DAY33_VERIFICATION.md`, `docs/archive/RESEARCH_ALIGNMENT_AUDIT.md` | Regenerate |
 | `outputs/reports/scientific_audit/traced_comparison.json` | `96c794af06739b1e` | historical-repeat-mixture-1.0 (+ `research_trace`) | `analytic_expectation`, analytic per-metric fields, p90, share_above_threshold | `docs/archive/ML_PREFINAL_AUDIT.md`, `docs/archive/SCIENTIFIC_GAP_RESULTS.md` | Regenerate (`scripts/audit_scientific_gaps.py` must be pointed at `outputs/reports/final/` first; today it writes into `outputs/reports/scientific_audit/`) |
 
@@ -36,6 +35,7 @@ Dated evidence snapshots are not stale; they record what was exported on a given
 | File | Reason |
 |---|---|
 | `outputs/reports/day30_32/isolated_review/scenario_comparison.json` | Byte-identical to `outputs/reports/day30_32/scenario_comparison.json` (same SHA-256 `9ade9ff7…`; `cmp` equal). No code, test or doc reads this path. |
+| `outputs/reports/day30_32/isolated_review/scenario_comparison.csv` | Removed 2026-11-13 (decision 4 for Blocks 4–5): byte-identical (`cmp`) to `outputs/reports/day30_32/scenario_comparison.csv`; no code, test or doc read this path. |
 
 ## Overwrite hazards to avoid until Day 2
 
