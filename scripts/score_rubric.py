@@ -5,7 +5,8 @@
 
 Scores are integers 1-5 for each of the 8 items; higher is always better (for unsupported_claims, 5 means none).
 A missing or out-of-range score is a clear error naming the row and the item; nothing is written then.
-Only valid v2.2 PRIMARY proposals are on the sheet; the pass rate comes from all 10 v2.2 primary attempts.
+Only valid PRIMARY proposals of one prompt version (default: current) are on the sheet; the pass rate comes from all
+primary attempts of that version.
 """
 import argparse
 import csv
@@ -18,7 +19,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from build_rubric import (BLIND_COLUMNS, CONTENT, KEY_COLUMNS, KEY_WARNING, MANIFEST, OUT_DIR, RUBRIC,  # noqa: E402
-                          content_hash)
+                          content_hash, current_version)
 
 ARMS = ('groq_only', 'groq_rag')
 MIN_PAIRS_FOR_TEST = 6  # two-sided exact Wilcoxon cannot reach p < 0.05 with fewer than 6 pairs
@@ -48,9 +49,10 @@ def read_key(path):
     return rows
 
 
-def manifest_primaries(manifest_path=MANIFEST):
+def manifest_primaries(manifest_path=MANIFEST, prompt_version=None):
+    version = prompt_version or current_version()
     manifest = json.loads(Path(manifest_path).read_text(encoding='utf-8'))
-    return [a for a in manifest['primary_comparison'] if a['role'] == 'primary' and a['prompt_version'] == '2.2']
+    return [a for a in manifest['primary_comparison'] if a['role'] == 'primary' and a['prompt_version'] == version]
 
 
 def check(blind, key, primaries):
@@ -63,7 +65,7 @@ def check(blind, key, primaries):
         problems.append('blind sheet and key list different anon_ids')
     valid = {a['request_key'] for a in primaries if a['status'] == 'valid_stored'}
     if {r['request_key'] for r in key} != valid or len(key) != len(valid):
-        problems.append('key rows are not exactly the valid v2.2 primary attempts')
+        problems.append('key rows are not exactly the valid primary attempts of this prompt version')
     hashes = {r['anon_id']: r['content_sha256'] for r in key}
     altered = [r['anon_id'] for r in blind if r['anon_id'] in hashes and content_hash(r) != hashes[r['anon_id']]]
     if altered:
@@ -142,8 +144,8 @@ def fmt(value):
 def report_markdown(result, today):
     arms = result['per_arm']
     lines = [f'# Rubric results — {today}', '',
-             'Blind scores of the valid prompt-v2.2 **primary** proposals (1 = poor, 5 = good on every item; '
-             'for unsupported_claims, 5 = none). The v2.1 pilot is excluded. '
+             'Blind scores of the valid **primary** proposals of the final prompt version (1 = poor, 5 = good on every item; '
+             'for unsupported_claims, 5 = none). Pilots v2.1 and v2.2 are excluded. '
              f"n = {arms['groq_only']['n_scored']} (Groq-only) and {arms['groq_rag']['n_scored']} (Groq + RAG): "
              'descriptive only, no generalisation.', '',
              '## Combined view', '', '| Arm | Pass rate (primary attempts) | Mean rubric score | Median |', '|---|---:|---:|---:|']
@@ -184,15 +186,17 @@ def main(argv=None, out=print):
     parser.add_argument('--blind', type=Path, default=OUT_DIR / 'rubric_blind.csv')
     parser.add_argument('--key', type=Path, default=OUT_DIR / 'rubric_key.csv')
     parser.add_argument('--manifest', type=Path, default=MANIFEST)
+    parser.add_argument('--prompt-version', default=None, help='default: the current prompt version')
     parser.add_argument('--date', default=date.today().isoformat())
     parser.add_argument('--report', type=Path, help='default: docs/status/RUBRIC_RESULTS_<date>.md')
     parser.add_argument('--csv', type=Path, default=OUT_DIR / 'rubric_results.csv')
     args = parser.parse_args(argv)
     try:
-        blind, key, primaries = read_blind(args.blind), read_key(args.key), manifest_primaries(args.manifest)
+        blind, key, primaries = (read_blind(args.blind), read_key(args.key),
+                                 manifest_primaries(args.manifest, args.prompt_version))
         if args.check:
             status = check(blind, key, primaries)
-            out(f"Consistent: {status['rows']} blind rows match the key and the valid v2.2 primary attempts; "
+            out(f"Consistent: {status['rows']} blind rows match the key and the valid primary attempts; "
                 f"proposal content unaltered; {status['fully_scored_rows']}/{status['rows']} rows fully scored. "
                 'No arm information shown.')
             return 0

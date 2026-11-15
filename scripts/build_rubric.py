@@ -1,7 +1,8 @@
-"""Build the BLIND rubric sheet for Block 6 from the valid v2.2 PRIMARY attempts only. Nothing is sent anywhere.
+"""Build the BLIND rubric sheet for Block 6 from the valid PRIMARY attempts of one prompt version. Nothing is sent.
 
     .\\.venv\\Scripts\\python.exe scripts/build_rubric.py            # writes outputs/eval/rubric/rubric_blind.csv + rubric_key.csv
 
+- Prompt version: the current PROMPT_VERSION by default (v2.3 = final run); --prompt-version for archived runs.
 - One row per valid primary proposal, shuffled, with random anonymous IDs (seed recorded in the key file).
 - Only proposal content is shown. Anything that could reveal the arm is removed or normalised: source citations,
   passage and source IDs ("[source]"), RAG wording, and trailing full stops (which differed between the arms).
@@ -30,7 +31,18 @@ KEY_COLUMNS = ['anon_id', 'selection_id', 'arm', 'request_key', 'generation_id',
 KEY_WARNING = 'DO NOT OPEN UNTIL SCORING IS DONE'
 DEFAULT_SEED = 20261113
 OUT_DIR = ROOT / 'outputs/eval/rubric'
-MANIFEST = ROOT / 'outputs/eval/attempts_manifest_v2.2.json'
+
+
+def current_version():
+    from smartbpm.recommendation_llm import PROMPT_VERSION
+    return PROMPT_VERSION
+
+
+def manifest_for(version):
+    return ROOT / f'outputs/eval/attempts_manifest_v{version}.json'
+
+
+MANIFEST = manifest_for(current_version())
 EVAL_DB = ROOT / 'outputs/eval/eval_recommendations.sqlite3'
 # Arm-revealing tokens: passage IDs (OFF-002), source IDs (S1), and RAG vocabulary.
 PASSAGE_ID = re.compile(r'\b[A-Z]{2,}-\d{3}\b')
@@ -81,16 +93,17 @@ def content_hash(row):
                           .encode('utf-8')).hexdigest()
 
 
-def proposals(manifest_path=MANIFEST, db_path=EVAL_DB):
-    """Valid v2.2 PRIMARY attempts (manifest primary_comparison) joined with their stored generation."""
+def proposals(manifest_path=MANIFEST, db_path=EVAL_DB, prompt_version=None):
+    """Valid PRIMARY attempts of one prompt version (manifest primary_comparison) joined with their generation."""
     from smartbpm.recommendation_repository import RecommendationRepository
     manifest = json.loads(Path(manifest_path).read_text(encoding='utf-8'))
-    if manifest.get('prompt_version') != '2.2':
-        raise ValueError('The rubric uses prompt v2.2 attempts only')
+    version = prompt_version or current_version()
+    if manifest.get('prompt_version') != version:
+        raise ValueError(f'The manifest is not for prompt v{version}')
     records = {r['generation']['generation_id']: r for r in RecommendationRepository(db_path).recommendations()}
     found = []
     for attempt in manifest['primary_comparison']:
-        if attempt['role'] != 'primary' or attempt['prompt_version'] != '2.2' or attempt['status'] != 'valid_stored':
+        if attempt['role'] != 'primary' or attempt['prompt_version'] != version or attempt['status'] != 'valid_stored':
             continue
         record = records.get(attempt['generation_id'])
         if record is None:
@@ -107,13 +120,14 @@ def has_scores(path):
                    for row in csv.DictReader(handle))
 
 
-def build(out_dir=OUT_DIR, seed=DEFAULT_SEED, manifest_path=MANIFEST, db_path=EVAL_DB):
+def build(out_dir=OUT_DIR, seed=DEFAULT_SEED, manifest_path=MANIFEST, db_path=EVAL_DB, prompt_version=None):
     out_dir = Path(out_dir)
     blind_path, key_path = out_dir / 'rubric_blind.csv', out_dir / 'rubric_key.csv'
     if has_scores(blind_path):
         raise FileExistsError(f'{blind_path} already contains scores; it is never overwritten')
     rng = random.Random(seed)
-    items = proposals(manifest_path, db_path)
+    version = prompt_version or current_version()
+    items = proposals(manifest_path, db_path, version)
     rng.shuffle(items)
     ids = set()
     blind, key = [], []
@@ -134,7 +148,8 @@ def build(out_dir=OUT_DIR, seed=DEFAULT_SEED, manifest_path=MANIFEST, db_path=EV
         writer.writerows(blind)
     with open(key_path, 'w', encoding='utf-8', newline='') as handle:
         handle.write(KEY_WARNING + '\n')
-        handle.write(f'# seed={seed}; rows={len(key)}; source=attempts_manifest_v2.2.json primary_comparison (valid only)\n')
+        handle.write(f'# seed={seed}; rows={len(key)}; prompt_version={version}; '
+                     f'source={Path(manifest_path).name} primary_comparison (valid only)\n')
         writer = csv.DictWriter(handle, fieldnames=KEY_COLUMNS)
         writer.writeheader()
         writer.writerows(key)
@@ -145,8 +160,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--out-dir', type=Path, default=OUT_DIR)
     parser.add_argument('--seed', type=int, default=DEFAULT_SEED)
+    parser.add_argument('--prompt-version', default=None, help='default: the current prompt version')
     args = parser.parse_args(argv)
-    blind, key, n = build(args.out_dir, args.seed)
+    version = args.prompt_version or current_version()
+    blind, key, n = build(args.out_dir, args.seed, manifest_for(version), EVAL_DB, version)
     print(f'{n} blind rows written to {blind}; unblinding key in {key} (do not open until scoring is done).')
     return 0
 

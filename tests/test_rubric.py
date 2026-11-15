@@ -1,4 +1,7 @@
-"""Block 6 blind rubric: building (no arm leaks), consistency check without unblinding, and scoring."""
+"""Block 6 blind rubric: building (no arm leaks), consistency check without unblinding, and scoring.
+
+The archived v2.2 (pilot 2) evaluation data serve as a realistic fixture; the final run uses v2.3.
+"""
 import csv
 import importlib.util
 import json
@@ -14,11 +17,13 @@ import build_rubric  # noqa: E402
 import score_rubric  # noqa: E402
 
 LEAKS = re.compile(r'\b[A-Z]{2,}-\d{3}\b|\bS[1-9]\d*\b|RAG|groq_rag|groq_only|source_citations|passage', re.I)
-REAL_BLIND = ROOT / 'outputs/eval/rubric/rubric_blind.csv'
+REAL_BLIND = ROOT / 'outputs/eval/rubric_v2_2_unused/rubric_blind.csv'  # archived pilot-2 sheet
+V22 = build_rubric.manifest_for('2.2')
+V22_ARGS = ['--manifest', str(V22), '--prompt-version', '2.2']
 
 
 def needs_eval_db():
-    if not (build_rubric.EVAL_DB.exists() and build_rubric.MANIFEST.exists()):
+    if not (build_rubric.EVAL_DB.exists() and V22.exists()):
         pytest.skip('Local evaluation database unavailable')
 
 
@@ -34,7 +39,7 @@ def leaks(rows):
 @pytest.fixture
 def built(tmp_path):
     needs_eval_db()
-    blind, key, n = build_rubric.build(tmp_path)
+    blind, key, n = build_rubric.build(tmp_path, manifest_path=V22, prompt_version='2.2')
     return tmp_path, blind, key, n
 
 
@@ -49,7 +54,7 @@ def test_blind_sheet_has_eight_valid_primaries_and_no_arm_leaks(built):
     assert all(not r[item] for r in rows for item in build_rubric.RUBRIC + ['comment'])
     assert not any(v.rstrip().endswith('.') for r in rows for v in r.values())  # trailing full stops normalised
     lines = key.read_text(encoding='utf-8').splitlines()
-    assert lines[0] == 'DO NOT OPEN UNTIL SCORING IS DONE' and lines[1].startswith('# seed=20261113')
+    assert lines[0] == 'DO NOT OPEN UNTIL SCORING IS DONE' and lines[1].startswith('# seed=20261113') and 'prompt_version=2.2' in lines[1]
     assert {r['arm'] for r in score_rubric.read_key(key)} == {'groq_only', 'groq_rag'}
 
 
@@ -70,13 +75,13 @@ def test_neutral_removes_arm_revealing_tokens():
 def test_build_is_deterministic_and_never_overwrites_scores(built):
     out, blind, key, n = built
     first = blind.read_bytes()
-    build_rubric.build(out)  # unscored sheet: rebuilding gives the same file
+    build_rubric.build(out, manifest_path=V22, prompt_version='2.2')  # unscored sheet: rebuilding gives the same file
     assert blind.read_bytes() == first
     rows = blind_rows(blind)
     rows[0]['actionability'] = '4'
     write_rows(blind, rows)
     with pytest.raises(FileExistsError, match='already contains scores'):
-        build_rubric.build(out)
+        build_rubric.build(out, manifest_path=V22, prompt_version='2.2')
 
 
 def write_rows(path, rows):
@@ -100,14 +105,14 @@ def fill(blind, key, score_for):
 def test_check_confirms_consistency_without_showing_arms(built):
     out, blind, key, n = built
     lines = []
-    assert score_rubric.main(['--check', '--blind', str(blind), '--key', str(key)], out=lines.append) == 0
+    assert score_rubric.main(['--check', '--blind', str(blind), '--key', str(key)] + V22_ARGS, out=lines.append) == 0
     assert lines[0].startswith('Consistent: 8 blind rows') and '0/8 rows fully scored' in lines[0]
     assert 'groq' not in lines[0].lower() and 'SEL-' not in lines[0]
     rows = blind_rows(blind)
     rows[2]['suggested_change'] += ' edited'
     write_rows(blind, rows)
     lines = []
-    assert score_rubric.main(['--check', '--blind', str(blind), '--key', str(key)], out=lines.append) == 2
+    assert score_rubric.main(['--check', '--blind', str(blind), '--key', str(key)] + V22_ARGS, out=lines.append) == 2
     assert 'proposal content changed' in lines[0]
 
 
@@ -118,9 +123,9 @@ def test_scoring_synthetic_sheet_per_arm_paired_and_combined(built, tmp_path):
     report, table = tmp_path / 'RUBRIC_RESULTS_test.md', tmp_path / 'results.csv'
     lines = []
     code = score_rubric.main(['--blind', str(blind), '--key', str(key), '--date', '2026-11-13', '--report', str(report),
-                              '--csv', str(table)], out=lines.append)
+                              '--csv', str(table)] + V22_ARGS, out=lines.append)
     assert code == 0, lines
-    result = score_rubric.summarise(blind_rows(blind), score_rubric.read_key(key), score_rubric.manifest_primaries())
+    result = score_rubric.summarise(blind_rows(blind), score_rubric.read_key(key), score_rubric.manifest_primaries(V22, '2.2'))
     only, rag = result['per_arm']['groq_only'], result['per_arm']['groq_rag']
     assert (only['n_scored'], rag['n_scored']) == (5, 3)
     assert only['overall_mean'] == 4 and rag['overall_mean'] == pytest.approx((7 * 3 + 2) / 8)
@@ -146,7 +151,7 @@ def test_missing_or_invalid_score_is_a_clear_error_and_writes_nothing(built, tmp
     report = tmp_path / 'never.md'
     lines = []
     code = score_rubric.main(['--blind', str(blind), '--key', str(key), '--report', str(report),
-                              '--csv', str(tmp_path / 'never.csv')], out=lines.append)
+                              '--csv', str(tmp_path / 'never.csv')] + V22_ARGS, out=lines.append)
     assert code == 2 and not report.exists() and not (tmp_path / 'never.csv').exists()
     assert f'{missing_id}: explanation_quality is missing' in lines[0]
     assert f'{bad_id}: actionability = 7 is outside 1-5' in lines[0]
