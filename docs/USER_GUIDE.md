@@ -9,7 +9,14 @@ This guide walks through every page of the app: **5 sidebar pages with 12 sectio
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
 ```
 
-Open **http://localhost:8501**. Stop the app with `Ctrl+C`. To start it hidden with a health check, run
+Open **http://localhost:8501**. Stop the app with `Ctrl+C`.
+
+**Start both instances** (production on 8501, evaluation review on 8502), each in its own PowerShell window:
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
+$env:SMARTBPM_RECOMMENDATION_DB = 'outputs\eval\eval_recommendations.sqlite3'; .\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
+```
+Stop each with `Ctrl+C` in its window. To start it hidden with a health check, run
 `.\scripts\start_localhost.ps1`. If 8501 is busy it uses the next free port and prints it.
 
 The AI generation step needs `GROQ_API_KEY` in the same terminal before starting:
@@ -127,15 +134,41 @@ The AI generation step needs `GROQ_API_KEY` in the same terminal before starting
    retrieved sources.
 4. **Generate.** Click **Generate recommendations**; this needs a key. Unchanged inputs reuse the saved result with
    no new request.
-5. **Review.** In the proposal's expander, choose a **Review decision**, write notes, tick *I reviewed the evidence…*
-   and click **Save review**. The *Review history* expander keeps every decision.
+5. **Review.** In the proposal's expander, enter your **Reviewer name**, choose a **Review decision**, write notes,
+   tick *I reviewed the evidence…* and click **Save review**. Approve and reject both need a reviewer name. The
+   *Review history* expander keeps every decision with reviewer, time (UTC) and notes.
 6. **Simulate.** **Continue to Simulation & Comparison** opens the scenario page.
 
 **Exports:** approved intervention specifications and approved real-model recommendations.
 **Show archived MOCK test fixtures** reveals labelled test data; it is hidden by default.
 
-Only **repetition** recommendations can run in Scenario Comparison today. Observed-gap recommendations can be
-approved but are **backend-only until Day 2**.
+Both **repetition** and **observed-gap** recommendations can run in Scenario Comparison once approved.
+
+**Legacy approvals.** An approval recorded without a reviewer name (for example "approved in chat") is labelled
+**Legacy approval – re-review required**. The record is kept; re-review it with the form, entering your name.
+
+### Reviewing the evaluation proposals (second instance on port 8502)
+
+The 10 evaluation requests live in a **separate** database, `outputs/eval/eval_recommendations.sqlite3`; they are
+never copied into the production database. Start a second app instance on it (see *Start both instances* below) and
+open **http://localhost:8502 → AI Recommendations**:
+- A blue box says **Evaluation review database**.
+- **Recommendation review** lists the 8 valid prompt-v2.2 proposals as *pending review*. Each shows the evidence,
+  the intervention in plain words (for example *shorten the recorded gap on Request Payment → Payment Handled
+  (conservative -10%, moderate -20%)*), and, for RAG answers, the retrieved and cited sources.
+- **Invalid – not reviewable** lists the 2 invalid answers with their failure reasons. They have no review form and
+  can never reach the simulation.
+- **Abstentions – not reviewable** shows the v2.1 pilot abstention with its review flag (excluded).
+
+### Scoring the blind rubric
+
+1. Open `outputs/eval/rubric/rubric_blind.csv` in Excel. **Do not open `rubric_key.csv`.**
+2. Score each row 1–5 on the 8 items, following [status/RUBRIC_GUIDE.md](status/RUBRIC_GUIDE.md), and save as
+   *CSV UTF-8*.
+3. Check it without unblinding: `.\.venv\Scripts\python.exe scripts/score_rubric.py --check` must report
+   *8/8 rows fully scored*.
+4. Score: `.\.venv\Scripts\python.exe scripts/score_rubric.py` writes `docs/status/RUBRIC_RESULTS_<date>.md` and
+   `outputs/eval/rubric/rubric_results.csv`. A missing or invalid score stops with a clear message and writes nothing.
 
 ## Page 5: Simulation & Comparison
 
@@ -154,8 +187,15 @@ approved but are **backend-only until Day 2**.
 - **Read it as:** a warning says some tolerances are not met. That is the honest validation result, not a bug.
 
 ### Scenario Comparison
+- **Scenario engine:** *Repetition* or *Observed gap*. The engine that has approved proposals is preselected; the
+  count of approved proposals is shown next to each.
 - **Try:** choose an **Approved recommendation** and an **Approved scenario name**, then click
   **Run baseline and approved scenario**. The run takes several seconds.
+- **Running a gap scenario:** approve an observed-gap proposal first (for example the payment-end gap). Choose
+  *Observed gap*; the table shows the transition, its baseline median gap, the approved relative change and the
+  scaled gap. For a quick check set *Scenario cases per replication* to 100 and *Scenario replications* to 2.
+  Results show the mean recorded gap on that transition and the case span per arm. A box says *Modelled what-if on
+  recorded histories; not a forecast or proven saving.*
 - **Shows:** baseline vs scenario KPIs side by side, with the exact (closed-form) value next to the Monte Carlo
   estimate. Charts and JSON/CSV exports follow.
 - **Read it as:** this is retrospective sensitivity. Differences come from sampling a different mix of historical
