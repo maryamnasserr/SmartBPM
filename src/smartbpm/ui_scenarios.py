@@ -44,9 +44,13 @@ def render_scenarios(root):
         by_engine = {name: [s for s in approved_specs(repository, engine=engine) if s['simulation_ready']]
                      for name, engine in ENGINES.items()}
         records = {r['recommendation_id']:r for r in repository.recommendations()}
+        blocked = {s['recommendation_id']: s for engine in ENGINES.values()
+                   for s in approved_specs(repository, engine=engine) if s['support_status'] == 'legacy_blocked'}
     except (ValueError, OSError, sqlite3.Error):
         st.error('Recommendation storage or validation is unavailable.')
         return
+    for rid_blocked, spec_blocked in blocked.items():
+        st.warning(records[rid_blocked]['content']['title'] + ' · ' + rid_blocked + ' — ' + spec_blocked['support_reason'])
     if not any(by_engine.values()):
         st.session_state.pop('scenario_result', None)
         st.info('No approved supported real-model recommendation. Review a repetition or observed-gap recommendation '

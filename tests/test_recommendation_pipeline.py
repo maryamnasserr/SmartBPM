@@ -162,7 +162,7 @@ def test_approved_high_delay_gap_recommendation_maps_to_gap_engine(package, tmp_
     assert approved_specs(repository, engine=ENGINE) == []
     with pytest.raises(ValueError, match='human approval'):
         intervention_for_simulation(repository, rid, engine=ENGINE, dataset_sha256='b' * 64)
-    repository.review(rid, 'approved', 'Hypothetical gap scenario reviewed for a retrospective sensitivity test only.')
+    repository.review(rid, 'approved', 'Hypothetical gap scenario reviewed for a retrospective sensitivity test only.', 'Test reviewer')
     spec = approved_specs(repository, engine=ENGINE)[0]
     assert spec['simulation_ready'] and (spec['source_activity'], spec['target_activity']) == ('B', 'C')
     assert deepcopy(spec['engine']) == ENGINE

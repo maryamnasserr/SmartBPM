@@ -137,6 +137,33 @@ def test_legacy_approval_is_labelled_until_re_reviewed(package, tmp_path, monkey
     assert not any(e.label.startswith('Legacy approval') for e in app.expander)
 
 
+@pytest.mark.integration
+def test_legacy_approval_is_blocked_from_the_simulation_until_re_reviewed(package, tmp_path, monkeypatch):
+    from smartbpm.scenario_service import run_approved_scenario
+    from smartbpm.simulation.repeat_scenario import ENGINE
+    from smartbpm.simulation_interventions import LEGACY_BLOCKED, intervention_for_simulation
+    repo = RecommendationRepository(tmp_path / 'production.sqlite3')
+    generate_recommendations(package, LLMClient(adapter_config(), FakeAdapter([completion(package)])), repo)
+    rid = repo.recommendations()[0]['recommendation_id']
+    repo.review(rid, 'approved', 'Human approval received in chat: approve for hypothetical simulation.')  # no reviewer
+    spec = approved_specs(repo, engine=ENGINE)[0]
+    assert (spec['support_status'], spec['simulation_ready'], spec['support_reason']) == ('legacy_blocked', False, LEGACY_BLOCKED)
+    assert executable_specs(repo) == []
+    with pytest.raises(ValueError, match='legacy approval without a reviewer name'):
+        intervention_for_simulation(repo, rid, engine=ENGINE, dataset_sha256=package['dataset_sha256'], model={})
+    with pytest.raises(ValueError, match='currently approved'):
+        run_approved_scenario(ROOT, repo, rid, 'conservative', 100, (1, 2))
+    app = open_page(repo.path, monkeypatch, 'Simulation & Comparison')
+    app.sidebar.radio[1].set_value('Scenario Comparison').run()
+    assert not app.exception
+    assert any(rid in w.value and 'legacy approval without a reviewer name' in w.value for w in app.warning)
+    assert any('No approved supported' in i.value for i in app.info)
+    repo.review(rid, 'approved', 'Re-reviewed with evidence, assumptions and feasibility checked.', 'Test reviewer')
+    assert [s['recommendation_id'] for s in executable_specs(repo)] == [rid]
+    app.run()
+    assert not any('legacy approval without a reviewer name' in w.value for w in app.warning)
+
+
 def test_reviewer_column_migration_keeps_old_reviews(tmp_path, package):
     import sqlite3
     db = tmp_path / 'old.sqlite3'

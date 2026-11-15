@@ -94,7 +94,7 @@ def test_live_approval_model_binding_and_revocation(repository,model,package):
     rid=repository.recommendations()[0]['recommendation_id']
     kwargs=dict(engine=ENGINE,dataset_sha256=package['dataset_sha256'],model=model,scenario_name='conservative')
     with pytest.raises(ValueError,match='approval'):intervention_for_simulation(repository,rid,**kwargs)
-    repository.review(rid,'approved','Isolated test review only; hypothesis and constraints inspected.')
+    repository.review(rid,'approved','Isolated test review only; hypothesis and constraints inspected.','Test reviewer')
     spec=intervention_for_simulation(repository,rid,**kwargs)
     assert spec['simulation_ready'] and spec['proposed_value']==pytest.approx(.27)
     with pytest.raises(ValueError,match='Select a scenario'):
@@ -109,7 +109,7 @@ def test_service_blocks_pending_and_gates_failed_baseline(repository,model,event
     import smartbpm.scenario_service as service
     rid=repository.recommendations()[0]['recommendation_id']
     with pytest.raises(ValueError,match='currently approved'):run_approved_scenario(ROOT,repository,rid,'conservative',100,(1,2))
-    repository.review(rid,'approved','Isolated test approval')
+    repository.review(rid,'approved','Isolated test approval','Test reviewer')
     monkeypatch.setattr(service,'calibrate',lambda *a:(model,profile(events)))
     result,a,b=run_approved_scenario(ROOT,repository,rid,'conservative',100,(1,2))
     assert result['intervention']['approval_status']=='approved'

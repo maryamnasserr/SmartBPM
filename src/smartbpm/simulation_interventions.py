@@ -9,6 +9,8 @@ from copy import deepcopy
 from smartbpm import interventions_catalog as catalogue
 
 UNSUPPORTED = 'Current baseline engines do not implement intervention execution; scenario adapter and population mapping required.'
+LEGACY_BLOCKED = ('Blocked: legacy approval without a reviewer name. Re-review it on AI Recommendations '
+                  '(enter your reviewer name and save the review) before it can run in the simulation.')
 
 
 def _binding(record):
@@ -33,6 +35,7 @@ def approved_specs(repository, *, engine=None):
         binding = _binding(record)
         facts = binding['facts']
         supported = engine == item['engine'] and catalogue.binding_problem(rec['intervention_type'], binding) is None
+        legacy = bool(record.get('legacy_approval'))
         repetition = item['evidence_kind'] == 'repetition'
         specs.append({
             'spec_version': '1.1', 'recommendation_id': record['recommendation_id'],
@@ -57,9 +60,10 @@ def approved_specs(repository, *, engine=None):
             'baseline_cohort_cases': facts.get('cohort_cases') if repetition else None,
             'baseline_edge_cases': None if repetition else facts.get('case_count'),
             'baseline_median_gap_hours': None if repetition else facts.get('median_hours'),
-            'support_status': 'supported_retrospective' if supported else 'unsupported',
-            'support_reason': item['support_reason'] if supported else UNSUPPORTED,
-            'simulation_ready': supported,
+            'support_status': 'legacy_blocked' if supported and legacy else 'supported_retrospective' if supported else 'unsupported',
+            'support_reason': LEGACY_BLOCKED if supported and legacy else item['support_reason'] if supported else UNSUPPORTED,
+            'legacy_approval': legacy,
+            'simulation_ready': supported and not legacy,
         })
     return specs
 
@@ -104,7 +108,7 @@ def intervention_for_simulation(repository, recommendation_id, *, engine, datase
     if spec['dataset_sha256'] != dataset_sha256:
         raise ValueError('Intervention dataset does not match simulation data')
     if not spec['simulation_ready']:
-        raise ValueError(UNSUPPORTED)
+        raise ValueError(spec['support_reason'])
     if model is None:
         raise ValueError('A verified calibrated scenario model is required')
     original = _check_model(spec, model, dataset_sha256)
