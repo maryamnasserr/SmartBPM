@@ -6,7 +6,7 @@ import sqlite3
 import streamlit as st
 
 from smartbpm.recommendation_evidence import canonical, retrieve, select_evidence
-from smartbpm.recommendation_llm import LLMClient, load_config, ProviderError
+from smartbpm.recommendation_llm import LLMClient, PROMPT_VERSION, ProviderError, groq_config, key_status, load_config
 from smartbpm.recommendation_service import generate_recommendations
 from smartbpm.recommendation_validation import RecommendationError
 from smartbpm.recommendation_repository import RecommendationRepository
@@ -39,12 +39,36 @@ def go_to_scenarios():
     st.session_state['section_Simulation & Comparison'] = 'Scenario Comparison'
 
 
+NO_KEY_TEXT = ('Live generation is off: no Groq API key found. Add it to %USERPROFILE%\\.streamlit\\secrets.toml '
+               '(see USER_GUIDE) and restart the app.')
+STEPS = ('Load evidence', 'RAG (optional)', 'Generate', 'Review', 'Run in Scenario Comparison')
+ICONS = {'done': '✅', 'ready': '✅', 'to do': '⬜', 'blocked': '⛔', 'off': '➖', 'on': '✅'}
+
+
+def anchor(recommendation_id):
+    return 'review-' + ''.join(c for c in recommendation_id if c.isalnum() or c == '-')
+
+
+def show_steps(container, states):
+    """The numbered 'How to use' strip; each state is (word, detail) with word in ICONS."""
+    with container:
+        st.markdown('**How to use**')
+        for column, (number, name), (word, detail) in zip(st.columns(len(STEPS)), enumerate(STEPS, 1), states):
+            column.markdown(f'**{number} {name}**  \n{ICONS[word]} {word}' + (f': {detail}' if detail else ''))
+
+
 def render_recommendations(root, activities):
     st.subheader('AI Recommendations')
     st.caption('SmartBPM AI Process Improvement Analyst')
-    st.info('Improvement hypotheses require human review. Approved repetition scenarios can be tested in Simulation & Comparison; business processes are not changed.')
-    client = LLMClient(load_config())
-    st.info(client.status()['message'])
+    steps_box = st.container()  # filled at the end, once every step's state is known
+    st.info('Improvement hypotheses require human review. Approved repetition and observed-gap scenarios can be '
+            'tested in Simulation & Comparison; business processes are not changed.')
+    config = load_config()
+    client = LLMClient(config)
+    has_key = config.provider == 'groq'
+    st.caption(key_status())  # where the key came from; never the key itself
+    if not has_key:
+        st.info(NO_KEY_TEXT)
     st.caption('Groq: openai/gpt-oss-20b. One request per click, no automatic retries. Saved results are reused for unchanged inputs. Only selected aggregate findings leave the backend.')
     rag_enabled = st.checkbox('Ground recommendations with documented process knowledge (RAG)',
         value=False, key='rec_rag_enabled', help='Local retrieval makes no API request. Review sources before explicitly generating.')
@@ -71,7 +95,8 @@ def render_recommendations(root, activities):
     evaluation_db = bool(ledger_attempts(repository.path))
     if evaluation_db:
         st.info('Evaluation review database: ' + repository.path.name + '. These proposals come from the Groq-only vs '
-                'Groq + RAG evaluation (prompt v2.2). Reviews here never touch the production database.')
+                f'Groq + RAG evaluation (final run: prompt v{PROMPT_VERSION}; v2.1 and v2.2 are pilots). Reviews here '
+                'never touch the production database.')
     else:
         st.caption('Review database: ' + repository.path.name)
     show_fixtures = st.checkbox('Show archived MOCK test fixtures', value=False,
@@ -98,7 +123,9 @@ def render_recommendations(root, activities):
             st.error('Evidence unavailable or inconsistent. Regenerate the data/ML artifacts and verify Days 11–12; no findings were fabricated.')
     stored = st.session_state.get('rec_package')
     package = stored[1] if stored and stored[0] == signature else None
-    st.caption('Evidence package: ' + (package['package_id'][:16] if package else 'not loaded for this scope'))
+    st.caption('Evidence package: ' + (package['package_id'][:16] if package else
+                                       'not loaded for this scope yet - click Load verified evidence'))
+    selected, rag, blocked = [], None, []
     if package:
         for warning in package['unavailable']:
             st.warning(warning + '. Only the remaining verified historical evidence is available.')
@@ -124,8 +151,20 @@ def render_recommendations(root, activities):
                 st.warning(rag_error + '. Select relevant process evidence or explicitly switch RAG off.')
         st.download_button('Export selected verified evidence', canonical(chosen),
             file_name='smartbpm_verified_evidence.json', mime='application/json')
-        if st.button('Generate recommendations', disabled=not selected or bool(rag_enabled and (rag_error or rag is None)),
-                     help='Generate one concise hypothesis or reuse a saved result for these inputs.'):
+        if not has_key:
+            blocked.append('no Groq API key found (see the box above)')
+        if not selected:
+            blocked.append('select at least one finding')
+        if rag_enabled and (rag_error or rag is None):
+            blocked.append('RAG has no usable sources for this selection (switch RAG off or change the evidence)')
+        st.caption(f'Uses prompt v{PROMPT_VERSION} · model {groq_config().model} · database {repository.path.name}. '
+                   'This click sends 1 request to Groq (no automatic retry); unchanged inputs reuse the saved result '
+                   'without a request.')
+        clicked = st.button('Generate recommendations', disabled=bool(blocked),
+                            help='Generate one concise hypothesis or reuse a saved result for these inputs.')
+        if blocked:
+            st.caption('Generate is disabled: ' + '; '.join(blocked) + '.')
+        if clicked:
             try:
                 with st.spinner('Checking saved results or requesting a Groq hypothesis...'):
                     result, reused = generate_recommendations(chosen, client, repository, maximum=1, return_status=True, rag=rag)
@@ -133,7 +172,9 @@ def render_recommendations(root, activities):
                 if result['output']['abstention_reason']:
                     st.warning(result['output']['abstention_reason'])
                 else:
-                    st.success('Validated recommendations available below for human review.')
+                    st.session_state['rec_new_proposal'] = result['generation_id'] + '-REC-1'
+                    st.success('Validated recommendation saved as pending review. It is shown first under '
+                               'Recommendation review.')
                 records = repository.recommendations()
                 records = [r for r in records if show_fixtures or not r['generation']['metadata']['mock']]
                 cards[0].metric('Saved proposals' if not show_fixtures else 'Saved proposals (includes MOCK)', len(records))
@@ -148,14 +189,23 @@ def render_recommendations(root, activities):
             with st.expander(item['kind'] + ' · ' + item['evidence_id']):
                 show_evidence(item)
     st.markdown('### Recommendation review')
+    new_rid = st.session_state.get('rec_new_proposal')
+    new_record = next((r for r in records if r['recommendation_id'] == new_rid), None)
+    if new_record:
+        records = [new_record] + [r for r in records if r is not new_record]
+        st.success(f"New proposal ({new_record['review_status']}): {new_record['content']['title']}")
+        st.markdown(f'[Go to its review form](#{anchor(new_rid)})')
     for record in records:
         rec = record['content']
         rid = record['recommendation_id']
         label = 'MOCK · ' if record['generation']['metadata']['mock'] else 'MODEL · '
         if record['legacy_approval']:
             label = LEGACY_LABEL + ' · ' + label
+        if rid == new_rid:
+            label = 'NEW · ' + label
         status_text = 'pending review' if record['review_status'] == 'pending' else record['review_status']
-        with st.expander(label + rec['title'] + ' · ' + status_text, expanded=False):
+        st.markdown(f'<div id="{anchor(rid)}"></div>', unsafe_allow_html=True)
+        with st.expander(label + rec['title'] + ' · ' + status_text, expanded=rid == new_rid):
             st.caption(rid + ' · prompt ' + str(record['generation']['metadata'].get('prompt_version', 'unknown')))
             if record['legacy_approval']:
                 st.warning(LEGACY_LABEL + ': this approval was recorded without a reviewer name (for example '
@@ -239,6 +289,51 @@ def render_recommendations(root, activities):
         st.download_button('Export approved MOCK examples (workflow testing only)', canonical(mock_export),
                            file_name='smartbpm_MOCK_recommendations.json', mime='application/json',
                            disabled=not mock_export['recommendations'])
+    show_steps(steps_box, step_states(package, rag_enabled, rag_error, rag, has_key, blocked, new_record, records,
+                                      specs, repository))
+
+
+def step_states(package, rag_enabled, rag_error, rag, has_key, blocked, new_record, records, specs, repository):
+    """(word, detail) per step of the 'How to use' strip."""
+    from smartbpm import interventions_catalog as catalogue
+    from smartbpm.simulation_interventions import approved_specs
+    evidence = ('done', f"{len(package['evidence'])} verified findings") if package else \
+        ('to do', 'click Load verified evidence')
+    if not rag_enabled:
+        rag_state = ('off', 'evidence only')
+    elif rag_error:
+        rag_state = ('blocked', rag_error)
+    elif rag is not None:
+        rag_state = ('on', f"{len(rag['passages'])} sources")
+    else:
+        rag_state = ('on', 'load evidence to retrieve sources')
+    if new_record:
+        generate = ('done', 'new proposal saved')
+    elif not has_key:
+        generate = ('blocked', 'no Groq API key found')
+    elif not package:
+        generate = ('blocked', 'load evidence first')
+    elif blocked:
+        generate = ('blocked', '; '.join(blocked))
+    else:
+        generate = ('to do', 'click Generate recommendations')
+    pending = sum(r['review_status'] == 'pending' for r in records)
+    approved = sum(r['review_status'] == 'approved' for r in records)
+    if not records:
+        review = ('blocked', 'no saved proposal yet')
+    elif pending:
+        review = ('to do', f'{pending} pending')
+    else:
+        review = ('done', f'{approved} approved')
+    legacy = {s['recommendation_id'] for engine in catalogue.engines()
+              for s in approved_specs(repository, engine=engine) if s['support_status'] == 'legacy_blocked'}
+    if specs:
+        run = ('ready', f'{len(specs)} approved proposal(s) can run')
+    elif legacy:
+        run = ('blocked', 'legacy approval needs a re-review with your name')
+    else:
+        run = ('blocked', 'approve a proposal first')
+    return [evidence, rag_state, generate, review, run]
 
 
 

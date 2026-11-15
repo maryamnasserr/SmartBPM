@@ -25,7 +25,9 @@ def checkbox(app,label):
 @pytest.fixture
 def ui(package,tmp_path,monkeypatch):
     monkeypatch.setenv('SMARTBPM_RECOMMENDATION_DB',str(tmp_path/'ui.sqlite3'))
-    monkeypatch.delenv('GROQ_API_KEY',raising=False)
+    # A FAKE key: these tests exercise RAG behaviour with generation available; generation itself is mocked per
+    # test and conftest fails any real HTTP request.
+    monkeypatch.setenv('GROQ_API_KEY','TEST-ONLY-FAKE-KEY')
     monkeypatch.setattr('smartbpm.ui_recommendations.retrieve',lambda *a,**k:package)
     import requests
     monkeypatch.setattr(requests.sessions.Session,'request',lambda *a,**k:pytest.fail('Unexpected HTTP request'))
