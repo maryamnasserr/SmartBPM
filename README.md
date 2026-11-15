@@ -76,11 +76,18 @@ Open **http://localhost:8501**. `.streamlit/config.toml` also sets port 8501.
 
 - **Hidden server:** `.\scripts\start_localhost.ps1` starts a hidden server on 8501, or the next free port, and checks
   its health.
-- **AI generation:** set the key in the same terminal before starting:
-  `$env:GROQ_API_KEY = Read-Host -MaskInput` (PowerShell 7).
-  - Generation runs only when you click **Generate recommendations**.
-  - Unchanged inputs reuse the saved result without contacting Groq.
-  - `.env` files are not loaded, and the key is never stored.
+- **AI generation:** put your Groq key in your **user-level** secrets file `%USERPROFILE%\.streamlit\secrets.toml`
+  (`GROQ_API_KEY = "gsk_..."`) and start the app normally. Setup, rotation and removal:
+  [docs/USER_GUIDE.md](docs/USER_GUIDE.md#groq-key-setup).
+  - **Where the key is looked for:** one resolver (`recommendation_llm.resolve_api_key`) checks, in this order, the
+    `GROQ_API_KEY` environment variable, the user secrets file, then the project's `.streamlit\secrets.toml`.
+  - **What the page shows:** only where the key came from ("Groq key: loaded from user secrets file"), never the key.
+  - **Not loaded:** `.env` files. `.streamlit/secrets.toml` and `.env` are git-ignored, and a test fails if either is
+    ever tracked.
+  - **When requests are sent:** generation runs only when you click **Generate recommendations** (one request, no
+    automatic retry). Unchanged inputs reuse the saved result without contacting Groq.
+  - **Evaluation runs:** a stored key never makes evaluation calls by itself. `scripts/evaluate_rag.py` still needs
+    `--live`, a call cap and no `outputs/eval/LIVE_RUNS_PAUSED`.
 
 ## Tests
 

@@ -19,8 +19,40 @@ $env:SMARTBPM_RECOMMENDATION_DB = 'outputs\eval\eval_recommendations.sqlite3'; .
 Stop each with `Ctrl+C` in its window. To start it hidden with a health check, run
 `.\scripts\start_localhost.ps1`. If 8501 is busy it uses the next free port and prints it.
 
-The AI generation step needs `GROQ_API_KEY` in the same terminal before starting:
-`$env:GROQ_API_KEY = Read-Host -MaskInput` (PowerShell 7). Everything else works without a key.
+The AI generation step needs a Groq key (see *Groq key setup* below). Everything else works without a key: evidence,
+review of saved proposals and all simulations.
+
+### Groq key setup
+
+The app looks for the key in this order and uses the first one it finds:
+1. the `GROQ_API_KEY` environment variable of the terminal that starts the app;
+2. your **user** secrets file `%USERPROFILE%\.streamlit\secrets.toml` (recommended);
+3. the project file `.streamlit\secrets.toml` (git-ignored).
+
+**Create the user secrets file** (once). In Windows PowerShell 5.1 the key is typed hidden and written straight to the
+file, never shown:
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.streamlit" | Out-Null
+$s = Read-Host "Groq API key" -AsSecureString
+$b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+[IO.File]::WriteAllText("$env:USERPROFILE\.streamlit\secrets.toml", "GROQ_API_KEY = `"$([Runtime.InteropServices.Marshal]::PtrToStringBSTR($b))`"`n")
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b); Remove-Variable s, b
+```
+The file holds one line, `GROQ_API_KEY = "gsk_..."`; a file saved with a byte-order mark (BOM) is also read.
+Then start (or restart) the app normally. **AI Recommendations** shows *Groq key: loaded from user secrets file*.
+It never shows the key itself.
+
+**Rotate the key:** create a new key on console.groq.com, run the commands above again (they overwrite the file),
+restart the app, then revoke the old key on console.groq.com.
+
+**Remove the key:** `Remove-Item "$env:USERPROFILE\.streamlit\secrets.toml"` and restart the app. The page then says
+*Live generation is off: no Groq API key found*, and Generate is disabled with that reason.
+
+**What a stored key does not do:**
+- It never starts evaluation runs by itself. `scripts/evaluate_rag.py` still needs `--live`, a call cap and no
+  `outputs\eval\LIVE_RUNS_PAUSED`.
+- It is never written to logs, outputs, git or the page. `.streamlit\secrets.toml` and `.env` are git-ignored, and
+  `.claude\settings.json` denies Claude reading them.
 
 ## Shared controls (sidebar)
 
@@ -277,5 +309,6 @@ What the script does:
 |---|---|
 | "Cannot load the analytical dataset" | Run `scripts/inspect_dataset.py` and `scripts/run_day2.py` (see README) |
 | Predictive / Simulation page asks to run a script | Model or simulation artifacts are missing; run the command it shows |
-| "Groq is not yet configured" | Set `GROQ_API_KEY` in the terminal **before** starting Streamlit; generation is optional |
+| "Live generation is off: no Groq API key found" | Create `%USERPROFILE%\.streamlit\secrets.toml` (see *Groq key setup*) and restart the app; generation is optional |
+| "Generate is disabled: selection too large" | Select fewer findings (the request must fit the conservative input budget) |
 | Port 8501 busy | Stop the other server, or use `.\scripts\start_localhost.ps1`, which picks the next free port |

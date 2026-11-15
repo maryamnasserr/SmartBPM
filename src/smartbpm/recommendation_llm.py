@@ -94,11 +94,11 @@ def resolve_api_key():
     import tomllib
     for path, label in secret_files():
         try:
-            with open(path, 'rb') as handle:
-                data = tomllib.load(handle)
+            # utf-8-sig: Windows PowerShell 5.1 (Set-Content/Out-File -Encoding UTF8) writes a byte-order mark
+            data = tomllib.loads(Path(path).read_text(encoding='utf-8-sig'))
         except FileNotFoundError:
             continue
-        except (OSError, tomllib.TOMLDecodeError):
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
             LOG.warning('The %s could not be read as TOML; it was ignored.', label)  # no content, no key
             continue
         value = data.get(KEY_NAME)

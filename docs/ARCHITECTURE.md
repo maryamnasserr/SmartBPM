@@ -156,8 +156,16 @@ flowchart TD
 - **Transport:**
   - `GroqAdapter` sends one HTTPS request to `openai/gpt-oss-20b` with `requests`.
   - JSON-object mode, a 2,048-token completion cap, an 8,192-token budget and a 30 s timeout.
-  - **No retries** and no fallback models. The key is read only from `GROQ_API_KEY` in the backend environment;
-    `.env` files are not loaded.
+  - **No retries** and no fallback models.
+  - **Key:** resolved by ONE function, `recommendation_llm.resolve_api_key()`. It checks the `GROQ_API_KEY`
+    environment variable, then `%USERPROFILE%\.streamlit\secrets.toml`, then the project `.streamlit\secrets.toml`,
+    using the standard library's `tomllib`.
+    - `key_status()` exposes only the source; the key is never logged, printed or put into an error message.
+    - `.env` files are not loaded.
+    - The app, `run_recommendations.py` and `evaluate_rag.py --live` all use it. The evaluation resolves the key
+      only after its `--live`, call-cap and pause-file checks.
+    - Tests never see real secrets files: `tests/conftest.py` hides them, removes `GROQ_API_KEY` and fails any real
+      HTTP request.
 - **What the LLM receives (prompt 2.3, final and frozen):** the selected findings (ID, kind, aggregate facts, activities); a bounded
   `high_delay_transitions` block with the top 5 transitions (transition, occurrences, median and p95 hours, share %)
   and the note "Context only … not active work time … propose a change only for a selected observed_gap finding"; scope, dataset hash and

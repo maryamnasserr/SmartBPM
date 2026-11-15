@@ -63,6 +63,13 @@ def test_empty_or_unusable_values_fall_through(files, content):
     assert llm.resolve_api_key() == (FAKE_PROJECT, 'project secrets file')
 
 
+def test_file_written_with_a_byte_order_mark_is_read(files):
+    """Windows PowerShell 5.1 Set-Content/Out-File -Encoding UTF8 writes a BOM; the key must still be found."""
+    user, _ = files
+    user.write_bytes(b'\xef\xbb\xbf' + f'GROQ_API_KEY = "{FAKE_USER}"\r\n'.encode('utf-8'))
+    assert llm.resolve_api_key() == (FAKE_USER, 'user secrets file')
+
+
 def test_broken_file_is_ignored_without_logging_its_content(files, caplog):
     user, project = files
     user.write_text(f'GROQ_API_KEY = "{FAKE_USER}\nthis is not toml', encoding='utf-8')
