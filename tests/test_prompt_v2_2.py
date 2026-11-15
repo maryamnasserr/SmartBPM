@@ -1,4 +1,7 @@
-"""Prompt v2.2: explicit output rules, high-delay table as context only, a correct neutral example; v2.1 untouched."""
+"""Prompt v2.2 (pilot 2, FROZEN file): its rules and its neutral example stay exactly as recorded; v2.1 untouched.
+
+v2.3 is the active prompt (tests/test_prompt_v2_3.py); these checks read the frozen v2.2 file directly.
+"""
 import hashlib
 import json
 from pathlib import Path
@@ -6,19 +9,29 @@ from pathlib import Path
 import pytest
 
 from smartbpm.recommendation_evidence import LIMITATIONS, evidence_id, fingerprint, validate_package
-from smartbpm.recommendation_llm import ASSETS, HIGH_DELAY_NOTE, PROMPT_FILE, PROMPT_VERSION, system_prompt
+from smartbpm.recommendation_llm import ASSETS, HIGH_DELAY_NOTE, PROMPT_FILE
 from smartbpm.recommendation_validation import validate_output
 
 ROOT = Path(__file__).resolve().parents[1]
 V2_1_SHA256 = '9e7a910328673d8849b8de829b2bf0aca556283c53e9511dc9770d45b833067f'  # LF-normalised, as committed
+V2_2_SHA256 = '10967103b79263f47909d9adae1b0a6bd2d51ea470836ab1034084c1c06608b6'  # LF-normalised, as committed
 
 
-def test_v2_1_prompt_file_is_unchanged_and_v2_2_is_active():
+def v22():
+    """The frozen v2.2 template rendered exactly as it was sent (catalogue paragraph filled in)."""
+    from smartbpm import interventions_catalog as catalogue
+    template = (ASSETS / 'prompts/process_analyst_v2_2.txt').read_text(encoding='utf-8')
+    return template.replace('{ALLOWED_INTERVENTIONS}', catalogue.prompt_paragraph())
+
+
+def test_v2_1_and_v2_2_prompt_files_are_unchanged():
     v21 = (ASSETS / 'prompts/process_analyst_v2.txt').read_bytes().replace(b'\r\n', b'\n')
     assert hashlib.sha256(v21).hexdigest() == V2_1_SHA256
     assert b'Prompt version 2.1.' in v21
-    assert PROMPT_VERSION == '2.2' and PROMPT_FILE == 'prompts/process_analyst_v2_2.txt'
-    assert system_prompt().startswith('SmartBPM AI Process Improvement Analyst. Prompt version 2.2.')
+    v22_bytes = (ASSETS / 'prompts/process_analyst_v2_2.txt').read_bytes().replace(b'\r\n', b'\n')
+    assert hashlib.sha256(v22_bytes).hexdigest() == V2_2_SHA256
+    assert v22().startswith('SmartBPM AI Process Improvement Analyst. Prompt version 2.2.')
+    assert PROMPT_FILE != 'prompts/process_analyst_v2_2.txt'  # pilot 2 is no longer the active prompt
 
 
 @pytest.mark.parametrize('rule', [
@@ -38,7 +51,7 @@ def test_v2_1_prompt_file_is_unchanged_and_v2_2_is_active():
     'An abstention_reason must not cite finding IDs as if they supported a change.',
 ])
 def test_v2_2_states_each_rule_explicitly(rule):
-    assert rule in system_prompt()
+    assert rule in v22()
 
 
 def test_high_delay_note_is_context_only():
@@ -47,7 +60,7 @@ def test_high_delay_note_is_context_only():
 
 
 def example_output():
-    lines = system_prompt().splitlines()
+    lines = v22().splitlines()
     return json.loads(lines[lines.index(next(l for l in lines if l.startswith('EXAMPLE ONLY'))) + 2])
 
 

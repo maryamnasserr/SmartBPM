@@ -123,12 +123,20 @@ class GroqAdapter:
 
 
 
-PROMPT_VERSION = '2.2'
-# v2.1 (prompts/process_analyst_v2.txt) is kept unchanged: it produced the recorded pilot calls.
+PROMPT_VERSION = '2.3'  # FINAL evaluation prompt: frozen after the v2.3 run (no further prompt or rule changes)
+# Kept unchanged as recorded pilots: v2.1 (prompts/process_analyst_v2.txt) = pilot 1,
+# v2.2 (prompts/process_analyst_v2_2.txt) = pilot 2.
 HIGH_DELAY_NOTE = ('Context only. Elapsed time between recorded events, not active work time. A high value shows '
                    'where cases wait, not why. Propose a change only for a transition that is a selected '
                    'observed_gap finding in untrusted_evidence.')
-PROMPT_FILE = 'prompts/process_analyst_v2_2.txt'
+PROMPT_FILE = 'prompts/process_analyst_v2_3.txt'
+# Each arm sees only its own citation instruction (the {CITATION_RULE} slot of the v2.3 template).
+CITATION_RULES = {
+    False: 'source_citations must be an empty list.',
+    True: ('You MUST cite at least one retrieved passage ID in source_citations that supports your proposal. '
+           'If none of the retrieved passages is relevant, abstain and say so. Cite only source_id and passage_id '
+           'values of the supplied passages; never put evidence_ids there.'),
+}
 
 
 def output_schema():
@@ -141,22 +149,25 @@ def output_schema():
     return schema
 
 
-def system_prompt():
-    """Rendered system prompt: the allowed-change paragraph comes from the catalogue."""
+def system_prompt(rag=False):
+    """Rendered system prompt for one arm: catalogue paragraph plus that arm's citation rule (rag=True: Groq + RAG)."""
     from smartbpm import interventions_catalog as catalogue
     template = (ASSETS/PROMPT_FILE).read_text(encoding='utf-8')
     if f'Prompt version {PROMPT_VERSION}.' not in template.splitlines()[0]:
         raise RuntimeError('Prompt file header differs from PROMPT_VERSION')
     if template.count('{ALLOWED_INTERVENTIONS}') != 1:
         raise RuntimeError('Prompt template must contain exactly one catalogue placeholder')
-    return template.replace('{ALLOWED_INTERVENTIONS}', catalogue.prompt_paragraph())
+    if template.count('{CITATION_RULE}') != 1:
+        raise RuntimeError('Prompt template must contain exactly one citation-rule placeholder')
+    return (template.replace('{ALLOWED_INTERVENTIONS}', catalogue.prompt_paragraph())
+            .replace('{CITATION_RULE}', CITATION_RULES[bool(rag)]))
 
 
 def messages_for(package, maximum, *, rag=None):
     # Bounded aggregate facts only: no raw histories, personal IDs or file contents.
     facts = [{'evidence_id': e['evidence_id'], 'kind': e['kind'], 'facts': e['facts'],
               'activities': e['activities']} for e in package['evidence']]
-    prompt = system_prompt()
+    prompt = system_prompt(rag=rag is not None)
     payload = {
         'maximum_recommendations': maximum, 'dataset_identifier': package['dataset_identifier'],
         'dataset_sha256': package['dataset_sha256'], 'scope': package['scope'],

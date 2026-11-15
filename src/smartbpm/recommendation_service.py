@@ -24,7 +24,7 @@ def request_key(package, config, maximum=1, rag=None):
     config = asdict(config)
     config.pop('api_key', None)
     # Credentials and transport details never enter persisted request identity.
-    prompt_hash = fingerprint(system_prompt())
+    prompt_hash = fingerprint(system_prompt(rag=rag is not None))  # the exact prompt this arm receives
     contract_hash = fingerprint([(Path(__file__).parent/'schemas/recommendations-v1.json').read_text(),
                                  (Path(__file__).parent/'interventions_catalog.py').read_text(),
                                  (Path(__file__).parent/'recommendation_validation.py').read_text()])

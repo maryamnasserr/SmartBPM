@@ -381,16 +381,20 @@ def failure_reasons(text, package, rag=None, finish_reason=None):
 
 
 def review_flags(text):
-    """Flags for Block 6 human review on VALID answers (not validation rules): pilot v2.1 abstained while quoting the
-    very finding a gap proposal would cite. Shared with the dashboard via smartbpm.eval_review."""
+    """Flags for Block 6 human review on VALID answers (NOT validation rules; validity never changes):
+    - pilot v2.1 abstained while quoting the very finding a gap proposal would cite (smartbpm.eval_review);
+    - pilot v2.2 proposals copied the prompt's example answer (smartbpm.eval_similarity near-duplicate check)."""
     from smartbpm.eval_review import abstention_flags
+    from smartbpm.eval_similarity import near_duplicate_flags
     try:
         output = json.loads(text)
     except (TypeError, ValueError):
         return []
-    if isinstance(output, dict) and not output.get('recommendations'):
+    if not isinstance(output, dict):
+        return []
+    if not output.get('recommendations'):
         return abstention_flags(output.get('abstention_reason', ''))
-    return []
+    return [flag for rec in output['recommendations'] if isinstance(rec, dict) for flag in near_duplicate_flags(rec)]
 
 
 def status_report(requests, ledger):

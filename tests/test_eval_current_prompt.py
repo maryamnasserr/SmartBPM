@@ -1,4 +1,7 @@
-"""Prompt v2.2 evaluation: run separation from the v2.1 pilot, and mocked 5 selections x 2 arms (no network)."""
+"""Current (final, v2.3) prompt evaluation: separation from pilots v2.1 and v2.2, mocked 5 selections x 2 arms.
+
+No network. The pilot ledger rows come from the committed manifests (v2.1: pilot 1, v2.2: pilot 2).
+"""
 import importlib.util
 import json
 from pathlib import Path
@@ -13,7 +16,8 @@ from smartbpm.recommendation_service import generate_recommendations
 from smartbpm.recommendation_validation import RecommendationError, mock_response, validate_output
 
 ROOT = Path(__file__).resolve().parents[1]
-PILOT_MANIFEST = ROOT / 'outputs/eval/attempts_manifest.json'
+PILOT_MANIFEST = ROOT / 'outputs/eval/attempts_manifest.json'          # pilot 1 export (v2.1)
+PILOT2_MANIFEST = ROOT / 'outputs/eval/attempts_manifest_v2.2.json'    # pilot 2 export; its 'attempts' hold v2.1 + v2.2
 spec = importlib.util.spec_from_file_location('evaluate_rag_v22', ROOT / 'scripts/evaluate_rag.py')
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
@@ -39,11 +43,11 @@ def no_network(monkeypatch):
 
 
 def pilot_attempts():
-    return json.loads(PILOT_MANIFEST.read_text(encoding='utf-8'))['attempts']
+    return json.loads(PILOT2_MANIFEST.read_text(encoding='utf-8'))['attempts']
 
 
 def ideal(request):
-    """A v2.2-conformant answer: the deterministic proposal on the selected finding, with correct citations."""
+    """A conformant answer: the deterministic proposal on the selected finding, with correct citations."""
     output = mock_response(request['package'])
     for rec in output['recommendations']:
         passage = request['rag']['passages'][0] if request['rag'] else None
@@ -60,23 +64,23 @@ class Fixed:
         return {'content': self.content, 'finish_reason': 'stop', 'usage': {'input_tokens': 10, 'output_tokens': 20}}
 
 
-# --- Step 5: the v2.2 run is separate from the v2.1 pilot ------------------------------------------------------
+# --- The final v2.3 run is separate from pilots v2.1 and v2.2 --------------------------------------------------
 
 @pytest.mark.integration
-def test_v2_2_request_keys_are_new_and_the_pilot_cannot_block_them(requests):
+def test_current_request_keys_are_new_and_the_pilots_cannot_block_them(requests):
     pilot = pilot_attempts()
-    assert len(pilot) == 10 and {a['prompt_version'] for a in pilot} == {'2.1'}
-    assert PROMPT_VERSION == '2.2'
+    assert len(pilot) == 20 and {a['prompt_version'] for a in pilot} == {'2.1', '2.2'}
+    assert PROMPT_VERSION == '2.3'
     assert not {r['request_key'] for r in requests} & {a['request_key'] for a in pilot}
 
 
 def seed_pilot(ledger):
-    for a in pilot_attempts():  # the recorded v2.1 pilot rows, copied into an isolated ledger
+    for a in pilot_attempts():  # the recorded v2.1 + v2.2 pilot rows, copied into an isolated ledger
         ledger.add(**{k: a[k] for k in runner.FIELDS if k not in ('attempt_number', 'role')})
 
 
 @pytest.mark.integration
-def test_v2_2_run_uses_only_v2_2_primary_attempts_in_reports_and_rubric(inputs, tmp_path, monkeypatch):
+def test_current_run_uses_only_its_primary_attempts_in_reports_and_rubric(inputs, tmp_path, monkeypatch):
     monkeypatch.setenv('GROQ_API_KEY', 'TEST-ONLY-DO-NOT-USE')
     db, out_root = tmp_path / 'eval.sqlite3', tmp_path / 'eval'
     ledger = runner.AttemptLedger(db)
@@ -84,10 +88,13 @@ def test_v2_2_run_uses_only_v2_2_primary_attempts_in_reports_and_rubric(inputs, 
     out_root.mkdir()
     pilot_copy = out_root / 'attempts_manifest.json'
     pilot_copy.write_bytes(PILOT_MANIFEST.read_bytes())
+    pilot2_copy = out_root / 'attempts_manifest_v2.2.json'
+    pilot2_copy.write_bytes(PILOT2_MANIFEST.read_bytes())
     lines = []
     runner.main(['--dry-run', '--db', str(db), '--out-root', str(out_root)], inputs=inputs, out=lines.append)
-    assert any(l.startswith('LEDGER prompt v2.2: 0/10 requests done') and '10 remaining' in l for l in lines)
-    assert any(l.startswith('PILOT 10 earlier attempt(s)') and 'excluded from the main comparison' in l for l in lines)
+    assert any(l.startswith(f'LEDGER prompt v{PROMPT_VERSION}: 0/10 requests done') and '10 remaining' in l for l in lines)
+    assert any(l.startswith('PILOT 20 earlier attempt(s)') and '(v2.1, v2.2)' in l
+               and 'excluded from the main comparison' in l for l in lines)
 
     class Mixed:  # first two answers invalid, the rest valid abstentions
         calls = 0
@@ -101,7 +108,7 @@ def test_v2_2_run_uses_only_v2_2_primary_attempts_in_reports_and_rubric(inputs, 
     common = ['--db', str(db), '--out-root', str(out_root)]
     runner.main(['--live', '--max-calls', '10'] + common, inputs=inputs, adapter=Mixed(), repository=repository,
                 sleep=lambda s: None, out=lambda *_: None)
-    assert Mixed.calls == 10  # the 10 pilot attempts did not block a single v2.2 request
+    assert Mixed.calls == 10  # the 20 pilot attempts did not block a single current request
     time.sleep(1.1)
     runner.main(['--live', '--max-calls', '2', '--retry-invalid'] + common, inputs=inputs, adapter=Mixed(),
                 repository=repository, sleep=lambda s: None, out=lambda *_: None)
@@ -109,21 +116,22 @@ def test_v2_2_run_uses_only_v2_2_primary_attempts_in_reports_and_rubric(inputs, 
 
     requests = runner.build_requests(*inputs, groq_config(''))
     comparison = runner.comparison_set(ledger, requests)
-    assert len(comparison) == 10 and {(a['role'], a['prompt_version']) for a in comparison} == {('primary', '2.2')}
+    assert len(comparison) == 10 and {(a['role'], a['prompt_version']) for a in comparison} == {('primary', '2.3')}
     assert [a['status'] for a in comparison].count('invalid_output') == 2  # primaries stay; retries never replace them
-    manifest = json.loads((out_root / 'attempts_manifest_v2.2.json').read_text(encoding='utf-8'))
+    manifest = json.loads((out_root / 'attempts_manifest_v2.3.json').read_text(encoding='utf-8'))
     assert [a['sequence'] for a in manifest['primary_comparison']] == [a['sequence'] for a in comparison]
     assert {r['raw_response_path'] for r in manifest['rubric_sheet']} == {a['raw_response_path'] for a in comparison}
     assert len(manifest['rubric_sheet']) == 10 and all(set(r['scores']) == set(runner.RUBRIC) for r in manifest['rubric_sheet'])
     reasons = sorted(e['excluded_because'] for e in manifest['excluded'])
-    assert reasons.count('pilot – excluded from the main comparison') == 10 and reasons.count('role retry') == 2
-    assert pilot_copy.read_bytes() == PILOT_MANIFEST.read_bytes()  # the pilot export is never rewritten
+    assert reasons.count('pilot – excluded from the main comparison') == 20 and reasons.count('role retry') == 2
+    assert pilot_copy.read_bytes() == PILOT_MANIFEST.read_bytes()  # the pilot exports are never rewritten
+    assert pilot2_copy.read_bytes() == PILOT2_MANIFEST.read_bytes()
 
 
-# --- Step 6: 5 selections x 2 arms through the v2.2 prompt build with an ideal mocked answer ------------------
+# --- 5 selections x 2 arms through the v2.3 prompt build with an ideal mocked answer ---------------------------
 
 @pytest.mark.integration
-def test_ideal_answers_pass_for_all_ten_requests_under_v2_2(requests, tmp_path):
+def test_ideal_answers_pass_for_all_ten_requests_under_v2_3(requests, tmp_path):
     assert len(requests) == 10
     repository = RecommendationRepository(tmp_path / 'r.sqlite3')
     for request in requests:
@@ -131,9 +139,13 @@ def test_ideal_answers_pass_for_all_ten_requests_under_v2_2(requests, tmp_path):
         result = generate_recommendations(request['package'], LLMClient(groq_config('TEST-ONLY'), adapter), repository,
                                           rag=request['rag'])
         system = adapter.messages[0][0]['content']
-        assert system.startswith('SmartBPM AI Process Improvement Analyst. Prompt version 2.2.')
-        assert ('RAG context is enabled' in system) == (request['arm'] == 'groq_rag')
-        assert result['metadata']['prompt_version'] == '2.2' and result['request_key'] == request['request_key']
+        rag = request['arm'] == 'groq_rag'
+        assert system.startswith('SmartBPM AI Process Improvement Analyst. Prompt version 2.3.')
+        assert ('RAG context is enabled' in system) == rag
+        assert ('You MUST cite at least one retrieved passage ID' in system) == rag  # each arm: only its own rule
+        assert ('source_citations must be an empty list.' in system) == (not rag)
+        assert 'EXAMPLE ONLY' not in system and '-0.1' not in system and '-0.2' not in system
+        assert result['metadata']['prompt_version'] == '2.3' and result['request_key'] == request['request_key']
         assert len(result['output']['recommendations']) == 1, request['selection_id']
 
 
@@ -223,7 +235,7 @@ def test_status_json_without_key_and_without_sending(inputs, tmp_path, monkeypat
     runner.AttemptLedger(db)  # empty ledger
     seed_pilot(runner.AttemptLedger(db))  # v2.1 pilot rows must not count
     report = status(inputs, db, tmp_path / 'eval')
-    assert report['prompt_version'] == '2.2'
+    assert report['prompt_version'] == '2.3'
     assert report['totals'] == {'requests': 10, 'valid': 0, 'invalid': 0, 'remaining': 10, 'sent': 0}
     first = report['requests'][0]
     assert first == {'selection_id': 'SEL-A-payment-end', 'arm': 'groq_only', 'state': 'remaining', 'attempt_number': None,
