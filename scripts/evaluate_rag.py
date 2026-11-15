@@ -683,7 +683,7 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
             return 2
         config = load_config()
         if config.provider != 'groq':
-            out('Refusing: GROQ_API_KEY is not set in this environment. Nothing was sent.')
+            out('Refusing: no Groq key found (GROQ_API_KEY environment variable or a secrets file). Nothing was sent.')
             return 2
     else:
         config = groq_config('')  # identical settings; no credential needed to build requests

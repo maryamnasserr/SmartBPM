@@ -90,7 +90,7 @@ def test_dry_run_builds_and_validates_ten_requests_without_sending(inputs, tmp_p
     (['--live'], 'needs --max-calls'),
     (['--live', '--max-calls', '0'], 'needs --max-calls'),
     (['--live', '--max-calls', '11'], 'needs --max-calls'),
-    (['--live', '--max-calls', '3'], 'GROQ_API_KEY is not set'),
+    (['--live', '--max-calls', '3'], 'no Groq key found'),
 ])
 def test_refuses_without_live_flag_cap_or_key(argv, message, tmp_path, monkeypatch):
     monkeypatch.delenv('GROQ_API_KEY', raising=False)

@@ -70,9 +70,52 @@ class LLMConfig:
                 raise ValueError('Invalid explicitly configured price')
 
 
+KEY_NAME = 'GROQ_API_KEY'
+NO_KEY_SOURCE = 'not found'
+
+
+def secret_files():
+    """Streamlit secrets files that may hold GROQ_API_KEY, in priority order: (path, label)."""
+    home = Path(os.environ.get('USERPROFILE') or Path.home())
+    project = Path(__file__).resolve().parents[2]
+    return ((home / '.streamlit' / 'secrets.toml', 'user secrets file'),
+            (project / '.streamlit' / 'secrets.toml', 'project secrets file'))
+
+
+def resolve_api_key():
+    """The ONE place that finds the Groq key: (key, source). Order: GROQ_API_KEY environment variable, then the
+    user-level %USERPROFILE%\\.streamlit\\secrets.toml, then the project's .streamlit\\secrets.toml.
+
+    The key is never logged, printed or put into an error message; callers may show only `source`.
+    """
+    key = os.environ.get(KEY_NAME, '').strip()
+    if key:
+        return key, 'environment'
+    import tomllib
+    for path, label in secret_files():
+        try:
+            with open(path, 'rb') as handle:
+                data = tomllib.load(handle)
+        except FileNotFoundError:
+            continue
+        except (OSError, tomllib.TOMLDecodeError):
+            LOG.warning('The %s could not be read as TOML; it was ignored.', label)  # no content, no key
+            continue
+        value = data.get(KEY_NAME)
+        if isinstance(value, str) and value.strip():
+            return value.strip(), label
+    return '', NO_KEY_SOURCE
+
+
+def key_status():
+    """Display-safe status line: where the key came from, never the key or any part of it."""
+    source = resolve_api_key()[1]
+    return 'Groq key: not found' if source == NO_KEY_SOURCE else f'Groq key: loaded from {source}'
+
+
 def load_config(secrets=None):
-    """Read credentials only from the backend process environment; never probe Groq."""
-    key = os.environ.get('GROQ_API_KEY', '').strip()
+    """Groq settings with the key from resolve_api_key(); never probes Groq. No key -> unconfigured client."""
+    key = resolve_api_key()[0]
     if not key:
         return LLMConfig()
     return groq_config(key)
