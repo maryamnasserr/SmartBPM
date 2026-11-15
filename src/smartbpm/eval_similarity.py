@@ -25,8 +25,9 @@ def prose(rec):
 
 
 def normalise(text, activities=()):
-    for activity in sorted(activities, key=len, reverse=True):
-        text = text.replace(activity, ' ACTIVITY ')
+    names = [re.escape(a) for a in sorted(set(activities), key=len, reverse=True) if a]
+    if names:  # one pass, whole names only: a placeholder is never rewritten by a later (shorter) name
+        text = re.sub(r'(?<!\w)(?:' + '|'.join(names) + r')(?!\w)', ' ACTIVITY ', text)
     text = re.sub(r'[^\w\s]', ' ', text.lower())
     return re.sub(r'\s+', ' ', text).strip()
 

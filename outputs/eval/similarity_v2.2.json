@@ -1,0 +1,112 @@
+{
+  "method": "Prose fields are normalised before comparison: activity names of the proposal are replaced by a placeholder, text is\nlower-cased, punctuation and extra whitespace are removed. Two measures, both without new dependencies:\n- `ratio`: difflib.SequenceMatcher ratio (character level, autojunk off), 0 = unrelated, 1 = identical;\n- `jaccard`: token-set overlap (intersection / union of word sets).",
+  "between_arms": [
+    {
+      "selection_id": "SEL-A-payment-end",
+      "ratio": 1.0,
+      "jaccard": 1.0
+    },
+    {
+      "selection_id": "SEL-B-supervisor-to-payment",
+      "ratio": 1.0,
+      "jaccard": 1.0
+    },
+    {
+      "selection_id": "SEL-E-long-running-ml-xai",
+      "ratio": 0.9541,
+      "jaccard": 0.9077
+    }
+  ],
+  "between_selections": {
+    "groq_only": [
+      {
+        "a": "SEL-A-payment-end",
+        "b": "SEL-B-supervisor-to-payment",
+        "ratio": 1.0,
+        "jaccard": 1.0
+      },
+      {
+        "a": "SEL-A-payment-end",
+        "b": "SEL-C-rejection-resubmission",
+        "ratio": 0.641,
+        "jaccard": 0.4048
+      },
+      {
+        "a": "SEL-A-payment-end",
+        "b": "SEL-D-budget-owner-path",
+        "ratio": 1.0,
+        "jaccard": 1.0
+      },
+      {
+        "a": "SEL-A-payment-end",
+        "b": "SEL-E-long-running-ml-xai",
+        "ratio": 1.0,
+        "jaccard": 1.0
+      },
+      {
+        "a": "SEL-B-supervisor-to-payment",
+        "b": "SEL-C-rejection-resubmission",
+        "ratio": 0.641,
+        "jaccard": 0.4048
+      },
+      {
+        "a": "SEL-B-supervisor-to-payment",
+        "b": "SEL-D-budget-owner-path",
+        "ratio": 1.0,
+        "jaccard": 1.0
+      },
+      {
+        "a": "SEL-B-supervisor-to-payment",
+        "b": "SEL-E-long-running-ml-xai",
+        "ratio": 1.0,
+        "jaccard": 1.0
+      },
+      {
+        "a": "SEL-C-rejection-resubmission",
+        "b": "SEL-D-budget-owner-path",
+        "ratio": 0.6476,
+        "jaccard": 0.4048
+      },
+      {
+        "a": "SEL-C-rejection-resubmission",
+        "b": "SEL-E-long-running-ml-xai",
+        "ratio": 0.6476,
+        "jaccard": 0.4048
+      },
+      {
+        "a": "SEL-D-budget-owner-path",
+        "b": "SEL-E-long-running-ml-xai",
+        "ratio": 1.0,
+        "jaccard": 1.0
+      }
+    ],
+    "groq_rag": [
+      {
+        "a": "SEL-A-payment-end",
+        "b": "SEL-B-supervisor-to-payment",
+        "ratio": 1.0,
+        "jaccard": 1.0
+      },
+      {
+        "a": "SEL-A-payment-end",
+        "b": "SEL-E-long-running-ml-xai",
+        "ratio": 0.9541,
+        "jaccard": 0.9077
+      },
+      {
+        "a": "SEL-B-supervisor-to-payment",
+        "b": "SEL-E-long-running-ml-xai",
+        "ratio": 0.9541,
+        "jaccard": 0.9077
+      }
+    ]
+  },
+  "summary": {
+    "between_arms_mean_ratio": 0.9847,
+    "between_selections_mean_ratio_groq_only": 0.8577,
+    "between_selections_mean_ratio_groq_rag": 0.9694
+  },
+  "prompt_version": "2.2",
+  "proposals": 8,
+  "near_duplicate_of_previous_example": 7
+}
