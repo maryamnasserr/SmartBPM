@@ -37,19 +37,24 @@ All metrics come from `smartbpm.ml_evaluation.evaluate(y_test, p_test, 0.22)`, w
 | Brier score, class prevalence | As in `evaluate` |
 | Reference values | The training-prevalence and elapsed-only baselines are scored the same way (they are in the same frozen bundle). They serve as context, not as a selection step |
 
-**Bootstrap 95% CI:** the current code does **not** implement a bootstrap. The intended method is a case-level
-percentile bootstrap: 2,000 resamples of the 2,001 test cases with replacement, `numpy.random.default_rng(42)`,
-2.5th/97.5th percentiles, for AP, ROC-AUC, precision, recall and F1. It needs a small amount of new numpy-only code
-and no new dependency. That code must be written, unit-tested on synthetic data and reviewed **before**
-authorisation. If it is not ready, report point estimates only and say so.
+**Bootstrap 95% CI:** a case-level percentile bootstrap: 2,000 resamples of the 2,001 test cases with replacement,
+`numpy.random.default_rng(42)`, 2.5th/97.5th percentiles, for AP, ROC-AUC, precision, recall and F1. Single-class
+resamples (AP/ROC-AUC undefined) are skipped and counted. **Implemented 2026-11-13** in
+`src/smartbpm/ml_bootstrap.py` (numpy + the existing scikit-learn metrics, no new dependency), unit-tested on
+synthetic data and rehearsed on the validation partition (`tests/test_locked_test_runner.py`).
 
 ## 3. Command
 
-This script does **not exist yet**. It will be created only after authorisation, and reviewed before it is run. It
-must refuse to start unless the hashes in §1 match.
+`scripts/run_locked_test.py` exists since 2026-11-13 and has **not** been run on the test partition. It refuses,
+before reading any data, unless the §5 line below is filled in (name and an ISO date such as `2026-11-14`),
+`--i-am-authorised` is given and no result exists yet. It also refuses unless every hash in §1 matches. It prints and
+writes aggregate metrics only, never a case.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/run_locked_test.py --confirm-protocol docs/LOCKED_TEST_PROTOCOL.md
+# Rehearsal on VALIDATION (allowed any time; reproduces the stored validation metrics exactly):
+.\.venv\Scripts\python.exe scripts/run_locked_test.py --partition validation
+# The single locked test run (Block 9, after authorisation):
+.\.venv\Scripts\python.exe scripts/run_locked_test.py --confirm-protocol docs/LOCKED_TEST_PROTOCOL.md --i-am-authorised
 ```
 
 **Output:** `outputs/reports/final/locked_test_result.json`. It holds the metrics above, the hashes checked, a UTC
@@ -70,4 +75,11 @@ timestamp and `test_evaluated: true`, plus the git commit.
 
 ## 5. Authorisation
 
+Fill in both fields (Date as YYYY-MM-DD) only when you authorise the single run:
+
 Authorised by: ____________________  Date: ____________
+
+## 6. Changes before authorisation
+
+- 2026-11-13: §2 bootstrap implemented and §3 script written and tested (synthetic data and validation only). The
+  frozen objects, metrics, thresholds and rules in §1–§4 are unchanged. The test partition remains unread.
