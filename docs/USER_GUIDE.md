@@ -153,15 +153,19 @@ The 10 evaluation requests live in a **separate** database, `outputs/eval/eval_r
 never copied into the production database. Start a second app instance on it (see *Start both instances* below) and
 open **http://localhost:8502 → AI Recommendations**:
 - A blue box says **Evaluation review database**.
-- **Recommendation review** lists the 8 valid prompt-v2.2 proposals as *pending review*. Each shows the evidence,
-  the intervention in plain words (for example *shorten the recorded gap on Request Payment → Payment Handled
-  (conservative -10%, moderate -20%)*), and, for RAG answers, the retrieved and cited sources.
-- **Invalid – not reviewable** lists the 2 invalid answers with their failure reasons. They have no review form and
-  can never reach the simulation.
-- **Abstentions – not reviewable** shows the v2.1 pilot abstention with its review flag (excluded).
+- **Recommendation review** lists the valid proposals as *pending review*. Each shows the evidence, the intervention
+  in plain words (for example *shorten the recorded gap on Request Payment → Payment Handled (conservative -10%,
+  moderate -20%)*), its prompt version and, for RAG answers, the retrieved and cited sources.
+  - **Review the prompt-v2.3 proposals** (the final run). The 8 prompt-v2.2 proposals are pilot 2 and excluded from
+    the comparison.
+- **Invalid – not reviewable** lists the invalid answers of the current prompt with their failure reasons. They have no
+  review form and can never reach the simulation.
+- **Abstentions – not reviewable** shows abstentions with their review flags (pilot ones marked excluded).
 
 ### Scoring the blind rubric
 
+0. After the v2.3 live run, build the sheet: `.\.venv\Scripts\python.exe scripts/build_rubric.py` (prompt v2.3 by
+   default). The unscored v2.2 sheet is archived in `outputs/eval/rubric_v2_2_unused/`; do not score it.
 1. Open `outputs/eval/rubric/rubric_blind.csv` in Excel. **Do not open `rubric_key.csv`.**
 2. Score each row 1–5 on the 8 items, following [status/RUBRIC_GUIDE.md](status/RUBRIC_GUIDE.md), and save as
    *CSV UTF-8*.
@@ -187,10 +191,26 @@ open **http://localhost:8502 → AI Recommendations**:
 - **Read it as:** a warning says some tolerances are not met. That is the honest validation result, not a bug.
 
 ### Scenario Comparison
+- **View:** *Approved AI recommendation scenarios* (default) or *What-if analysis (analyst runs)*.
+- **What-if analysis (analyst runs):** separate from AI recommendations; no approval needed.
+  - **Shows:** the saved results in `outputs/reports/final/`:
+    - the baseline table;
+    - two sweep charts (median and P90 duration against reduction %, one line per top-3 transition, interval bands,
+      100% marked as a theoretical upper bound);
+    - the top-3 comparison at 25% and 50%;
+    - the rework (resubmission) table.
+  - **Exports:** four CSV buttons.
+  - **Re-run this point** recomputes one transition and reduction with a small N for exploration; the saved results
+    stay the reference.
+  - **Read it as:** *Modelled what-if on recorded histories; not a forecast or proven saving.* Regenerate the saved
+    results with `.\.venv\Scripts\python.exe scripts/run_whatif.py --overwrite`, and check them with
+    `scripts/reproduce_results.py --stage scenarios`.
 - **Scenario engine:** *Repetition* or *Observed gap*. The engine that has approved proposals is preselected; the
   count of approved proposals is shown next to each.
 - **Try:** choose an **Approved recommendation** and an **Approved scenario name**, then click
   **Run baseline and approved scenario**. The run takes several seconds.
+- **Legacy approvals are blocked:** an approval without a reviewer name (for example "approved in chat") cannot run.
+  A yellow box names it and says to re-review it on AI Recommendations with your name.
 - **Running a gap scenario:** approve an observed-gap proposal first (for example the payment-end gap). Choose
   *Observed gap*; the table shows the transition, its baseline median gap, the approved relative change and the
   scaled gap. For a quick check set *Scenario cases per replication* to 100 and *Scenario replications* to 2.
@@ -204,8 +224,10 @@ open **http://localhost:8502 → AI Recommendations**:
 ## How to run the live evaluation
 
 The evaluation compares **Groq-only** and **Groq + RAG** recommendations for 5 fixed evidence selections:
-10 requests, under prompt version 2.2. The 10 earlier calls under prompt 2.1 are a pilot. They are excluded from the
-comparison and do not block anything ([status/PILOT_V2_1_2026-11-13.md](status/PILOT_V2_1_2026-11-13.md)).
+10 requests, under prompt version **2.3**, the final and frozen prompt. The earlier runs are pilots: v2.1 is pilot 1
+([status/PILOT_V2_1_2026-11-13.md](status/PILOT_V2_1_2026-11-13.md)) and v2.2 is pilot 2
+([status/LIVE_RUN_V2_2_2026-11-13.md](status/LIVE_RUN_V2_2_2026-11-13.md)). Both are excluded from the comparison and
+do not block anything. The script refuses to run against any prompt version other than 2.3.
 
 **Rehearse first.** This sends nothing and asks for no key:
 ```powershell
@@ -246,7 +268,7 @@ What the script does:
 **Where the results go:**
 - Raw responses: `outputs\eval\live_<UTC time>\`.
 - Every attempt (valid or invalid): the ledger in `outputs\eval\eval_recommendations.sqlite3`.
-- Readable summary: `outputs\eval\attempts_manifest_v2.2.json`. Its `primary_comparison` and `rubric_sheet` are the
+- Readable summary: `outputs\eval\attempts_manifest_v2.3.json` (the final run; v2.1 and v2.2 have their own files). Its `primary_comparison` and `rubric_sheet` are the
   only results used for the comparison and the Block 6 rubric.
 
 ## Troubleshooting
