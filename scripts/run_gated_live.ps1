@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Gated live Groq evaluation (prompt v2.2): SEL-A first, the rest only if SEL-A passes.
+    Gated live Groq evaluation (prompt v2.3, the FINAL run): SEL-A first, the rest only if SEL-A passes.
 
 .DESCRIPTION
     Run from the repository root in Windows PowerShell 5.1 (or PowerShell 7):
@@ -34,6 +34,7 @@ $Python = if ($PythonExe) { $PythonExe } else { Join-Path $Root '.venv\Scripts\p
 $Runner = 'scripts/evaluate_rag.py'
 $PauseFile = Join-Path $Root 'outputs\eval\LIVE_RUNS_PAUSED'
 $DelaySeconds = 70
+$ExpectedPromptVersion = '2.3'  # the final, frozen prompt; refuse to run against any other version
 $Prefix = if ($DryRun) { '[dry run] ' } else { '' }
 
 function Write-Step([string]$Text) { Write-Host ''; Write-Host ($Prefix + $Text) -ForegroundColor Cyan }
@@ -93,8 +94,13 @@ function Invoke-Main {
     $status = Get-EvalStatus
     $sentBefore = [int]$status.totals.sent
     Show-Status $status $sentBefore
+    if ([string]$status.prompt_version -ne $ExpectedPromptVersion) {
+        Write-Host ("The code targets prompt v{0}, but this script runs only the final v{1}. Nothing was sent." -f `
+            $status.prompt_version, $ExpectedPromptVersion) -ForegroundColor Red
+        return 2
+    }
     if ([int]$status.totals.remaining -eq 0) {
-        Write-Host 'All v2.2 requests are already answered. Nothing to send.' -ForegroundColor Green
+        Write-Host ("All v{0} requests are already answered. Nothing to send." -f $status.prompt_version) -ForegroundColor Green
         return 0
     }
 
@@ -184,7 +190,7 @@ try {
     Remove-Item Env:GROQ_API_KEY -ErrorAction SilentlyContinue
     Remove-Variable secure, bstr -ErrorAction SilentlyContinue
     if ((Test-Path (Split-Path $PauseFile -Parent)) -and -not (Test-Path $PauseFile)) {
-        try { Set-Content -Path $PauseFile -Value 'Paused after the v2.2 run.' -Encoding UTF8 }
+        try { Set-Content -Path $PauseFile -Value "Paused after the v$ExpectedPromptVersion run." -Encoding UTF8 }
         catch { Write-Host "Could not recreate $PauseFile - create it by hand." -ForegroundColor Red }
     }
     Write-Host ''

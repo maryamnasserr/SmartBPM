@@ -35,7 +35,7 @@ with (root / 'calls.jsonl').open('a') as log:
 rows = state['requests']
 if '--status-json' in args:
     count = lambda s: sum(r['state'] == s for r in rows)
-    print(json.dumps({'prompt_version': '2.2', 'requests': rows, 'totals': {
+    print(json.dumps({'prompt_version': state.get('prompt_version', '2.3'), 'requests': rows, 'totals': {
         'requests': len(rows), 'valid': count('valid'), 'invalid': count('invalid'), 'remaining': count('remaining'),
         'sent': state['sent']}}))
     sys.exit(0)
@@ -151,8 +151,19 @@ def test_all_answered_exits_without_asking_for_a_key(tmp_path):
     repo = fake_repo(tmp_path, done={f'{s}/{a}': 'valid' for s, a in PAIRS})
     result, calls, live = run(repo, key=None)
     assert result.returncode == 0 and live == []
-    assert 'All v2.2 requests are already answered. Nothing to send.' in result.stdout
+    assert 'All v2.3 requests are already answered. Nothing to send.' in result.stdout
     assert 'Groq API key' not in result.stdout + result.stderr
+    assert_clean_end(repo, result)
+
+
+def test_refuses_when_the_code_targets_another_prompt_version(tmp_path):
+    repo = fake_repo(tmp_path)
+    state = json.loads((repo / 'state.json').read_text(encoding='utf-8'))
+    state['prompt_version'] = '2.2'
+    (repo / 'state.json').write_text(json.dumps(state), encoding='utf-8')
+    result, calls, live = run(repo, key=None)  # refused before the key prompt
+    assert result.returncode == 2 and live == []
+    assert 'runs only the final v2.3. Nothing was sent.' in result.stdout
     assert_clean_end(repo, result)
 
 
