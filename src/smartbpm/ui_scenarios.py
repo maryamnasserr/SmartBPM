@@ -36,8 +36,16 @@ def label_for(metric):
     return LABELS.get(metric, metric.replace('_', ' '))
 
 
+VIEWS = ('Approved AI recommendation scenarios', 'What-if analysis (analyst runs)')
+
+
 def render_scenarios(root):
     st.subheader('Approved Scenario & Comparison')
+    view = st.radio('Scenario Comparison view', VIEWS, horizontal=True, key='scenario_view')
+    if view == VIEWS[1]:
+        from smartbpm.ui_whatif import render_whatif
+        render_whatif(root)
+        return
     st.caption('Historical observations calibrate this model. ML predictions and LLM suggestions are separate evidence. Only explicit human approval authorizes a scenario; no Groq request is made here.')
     try:
         repository = repository_for(root)
