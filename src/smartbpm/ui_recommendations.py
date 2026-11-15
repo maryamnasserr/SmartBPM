@@ -45,6 +45,15 @@ STEPS = ('Load evidence', 'RAG (optional)', 'Generate', 'Review', 'Run in Scenar
 ICONS = {'done': '✅', 'ready': '✅', 'to do': '⬜', 'blocked': '⛔', 'off': '➖', 'on': '✅'}
 
 
+def request_size(chosen, rag):
+    """(estimated input tokens, limit): the same conservative check LLMClient.generate applies before sending."""
+    import math
+    from smartbpm.recommendation_llm import messages_for
+    config = groq_config()
+    estimate = math.ceil(len(canonical(messages_for(chosen, 1, rag=rag)).encode('utf-8')) / 3)
+    return estimate, config.context_tokens - config.max_tokens - 256
+
+
 def anchor(recommendation_id):
     return 'review-' + ''.join(c for c in recommendation_id if c.isalnum() or c == '-')
 
@@ -157,6 +166,10 @@ def render_recommendations(root, activities):
             blocked.append('select at least one finding')
         if rag_enabled and (rag_error or rag is None):
             blocked.append('RAG has no usable sources for this selection (switch RAG off or change the evidence)')
+        elif selected:
+            estimate, limit = request_size(chosen, rag)
+            if estimate > limit:
+                blocked.append(f'selection too large (about {estimate:,} of {limit:,} input tokens); select fewer findings')
         st.caption(f'Uses prompt v{PROMPT_VERSION} · model {groq_config().model} · database {repository.path.name}. '
                    'This click sends 1 request to Groq (no automatic retry); unchanged inputs reuse the saved result '
                    'without a request.')
