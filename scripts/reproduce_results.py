@@ -3,6 +3,7 @@
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage process
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage ml        # validation only; never loads test rows
+    .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage scenarios # what-if baseline + 3 sweep points vs saved
     .\\.venv\\Scripts\\python.exe scripts/reproduce_results.py --stage data --write-expected   # (re)create the expected file
 
 Read-only for analytical data: no network, no model fitting, no access to the locked ML test partition.
@@ -98,7 +99,54 @@ def ml_statistics(root):
             'validation_metrics': metrics}
 
 
-COMPUTE = {'data': data_statistics, 'process': process_statistics, 'ml': ml_statistics}
+SCENARIO_CHECK_REDUCTION = 0.5  # the 3 sweep points re-computed by --stage scenarios
+
+
+def _interval(summary):
+    return {'mean': summary['mean'], 'ci95_low': summary['mc_mean_ci95'][0], 'ci95_high': summary['mc_mean_ci95'][1]}
+
+
+def _scenario_view(dataset_sha256, seeds, cases, baseline_summary, points):
+    return {'dataset_sha256': dataset_sha256, 'seeds': list(seeds), 'cases_per_replication': cases,
+            'baseline': {m: _interval(s) for m, s in baseline_summary.items()},
+            'sweep_50pct': {p['transition']: {m: {**_interval(p['summary'][m]),
+                                                  **{'diff_' + k: v for k, v in _interval(p['difference'][m]).items()}}
+                                              for m in p['summary']} for p in points}}
+
+
+def saved_scenarios(root):
+    """The saved what-if results (outputs/reports/final/whatif_*.json) in the comparison layout."""
+    folder = Path(root) / 'outputs/reports/final'
+    baseline = json.loads((folder / 'whatif_baseline.json').read_text(encoding='utf-8'))
+    sweep = json.loads((folder / 'whatif_sweep.json').read_text(encoding='utf-8'))
+    points = [p for p in sweep['points'] if p['reduction'] == SCENARIO_CHECK_REDUCTION]
+    design = baseline['design']
+    return _scenario_view(baseline['dataset_sha256'], design['seeds'], design['cases_per_replication'],
+                          baseline['metrics'], points)
+
+
+def scenario_statistics(root):
+    """Re-compute the what-if baseline and the 3 sweep points at 50% with the SAVED seeds (no approval, no AI)."""
+    import importlib.util
+    from smartbpm import whatif
+    spec = importlib.util.spec_from_file_location('run_whatif_check', Path(root) / 'scripts/run_whatif.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    saved = json.loads((Path(root) / 'outputs/reports/final/whatif_baseline.json').read_text(encoding='utf-8'))
+    seeds, cases = tuple(saved['design']['seeds']), saved['design']['cases_per_replication']
+    templates, provenance = module.load_templates(Path(root))
+    draws = whatif.baseline_draws(templates, seeds, cases)
+    reps = whatif.repetitions(templates)
+    base = [whatif.metrics(whatif.spans_days(templates), reps, d) for d in draws]
+    points = [whatif.gap_point(templates, s, t, SCENARIO_CHECK_REDUCTION, seeds, cases, draws, base)
+              for s, t in whatif.TOP3]
+    return _scenario_view(provenance['dataset_sha256'], seeds, cases, whatif.summarise(base), points)
+
+
+COMPUTE = {'data': data_statistics, 'process': process_statistics, 'ml': ml_statistics,
+           'scenarios': scenario_statistics}
+# Stages whose expected values ARE saved result files (written by their own script), not expected_<stage>.json.
+EXPECTED_FROM = {'scenarios': saved_scenarios}
 
 
 def flatten(value, prefix=''):
@@ -140,6 +188,22 @@ def run_stage(stage, root=ROOT, *, write_expected=False, out=print):
     if stage not in COMPUTE:
         out(f'[{stage}] not implemented yet')
         return 0
+    if stage in EXPECTED_FROM:
+        if write_expected:
+            out(f'[{stage}] the expected values are the saved result files; regenerate them with '
+                'scripts/run_whatif.py --overwrite instead')
+            return 2
+        try:
+            expected = EXPECTED_FROM[stage](root)
+        except FileNotFoundError as exc:
+            out(f'[{stage}] FAIL saved results missing: {exc.filename} (create them with scripts/run_whatif.py)')
+            return 1
+        rows = compare(COMPUTE[stage](root), expected)
+        for status, key, value, wanted in rows:
+            out(f'[{stage}] {status} {key}: {value}' + ('' if status == 'PASS' else f' (expected {wanted})'))
+        failures = sum(status == 'FAIL' for status, *_ in rows)
+        out(f'[{stage}] {len(rows) - failures} PASS, {failures} FAIL')
+        return 1 if failures else 0
     actual = COMPUTE[stage](root)
     path = expected_path(root, stage)
     if write_expected:
