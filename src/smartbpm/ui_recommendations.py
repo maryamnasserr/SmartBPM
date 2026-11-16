@@ -48,6 +48,7 @@ PASSAGES_SENT = 'These passages will be sent to the AI'
 PASSAGES_NOT_SENT = 'Shown for context only; not sent to the AI (RAG is off)'
 PROBLEM_KINDS = ('repetition', 'observed_gap')
 LEGACY_LABEL = 'Legacy approval – re-review required'
+LEGACY_SIMULATION_TEXT = 'Not yet: this approval has no named reviewer. Re-review it in Step 4 first.'
 
 
 def request_size(chosen, rag):
@@ -141,6 +142,14 @@ def simulation_check(record):
     what = ('replays past declarations with fewer repeats of this step'
             if item['evidence_kind'] == 'repetition' else 'replays past declarations with shorter waits on this handover')
     return True, f'after approval, Simulation & Comparison {what}. It is a what-if on past data, not a forecast.'
+
+
+def simulation_answer(record):
+    """The card's answer line: Yes/No with the reason, or 'Not yet' for a legacy approval without a reviewer."""
+    testable, reason = simulation_check(record)
+    if testable and record.get('legacy_approval'):
+        return LEGACY_SIMULATION_TEXT  # the engine could run it, but the approval cannot be used until re-reviewed
+    return ('**Yes** — ' if testable else '**No** — ') + reason
 
 
 def decision_text(record):
@@ -253,8 +262,7 @@ def proposal_card(record):
             for line in rec[field]:
                 st.markdown(f'- *{heading}:* {line}')
         st.markdown('**Can it be tested in the simulation?**')
-        testable, reason = simulation_check(record)
-        st.markdown(('**Yes** — ' if testable else '**No** — ') + reason)
+        st.markdown(simulation_answer(record))
         st.caption('In simulation terms: ' + intervention_text(rec))
 
 

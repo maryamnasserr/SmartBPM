@@ -130,11 +130,17 @@ def test_legacy_approval_is_labelled_until_re_reviewed(package, tmp_path, monkey
     app = open_page(repo.path, monkeypatch)
     assert any(e.label.startswith('Legacy approval – re-review required · ') for e in app.expander)
     assert any('Legacy approval – re-review required' in w.value for w in app.warning)
+    # The card does not claim the legacy approval can run in the simulation.
+    assert any(m.value == 'Not yet: this approval has no named reviewer. Re-review it in Step 4 first.'
+               for m in app.markdown)
+    assert not any(m.value.startswith('**Yes** — ') for m in app.markdown)
     assert not any('Evaluation review database' in i.value for i in app.info)  # production database: no eval banner
     review(app, 'approved', notes='Re-reviewed in the form: evidence, assumptions and feasibility checked.')
     assert not repo.recommendations()[0]['legacy_approval']
     assert len(repo.recommendations()[0]['review_history']) == 2  # the legacy record is kept, not overwritten
     assert not any(e.label.startswith('Legacy approval') for e in app.expander)
+    assert not any(m.value.startswith('Not yet: this approval has no named reviewer') for m in app.markdown)
+    assert any(m.value.startswith('**Yes** — after approval') for m in app.markdown)
 
 
 @pytest.mark.integration

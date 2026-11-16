@@ -55,6 +55,10 @@ def test_simulation_check_and_decision_text(package):
     assert page.simulation_check(mock)[0] is False and 'MOCK' in page.simulation_check(mock)[1]
     unbound = dict(repo_record, evidence_provenance=[])
     assert page.simulation_check(unbound) == (False, 'it does not point at exactly one supporting finding')
+    assert page.simulation_answer(repo_record).startswith('**Yes** — after approval')
+    legacy = dict(repo_record, legacy_approval=True)
+    assert page.simulation_answer(legacy) == 'Not yet: this approval has no named reviewer. Re-review it in Step 4 first.'
+    assert page.simulation_answer(dict(mock, legacy_approval=True)).startswith('**No** — this is an archived MOCK')
     assert page.decision_text({'review_status': 'pending', 'review_history': []}) is None
     approved = {'review_status': 'approved', 'review_history': [
         {'reviewer': 'A. Reviewer', 'created_at': '2026-11-16T10:00:00+00:00', 'notes': 'ok'}]}
