@@ -6,7 +6,7 @@ import streamlit as st
 
 def render_ml(root):
     st.subheader('ML Preparation')
-    st.info('These are historical labels and preparation statistics, not predictions. Open Predictive Analytics for saved models and historical validation results; the test set remains locked.')
+    st.info('These are historical labels and preparation statistics, not predictions. See the "Model evaluation & explanations" tab for saved models and historical validation results; the test set remains locked.')
     st.caption('Frozen full-dataset research design. Sidebar cohort filters do not refit thresholds, splits or these preparation statistics.')
     reports = root/'outputs/reports'
     try:

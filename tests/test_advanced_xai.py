@@ -165,7 +165,7 @@ def test_xai_dashboard_controls_and_evidence():
     from streamlit.testing.v1 import AppTest
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('Predictive Analytics').run()
+    app.toggle(key='perf_ml_technical').set_value(True).run()
     assert not app.exception
     assert len(app.selectbox(key='predictive_model').options)==6
     for family in ['forest','boosting']:

@@ -62,7 +62,7 @@ def test_all_pages_work_with_network_disabled_and_stale_config(monkeypatch,tmp_p
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=120).run()
     assert not app.exception
     assert app.metric[0].value==f'{events[C.case].nunique():,}'
-    assert app.metric[1].value==f'{len(events):,}'
+    assert next(m for m in app.metric if m.label=='Recorded events').value==f'{len(events):,}'
     for page in ['Process Discovery','Performance & Machine Learning','Simulation & Comparison','AI Recommendations']:
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception,page

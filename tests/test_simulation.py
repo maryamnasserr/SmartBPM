@@ -245,5 +245,5 @@ def test_simulation_page_missing_artifacts_and_full_workflow(monkeypatch):
     app.sidebar.radio[0].set_value('AI Recommendations').run()
     assert not app.exception
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('Predictive Analytics').run()
+    app.toggle(key='perf_ml_technical').set_value(True).run()
     assert not app.exception

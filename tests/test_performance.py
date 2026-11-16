@@ -102,17 +102,27 @@ def test_real_day6_counts_and_labels():
 def test_performance_page_filter_and_reset():
     from streamlit.testing.v1 import AppTest
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
+    # Historical performance is one analyst tab of the page. Its 3 charts (identified by
+    # key) follow the sidebar filters; the frozen model charts on the same page do not.
+    HISTORY={'investigation_duration','investigation_repeat','investigation_variants'}
+    matching=lambda:next(m.value for m in app.metric if m.label=='Matching declarations')
+    history_charts=lambda:{c.proto.id.rsplit('-',1)[-1] for c in app.get('plotly_chart')}&HISTORY
+    banner=lambda:[c.value for c in app.caption if c.value.startswith(('Showing all','Filtered:'))]
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('Performance Investigation').run()
-    assert not app.exception and len(app.get('plotly_chart'))==3
+    app.toggle(key='perf_ml_technical').set_value(True).run()
+    assert not app.exception and history_charts()==HISTORY
+    assert banner()==['Showing all 10,500 declarations']
+    assert any(i.value.startswith('This tab is the only part of this page that follows the sidebar filters') for i in app.info)
     assert any('Event-2 snapshots: 10,366' in m.value for m in app.markdown)
     app.sidebar.multiselect[0].set_value(['Declaration FOR_APPROVAL by ADMINISTRATION']).run()
-    assert not app.exception and app.metric[0].value=='1'
+    assert not app.exception and matching()=='1' and history_charts()==HISTORY
+    assert banner()==['Filtered: 1 of 10,500 declarations']
     assert any('Event-2 snapshots: 10,366' in m.value for m in app.markdown)
     app.sidebar.multiselect[0].set_value([]).run()
-    assert not app.exception and not app.get('plotly_chart')
+    assert not app.exception and matching()=='0' and not history_charts()
+    assert any(i.value.startswith('No cases match these filters') for i in app.info)
     app.sidebar.button[0].click().run()
-    assert not app.exception and app.metric[0].value=='10,500'
+    assert not app.exception and matching()=='10,500'
 
 
 def test_second_prefix_is_invariant_to_third_future_event(history):

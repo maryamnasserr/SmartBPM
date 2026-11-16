@@ -71,7 +71,7 @@ def test_eval_db_shows_pending_proposal_and_invalid_list_without_review_form(eva
     assert any('Evaluation review database' in i.value for i in app.info)
     labels = [e.label for e in app.expander]
     assert any(l.startswith('MODEL · ') and l.endswith('pending review') for l in labels)
-    assert any('**Intervention:** reduce repetition of Review' in m.value for m in app.markdown)
+    assert any(c.value.startswith('In simulation terms: reduce repetition of Review') for c in app.caption)
     assert any('Invalid – not reviewable' in m.value for m in app.markdown)
     assert any(l.startswith('INVALID · SEL-C · groq_rag') for l in labels)
     assert any(FAILURE in m.value for m in app.markdown)

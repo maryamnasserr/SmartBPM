@@ -103,7 +103,8 @@ def approve(app, notes='Reviewed the evidence, assumptions and feasibility in an
 
 
 def strip(app):
-    return ' '.join(m.value for m in app.markdown if m.value.startswith('**') and '\n' in m.value)
+    """The status line under each of the four step headers."""
+    return ' '.join(c.value for c in app.caption if c.value.startswith('Status · '))
 
 
 # --- no key ---------------------------------------------------------------------------------------------------

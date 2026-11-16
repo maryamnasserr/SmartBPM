@@ -23,8 +23,8 @@ def test_reset_uses_one_widget_value_source(monkeypatch,caplog):
     app.sidebar.multiselect[0].set_value([]).run()
     assert app.metric[0].value=='0'
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('ML Preparation').run()
-    assert not app.exception and app.metric[0].value=='9,536'
+    app.toggle(key='perf_ml_technical').set_value(True).run()
+    assert not app.exception and next(m.value for m in app.metric if m.label=='Unresolved eligible cases')=='9,536'
     app.sidebar.button[0].click().run()
     app.sidebar.radio[0].set_value('Overview').run()
     assert not app.exception
@@ -41,7 +41,7 @@ def test_research_view_distinguishes_landmark_from_final_dataset():
     from streamlit.testing.v1 import AppTest
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('Performance Investigation').run()
+    app.toggle(key='perf_ml_technical').set_value(True).run()
     assert not app.exception
     text=' '.join(x.value for x in [*app.markdown,*app.caption])
     assert 'Event-2 snapshots: 10,366' in text

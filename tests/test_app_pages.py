@@ -1,4 +1,8 @@
-"""Smoke test: all 12 sections of the 5 sidebar pages in app.py render without an exception.
+"""Smoke test: all 6 sections of the 5 sidebar pages in app.py render without an exception.
+
+Process Discovery and Performance & Machine Learning are one page each since the
+plain-language rework; their former sections live in the analyst section and are
+rendered on every run.
 
 Navigation only (sidebar radios); no buttons are clicked, so no model, simulation or
 provider request is executed. GROQ_API_KEY is removed for the run.
@@ -11,19 +15,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PAGES = {
     'Overview': ['Overview'],
-    'Process Discovery': ['Process Mining', 'Activities & resources', 'Variants & repetition',
-                          'Case explorer', 'Case boundaries'],
-    'Performance & Machine Learning': ['Performance Investigation', 'Predictive Analytics', 'ML Preparation'],
+    'Process Discovery': ['Process Discovery'],
+    'Performance & Machine Learning': ['Performance & Machine Learning'],
     'AI Recommendations': ['AI Recommendations'],
     'Simulation & Comparison': ['Process Simulation', 'Scenario Comparison'],
 }
 
 
 @pytest.mark.integration
-def test_all_12_sections_render_without_exception(monkeypatch):
+def test_all_6_sections_render_without_exception(monkeypatch):
     from streamlit.testing.v1 import AppTest
     monkeypatch.delenv('GROQ_API_KEY', raising=False)
-    assert sum(len(sections) for sections in PAGES.values()) == 12
+    assert sum(len(sections) for sections in PAGES.values()) == 6
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=300).run()
     assert not app.exception, [e.value for e in app.exception]
     visited = []
@@ -32,10 +35,12 @@ def test_all_12_sections_render_without_exception(monkeypatch):
             app.radio(key='navigation').set_value(page).run()
             if len(sections) > 1:
                 app.radio(key='section_' + page).set_value(section).run()
+            if page == 'Performance & Machine Learning':  # analyst views load only when switched on
+                app.toggle(key='perf_ml_technical').set_value(True).run()
             assert not app.exception, (page, section, [e.value for e in app.exception])
             assert not app.error, (page, section, [e.value for e in app.error])
             visited.append(section)
-    assert len(visited) == 12
+    assert len(visited) == 6
 
 
 @pytest.mark.integration
@@ -45,7 +50,6 @@ def test_high_delay_transitions_section_renders_and_responds(monkeypatch):
     monkeypatch.delenv('GROQ_API_KEY', raising=False)
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=300).run()
     app.radio(key='navigation').set_value('Process Discovery').run()
-    app.radio(key='section_Process Discovery').set_value('Process Mining').run()
     assert not app.exception and not app.error
     assert 'High-delay transitions' in [tab.label for tab in app.tabs]
     assert any(m.value == '#### High-delay transitions' for m in app.markdown)
@@ -70,5 +74,5 @@ def test_high_delay_transitions_section_renders_and_responds(monkeypatch):
     assert len(table) == 5 and table['P95 gap (hours)'].is_monotonic_decreasing
     # Case start dates span 2017-01-09..2018-12-29 (the input rejects dates outside that range).
     app.sidebar.date_input[0].set_value((date(2018, 1, 1), date(2018, 6, 30))).run()
-    assert not app.exception and app.metric[0].value != '10,500'
+    assert not app.exception and next(m.value for m in app.metric if m.label == 'Matching declarations') != '10,500'
     assert any(i.value.startswith('Scope: current filter (') for i in app.info)

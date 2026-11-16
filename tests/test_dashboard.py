@@ -98,17 +98,20 @@ def test_streamlit_real_totals_filters_and_navigation():
         pytest.skip("Processed local dataset unavailable")
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
     assert not app.exception
-    assert [m.value for m in app.metric[:3]] == ["10,500", "56,437", "17"]
-    assert len(app.get("plotly_chart")) == 2
-    for page in ("Activities & resources", "Variants & repetition", "Case boundaries", "Case explorer"):
-        app.sidebar.radio[0].set_value("Process Discovery").run()
-        app.sidebar.radio[1].set_value(page).run()
-        assert not app.exception, page
+    cards = {m.label: m.value for m in app.metric}
+    assert app.metric[0].value == "10,500"
+    assert [cards[k] for k in ("Matching declarations", "Recorded events", "Activity types")] == ["10,500", "56,437", "17"]
+    assert len(app.get("plotly_chart")) == 3  # Overview histogram + two analyst charts
+    app.sidebar.radio[0].set_value("Process Discovery").run()
+    assert not app.exception
+    # The former Activities, Variants, Case boundaries and Case explorer sections render in the analyst section.
+    assert {"activity_chart", "resource_chart", "variant_chart", "starting_activities_chart",
+            "ending_activities_chart", "case_timeline"} <= {c.key for c in app.get("plotly_chart")}
     app.sidebar.radio[0].set_value("Overview").run()
     app.sidebar.multiselect[0].set_value(["Declaration FOR_APPROVAL by ADMINISTRATION"]).run()
     assert not app.exception
     assert app.metric[0].value == "1"
-    assert int(app.metric[1].value.replace(",", "")) > 1
+    assert int(next(m.value for m in app.metric if m.label == "Recorded events").replace(",", "")) > 1
     app.sidebar.multiselect[0].set_value([]).run()
     assert not app.exception
     assert app.metric[0].value == "0"

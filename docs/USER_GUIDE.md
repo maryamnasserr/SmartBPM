@@ -1,6 +1,6 @@
 # SmartBPM user guide
 
-This guide walks through every page of the app: **5 sidebar pages with 12 sections**. It assumes the setup in
+This guide walks through every page of the app: **5 sidebar pages with 6 sections**. It assumes the setup in
 [README.md](../README.md) is done: dataset prepared and models present.
 
 ## Start the app
@@ -77,6 +77,25 @@ restart the app, then revoke the old key on console.groq.com.
 
 ## Page 2: Process Discovery
 
+One page titled **How does the process actually flow?**, with a filter banner (all or filtered declarations).
+
+### Main view
+1. **The process at a glance** (📊): the five stages (Submitted, First checks, Final approval, Sent back, Payment).
+   Arrow thickness and label = number of declarations taking that route; dashed orange arrows go into or out of
+   *Sent back*. Toggle **Show all 17 steps** to see every recorded step and connection.
+2. **Which paths do declarations take?** (📊): declarations and typical (median) days for the five path groups.
+   Rare paths (fewer than 10 declarations each) are counted in the caption.
+3. **Where time passes** (📊): time between stages, typical and slowest 5%, most common moves first. It includes
+   waiting and is not proof of a bottleneck.
+4. **The story of one declaration** (📊): search a declaration ID and read its steps day by day, with plain labels
+   and the number of quiet days in between.
+5. A 📘 note: repeated submissions can be legitimate, because rejected declarations may be resubmitted.
+
+### For analysts – technical details
+The collapsed expander at the bottom holds the former sections below, unchanged: dataset header and cohort cards,
+the 17-activity process map with its tabs, variants, start/end activities, activity and resource frequencies
+(including declarations vs events per activity), the technical case timeline, and the limitations.
+
 ### Process map
 - **Process Intelligence Workspace** with three tabs: *Process map & transitions*, *Variant performance* and
   *Repetition & duration*.
@@ -126,53 +145,86 @@ restart the app, then revoke the old key on console.groq.com.
 
 ## Page 3: Performance & Machine Learning
 
-### Process performance (Performance Investigation)
-- **Shows:** Mean observed days **11.53**, Cases repeating activities **9.7%** and Observed variants **99**.
-- **Tabs:** *Longer cases*, *Repeated activities*, *Alternative paths* and *ML research design*.
-- **Exports:** *Export investigated variants* and *Export candidate comparison*.
-- The *ML research design* tab is anchored to the full dataset and ignores the filters, as its notice says.
+The page asks *Which declarations become slow, and can we spot them early?* It is one page: a plain-language main
+view, then a **Show technical details** switch. The technical views are only loaded while it is on.
 
-### Predictive Analytics
-- **Shows:** Training cases **5,783**, Validation cases **1,752**, Preferred model **Forest**, Validation average
-  precision **0.484**.
-- **Tabs:** *Model comparison*, *Validation evaluation*, *Case prediction explorer*, *Decision threshold explorer*,
-  *Explainable AI* and *Research interpretation*.
-- **Try:**
+### Main view
+- **Opening sentence:** after the second step, SmartBPM estimates whether a declaration is likely to become slow
+  (over about **11** days, the saved research cutoff).
+- **How reliable is it? (🔮 Prediction):** *Of 100 declarations it flags, about 38 really became slow* and *It catches
+  about 72 of every 100 slow declarations*. These are the preferred model's saved validation precision and recall at
+  its saved flagging threshold (0.22). The caveat says they are checked on past data only; the locked test has not
+  been run. A *What this means* line adds that about 6 in 10 flagged declarations still finish on time.
+- **What drives the estimate:** the saved permutation-importance chart with plain input names.
+- **Check a declaration:** pick a past (validation) declaration in **Choose a past declaration** to see its risk and
+  its top two reasons (the factors the model weighed most, not proven causes). The **Risk levels** table and the
+  **Risk of becoming slow** tooltip give the cut-offs and what happened in the validation period:
+  - **Low:** below 22%, not flagged; about 17 in 100 became slow (819 cases);
+  - **Medium:** 22% up to (not including) 50%, flagged; about 37 in 100 (914 cases);
+  - **High:** 50% or more, flagged; 17 of 19 (small group: fewer than 30 cases, so no per-100 rate).
+
+  22% is the saved flagging threshold and 50% the standard 50/50 point; neither was tuned for this page.
+
+### Show technical details
+- **Model evaluation & explanations** (formerly *Predictive Analytics*): Training cases **5,783**, Validation cases
+  **1,752**, Preferred model **Forest**, Validation average precision **0.484**. Tabs: *Model comparison*,
+  *Validation evaluation*, *Case prediction explorer*, *Decision threshold explorer*, *Explainable AI* and
+  *Research interpretation*.
   - Choose a model in **Inspect model** and move the **Probability decision threshold** slider. Precision, recall
     and F1 update; at the default the forest shows 0.382 / 0.718 / 0.498.
-  - Pick a case in **Choose a validation case** to see its predicted risk and its actual historical outcome.
-  - In *Explainable AI*, switch **Explanation view** between *Global explanations*, *Local explanations* and
-    *Analytical evidence*.
+  - In *Explainable AI*, switch **Explanation view** between *Global explanations*, *Local explanations* (Shapley
+    details) and *Analytical evidence*.
+- **Model data & partitions** (formerly *ML Preparation*): Unresolved eligible cases **9,536**, Research threshold
+  days **11.105428240741**, Already over threshold **333**, then eligibility and partition tables.
+- **Historical performance (filtered)** (formerly *Performance Investigation*): starts with the filter banner and a
+  note that it is the only part of the page that follows the sidebar filters. It shows Mean observed days **11.53**, Cases repeating activities **9.7%** and Observed variants
+  **99**, with tabs *Longer cases*, *Repeated activities*, *Alternative paths* and *ML research design*. Exports:
+  *Export investigated variants* and *Export candidate comparison*.
 - **Read it as:** these are saved **historical validation** results. The 2,001-case test set is locked, and nothing
   on this page trains a model or makes live predictions.
-
-### Model data & methodology (ML Preparation)
-- **Shows:** Unresolved eligible cases **9,536**, Research threshold days **11.105428240741**, Already over
-  threshold **333**, followed by three preparation tables.
-- These are labels and dataset statistics, not predictions.
 
 ## Page 4: AI Recommendations
 
 ### AI Recommendations
-- **Shows:** saved-proposal counters (currently Saved proposals 1, Approved 1).
-- **Without a key** an info box says *Groq is not yet configured*. Saved reviews remain fully usable.
+The page is a four-step guide. Each step shows a status line (✅ done, ⬜ to do, ⛔ blocked with the reason).
+Badges show where content comes from: 📊 measured data, 📘 official documentation, 🤖 AI suggestion,
+✅ human decision.
 
-**Workflow:**
-1. **Choose evidence.** Pick **Process analysis scope** (and **Scope activity** if asked). Optionally tick
-   **Include verified global ML and XAI evidence**. Click **Load verified evidence**.
-2. **Check the evidence.** Inspect the facts, methods, fingerprints and limitations. Adjust **Evidence supplied to
-   the analyst**.
-3. **Optional RAG.** Tick **Ground recommendations with documented process knowledge (RAG)** and review the
-   retrieved sources.
-4. **Generate.** Click **Generate recommendations**; this needs a key. Unchanged inputs reuse the saved result with
-   no new request.
-5. **Review.** In the proposal's expander, enter your **Reviewer name**, choose a **Review decision**, write notes,
-   tick *I reviewed the evidence…* and click **Save review**. Approve and reject both need a reviewer name. The
-   *Review history* expander keeps every decision with reviewer, time (UTC) and notes.
-6. **Simulate.** **Continue to Simulation & Comparison** opens the scenario page.
+**⚙️ Settings** (collapsed, at the top): Groq key status and model, **Ground recommendations with documented process
+knowledge (RAG)**, **Process analysis scope** (and **Scope activity**), **Include verified global ML and XAI
+evidence**, and **Show archived MOCK test fixtures** (off by default). Nothing in Settings sends a request.
 
-**Exports:** approved intervention specifications and approved real-model recommendations.
-**Show archived MOCK test fixtures** reveals labelled test data; it is hidden by default.
+1. **Pick a problem.** Click **Load verified evidence**. Each repeated step or waiting time appears as a 📊 card with
+   a title, one line of explanation and a key number. Click **Pick this problem** on the card you want.
+2. **See the evidence.** The picked problem's numbers (📊) appear next to the matching official passages (📘) with
+   their source names. The passages are always shown, because retrieval is local and makes no API request. The RAG
+   setting only decides whether they are sent to the AI: the column says either *These passages will be sent to
+   the AI* or *Shown for context only; not sent to the AI (RAG is off)*. Analysts can change exactly what the AI
+   receives in *What the AI will see* (**Evidence supplied to the analyst**).
+3. **Get an AI suggestion.** Click **Generate recommendations**; this needs a key and sends exactly one request.
+   Unchanged inputs reuse the saved result with no new request. Only a validated answer is shown, as a 🤖 card:
+   *Problem · Why we think so · What the official rules say · Suggested change · Expected effect · Assumptions &
+   risks · Can it be tested in the simulation?* It is a candidate, not a decision.
+4. **Decide.** In the proposal's expander, enter your **Reviewer name**, choose a **Review decision**, write notes,
+   tick *I reviewed the evidence…* and click **Save review**. Approve and reject both need a reviewer name; approval
+   also needs notes and the checkbox. The stored decision shows a ✅ badge with reviewer, date and notes.
+   **Continue to Simulation & Comparison** then opens the scenario page.
+
+**Change to the default evidence (2026-11-16).** The page used to pre-select the overall summary plus the first
+four summary/repetition/gap findings, which in practice meant the summary plus up to three findings. It now
+pre-selects the overall summary plus **the one problem picked in step 1**.
+Reason: the AI may propose at most one change, and validation requires that change to target a finding it cites. A
+single picked problem makes the suggestion answer the question the reviewer asked, keeps the request small, and
+makes step 2 show exactly what the AI receives. Analysts can still add findings in *What the AI will see*. This
+changes only the page's starting selection. Saved proposals, their approvals, the cache, prompt, schema and
+validation are unaffected. `scripts/evaluate_rag.py` and `scripts/evaluate_recommendations.py` select evidence
+explicitly, and `scripts/run_recommendations.py --live` keeps its own fixed selection; none of them reads the page
+default.
+
+**For analysts – technical details** (bottom): provider status, RAG state, evidence hashes and the evidence
+inspector, prompt version and hash, validation details, raw validated JSON, review history, and all exports
+(selected evidence, retrieved sources, approved intervention specifications, approved real-model recommendations,
+and MOCK examples when fixtures are shown).
 
 Both **repetition** and **observed-gap** recommendations can run in Scenario Comparison once approved.
 
@@ -185,7 +237,7 @@ The 10 evaluation requests live in a **separate** database, `outputs/eval/eval_r
 never copied into the production database. Start a second app instance on it (see *Start both instances* below) and
 open **http://localhost:8502 → AI Recommendations**:
 - A blue box says **Evaluation review database**.
-- **Recommendation review** lists the valid proposals as *pending review*. Each shows the evidence, the intervention
+- **Step 4 · Decide** lists the valid proposals as *pending review*. Each shows the evidence, the intervention
   in plain words (for example *shorten the recorded gap on Request Payment → Payment Handled (conservative -10%,
   moderate -20%)*), its prompt version and, for RAG answers, the retrieved and cited sources.
   - **Review the prompt-v2.3 proposals** (the final run). The 8 prompt-v2.2 proposals are pilot 2 and excluded from

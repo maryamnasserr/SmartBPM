@@ -164,15 +164,15 @@ def test_process_mining_ui_controls_and_filtered_cohorts():
         pytest.skip('Local dataset unavailable')
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
     app.sidebar.radio[0].set_value('Process Discovery').run()
-    app.sidebar.radio[1].set_value('Process Mining').run()
     assert not app.exception
-    assert sorted(c.key for c in app.get('plotly_chart'))==['high_delay_chart','repetition_duration','variant_duration']
-    assert len(app.get('echarts_chart'))==1
-    assert app.metric[4].value=='45,937'
+    assert {'high_delay_chart','repetition_duration','variant_duration'} <= {c.key for c in app.get('plotly_chart')}
+    assert len(app.get('echarts_chart'))==2
+    metric = lambda label: next(m.value for m in app.metric if m.label==label)
+    assert metric('Observed transitions')=='45,937'
     app.number_input(key='map_minimum').set_value(100000).run()
     assert not app.exception
     assert any('No edges meet' in x.value for x in app.info)
-    assert app.metric[0].value=='10,500'
+    assert metric('Matching declarations')=='10,500'
     app.number_input(key='map_minimum').set_value(1).run()
     app.multiselect(key='compare_variants').set_value([]).run()
     assert not app.exception
@@ -180,12 +180,12 @@ def test_process_mining_ui_controls_and_filtered_cohorts():
     app.multiselect(key="compare_variants").set_value(["V0002", "V0003"]).run()
     app.sidebar.multiselect[0].set_value(['Declaration FOR_APPROVAL by ADMINISTRATION']).run()
     assert not app.exception
-    assert app.metric[0].value=='1'
+    assert metric('Matching declarations')=='1'
     app.sidebar.multiselect[0].set_value([]).run()
     assert not app.exception
     assert not app.get('plotly_chart')
     app.sidebar.button[0].click().run()
     assert not app.exception
-    assert app.metric[0].value=='10,500'
+    assert metric('Matching declarations')=='10,500'
 
 

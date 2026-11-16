@@ -29,7 +29,7 @@ Everything except AI generation works offline without credentials. For how it is
 data/raw/DomesticDeclarations.xes
   └─ scripts/run_day2.py ─────────────► data/processed/*cleaned.parquet ──► app (Overview, Discovery, Performance)
        └─ scripts/run_day6.py, prepare_ml_dataset.py ─► ML-ready data
-            └─ scripts/run_day9_10.py, run_day11_12.py ─► outputs/models/ (frozen) ──► Predictive Analytics
+            └─ scripts/run_day9_10.py, run_day11_12.py ─► outputs/models/ (frozen) ──► Performance & ML page
        └─ scripts/run_trace_baseline.py ─► outputs/simulations/ ──► Process Simulation
   app: evidence → Groq → validation → human review → Scenario Comparison
 ```
@@ -100,7 +100,7 @@ Open **http://localhost:8501**. `.streamlit/config.toml` also sets port 8501.
 - **Skipped test:** marked `locked`, because it reads rows of the reserved final ML test partition. It runs only
   with `pytest -m locked`.
 - **No live Groq calls:** Groq traffic is mocked in every test.
-- **UI coverage:** `tests/test_app_pages.py` renders all 12 app sections, plus the High-delay transitions tab, with Streamlit AppTest.
+- **UI coverage:** `tests/test_app_pages.py` renders all 8 app sections, plus the High-delay transitions tab, with Streamlit AppTest.
 - **History:** current results are recorded in [docs/status/](docs/status/).
 
 ## Reproduce results

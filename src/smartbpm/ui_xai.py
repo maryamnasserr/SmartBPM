@@ -52,7 +52,7 @@ def render_xai(models,report,manifest,validation,importance,background,chart):
         stability=report['xai']['seed_stability']
         st.write(f"Two fixed seed runs: rank correlation {stability['rank_correlation']}, top-feature agreement {stability['top_feature_agreement']}. The original seed was rerun and reproduced exactly.")
         st.markdown('##### Connect predictive associations to historical evidence')
-        st.write('For timing-related associations, inspect Performance Investigation → Longer cases. For first/second activity associations, inspect Process Mining and Case explorer. These pages provide historical context; an important predictor does not identify a bottleneck or prove inefficiency.')
+        st.write('For timing-related associations, inspect Performance & Machine Learning → analyst details → Historical performance → Longer cases. For first/second activity associations, inspect Process Mining and Case explorer. These pages provide historical context; an important predictor does not identify a bottleneck or prove inefficiency.')
     else:
         case_id=st.selectbox('Explain a validation declaration',validation[C.case].tolist(),key='xai_case')
         selected=validation.loc[validation[C.case].eq(case_id)]
