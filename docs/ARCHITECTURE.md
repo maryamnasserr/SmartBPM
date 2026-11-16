@@ -136,7 +136,7 @@ flowchart TD
     B --> C{"RAG on?"}
     C -- yes --> D["rag_retrieval.retrieve_context()<br/>≤3 reviewed domestic passages, source IDs"]
     C -- no --> E
-    D --> E["recommendation_llm.messages_for()<br/>prompt v2.2 + catalogue paragraph<br/>payload: findings, top-5 high-delay block, schema, optional passages"]
+    D --> E["recommendation_llm.messages_for()<br/>prompt v2.3 + catalogue paragraph + the arm's citation rule<br/>payload: findings, top-5 high-delay block, schema, optional passages"]
     E --> F["recommendation_service.request_key()<br/>evidence + settings + prompt hash + contract hash (+ RAG)"]
     F --> G{"stored result for this key?"}
     G -- yes --> R["reuse (no Groq call)"]
@@ -156,9 +156,17 @@ flowchart TD
 - **Transport:**
   - `GroqAdapter` sends one HTTPS request to `openai/gpt-oss-20b` with `requests`.
   - JSON-object mode, a 2,048-token completion cap, an 8,192-token budget and a 30 s timeout.
-  - **No retries** and no fallback models. The key is read only from `GROQ_API_KEY` in the backend environment;
-    `.env` files are not loaded.
-- **What the LLM receives (prompt 2.2):** the selected findings (ID, kind, aggregate facts, activities); a bounded
+  - **No retries** and no fallback models.
+  - **Key:** resolved by ONE function, `recommendation_llm.resolve_api_key()`. It checks the `GROQ_API_KEY`
+    environment variable, then `%USERPROFILE%\.streamlit\secrets.toml`, then the project `.streamlit\secrets.toml`,
+    using the standard library's `tomllib`.
+    - `key_status()` exposes only the source; the key is never logged, printed or put into an error message.
+    - `.env` files are not loaded.
+    - The app, `run_recommendations.py` and `evaluate_rag.py --live` all use it. The evaluation resolves the key
+      only after its `--live`, call-cap and pause-file checks.
+    - Tests never see real secrets files: `tests/conftest.py` hides them, removes `GROQ_API_KEY` and fails any real
+      HTTP request.
+- **What the LLM receives (prompt 2.3, final and frozen):** the selected findings (ID, kind, aggregate facts, activities); a bounded
   `high_delay_transitions` block with the top 5 transitions (transition, occurrences, median and p95 hours, share %)
   and the note "Context only … not active work time … propose a change only for a selected observed_gap finding"; scope, dataset hash and
   limitations; the output schema; and, with RAG, the retrieved passages as untrusted data. The top-5 high-delay
@@ -173,9 +181,13 @@ flowchart TD
   rubric use only `comparison_set()`: primary attempts under the current prompt version. The 10 calls under prompt
   2.1 are a pilot, excluded ([status/PILOT_V2_1_2026-11-13.md](status/PILOT_V2_1_2026-11-13.md)).
 - **Prompt and schema:**
-  - The prompt is `prompts/process_analyst_v2_2.txt` (version 2.2, with one neutral Step X → Step Y example). Its
-    allowed-intervention paragraph is generated from `interventions_catalog.py`. `process_analyst_v2.txt` (2.1, the
-    pilot) and `process_analyst_v1.txt` (1.0, the stored generations) are kept unchanged.
+  - The prompt is `prompts/process_analyst_v2_3.txt` (version 2.3, the FINAL and frozen evaluation prompt). It has
+    no example answer, only a field-by-field description, and no default scenario size. Each arm sees only its own
+    citation rule (`{CITATION_RULE}`: Groq-only = empty list; Groq + RAG = at least one retrieved passage). The
+    request key hashes the prompt exactly as that arm receives it. The allowed-intervention paragraph is generated
+    from `interventions_catalog.py`.
+  - Kept unchanged and hash-pinned: `process_analyst_v2_2.txt` (2.2, pilot 2), `process_analyst_v2.txt` (2.1, pilot 1)
+    and `process_analyst_v1.txt` (1.0, the stored generations).
   - The schema is `schemas/recommendations-v1.json`. Its intervention enums must equal the catalogue, or the
     app refuses to start generation.
 - **Validation** (simulation-compatible by construction): strict finite JSON with no duplicate keys; the schema
@@ -250,7 +262,7 @@ Details: [archive/DAYS30_32_WORKFLOW.md](archive/DAYS30_32_WORKFLOW.md),
 - **Persistence:** the only database is SQLite (recommendations and reviews). Everything else is Parquet, JSON or
   joblib under `data/processed/` and `outputs/`. Generated data is git-ignored; see `scripts/README.md` to
   regenerate it.
-- **Tests:** `tests/` holds 469 tests: 468 run by default, plus 1 `locked` test that is skipped. They include
+- **Tests:** `tests/` holds 547 tests: 546 run by default, plus 1 `locked` test that is skipped. They include
   - synthetic known-answer tests;
   - real-data integration tests (`integration` marker);
   - Streamlit AppTest UI tests, including a sweep over all 12 sections (`tests/test_app_pages.py`);

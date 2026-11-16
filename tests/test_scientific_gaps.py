@@ -95,7 +95,7 @@ def test_structural_fixed_calibration_and_tampering(structural_events):
 
 def test_traceability_no_fabricated_ml_link_or_retroactive_llm_input(repository,model,events,monkeypatch):
     import smartbpm.scenario_service as service
-    repository.review(repository.recommendations()[0]['recommendation_id'],'approved','Isolated test review')
+    repository.review(repository.recommendations()[0]['recommendation_id'],'approved','Isolated test review','Test reviewer')
     rid=repository.recommendations()[0]['recommendation_id']
     monkeypatch.setattr(service,'calibrate',lambda *args:(model,profile(events)))
     report,_,_=run_approved_scenario(ROOT,repository,rid,'conservative',100,(1,2))

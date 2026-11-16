@@ -87,7 +87,7 @@ def test_missing_expected_file_fails(fixture_root):
     assert code == 1 and 'expected file missing' in out[0]
 
 
-@pytest.mark.parametrize('stage', ['recommendations', 'scenarios'])
+@pytest.mark.parametrize('stage', ['recommendations'])  # scenarios: implemented in Block 7 (tests below)
 def test_unimplemented_stages_exit_zero(stage, fixture_root):
     code, out = lines(stage, fixture_root)
     assert code == 0 and out == [f'[{stage}] not implemented yet']
@@ -170,3 +170,39 @@ def test_ml_stage_never_loads_locked_test_rows(monkeypatch):
     assert result['outcome_threshold_days'] == 11.105428240740741 and result['test_evaluated'] is False
     assert all(m['matches_stored_report'] for m in result['validation_metrics'].values())
     assert round(result['validation_metrics']['forest']['average_precision'], 3) == 0.484
+
+
+# --- --stage scenarios (Block 7 what-if runs) ---------------------------------------------------------------------
+
+def needs_whatif_results():
+    if not (ROOT / 'outputs/reports/final/whatif_baseline.json').exists() or \
+            not (ROOT / 'data/processed/domestic_declarations_cleaned.parquet').exists():
+        pytest.skip('Saved what-if results or local dataset unavailable')
+
+
+@pytest.mark.integration
+def test_scenarios_stage_reproduces_the_saved_what_if_results():
+    needs_whatif_results()
+    code, out = lines('scenarios', ROOT)
+    assert code == 0 and out[-1].endswith(' PASS, 0 FAIL')
+    assert any('baseline.median_days.mean' in line for line in out)
+    assert sum('sweep_50pct.' in line and '.median_days.diff_mean' in line for line in out) == 3
+
+
+@pytest.mark.integration
+def test_scenarios_stage_fails_when_saved_results_differ(monkeypatch):
+    needs_whatif_results()
+    tampered = reproduce.saved_scenarios(ROOT)
+    tampered['baseline']['median_days']['mean'] += 0.01
+    monkeypatch.setitem(reproduce.EXPECTED_FROM, 'scenarios', lambda root: tampered)
+    code, out = lines('scenarios', ROOT)
+    assert code == 1 and out[-1].endswith(' PASS, 1 FAIL') and any('FAIL baseline.median_days.mean' in l for l in out)
+
+
+def test_scenarios_stage_refuses_write_expected_and_reports_missing_results(tmp_path):
+    messages = []
+    assert reproduce.run_stage('scenarios', tmp_path, write_expected=True, out=messages.append) == 2
+    assert 'regenerate them with scripts/run_whatif.py' in messages[0]
+    messages = []
+    assert reproduce.run_stage('scenarios', tmp_path, out=messages.append) == 1
+    assert 'saved results missing' in messages[0]

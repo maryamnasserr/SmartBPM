@@ -54,6 +54,7 @@ MAX_ANSWERED_ATTEMPTS = 2  # attempt 1 (primary) + at most one explicit --retry-
 MAX_DELAY_SECONDS = 3600
 STOP_MARKERS = ('rate limit', 'authentication or access failed')  # GroqAdapter messages for HTTP 429 and 401/403
 ANSWERED = ('valid_stored', 'invalid_output')
+EXIT_PROVIDER_STOP = 4  # --live exit code when Groq answered 429 (rate limit) or 401/403 (authentication)
 PAUSE_FILE = 'LIVE_RUNS_PAUSED'  # while <out-root>/LIVE_RUNS_PAUSED exists, --live refuses before reading the key
 
 
@@ -379,22 +380,42 @@ def failure_reasons(text, package, rag=None, finish_reason=None):
     return reasons
 
 
-EVIDENCE_ID = re.compile(r'EV-[0-9a-f]{20}')
-
-
 def review_flags(text):
-    """Flags for Block 6 human review on VALID answers (not validation rules): pilot v2.1 abstained while quoting the
-    very finding a gap proposal would cite."""
+    """Flags for Block 6 human review on VALID answers (NOT validation rules; validity never changes):
+    - pilot v2.1 abstained while quoting the very finding a gap proposal would cite (smartbpm.eval_review);
+    - pilot v2.2 proposals copied the prompt's example answer (smartbpm.eval_similarity near-duplicate check)."""
+    from smartbpm.eval_review import abstention_flags
+    from smartbpm.eval_similarity import near_duplicate_flags
     try:
         output = json.loads(text)
     except (TypeError, ValueError):
         return []
-    flags = []
-    if isinstance(output, dict) and not output.get('recommendations'):
-        ids = sorted(set(EVIDENCE_ID.findall(str(output.get('abstention_reason', '')))))
-        if ids:
-            flags.append(f'abstention quotes finding ID(s) {ids}: check that no selected finding supports a change')
-    return flags
+    if not isinstance(output, dict):
+        return []
+    if not output.get('recommendations'):
+        return abstention_flags(output.get('abstention_reason', ''))
+    return [flag for rec in output['recommendations'] if isinstance(rec, dict) for flag in near_duplicate_flags(rec)]
+
+
+def status_report(requests, ledger):
+    """State of every request under the current prompt version, from its PRIMARY attempt (no key, nothing sent)."""
+    from smartbpm.recommendation_llm import PROMPT_VERSION
+    rows = []
+    for r in requests:
+        prior = ledger.attempts(r['request_key']) if r['valid'] else []
+        primary = next((a for a in prior if a['role'] == 'primary'), None)
+        state = 'remaining' if primary is None else 'valid' if primary['status'] == 'valid_stored' else 'invalid'
+        rows.append({'selection_id': r['selection_id'], 'arm': r['arm'], 'state': state,
+                     'attempt_number': primary['attempt_number'] if primary else None,
+                     'role': primary['role'] if primary else None,
+                     'retries': [a['status'] for a in prior if a['role'] == 'retry'],
+                     'no_response_attempts': sum(a['role'] == 'no_response' for a in prior),
+                     'request_buildable': r['valid']})
+    count = lambda s: sum(row['state'] == s for row in rows)
+    return {'prompt_version': PROMPT_VERSION, 'requests': rows,
+            'totals': {'requests': len(rows), 'valid': count('valid'), 'invalid': count('invalid'),
+                       'remaining': count('remaining'),
+                       'sent': sum(len(ledger.attempts(r['request_key'])) for r in requests if r['valid'])}}
 
 
 def ledger_status(attempts):
@@ -620,6 +641,9 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
     mode.add_argument('--retrieval-eval', action='store_true', help='legacy offline retrieval metrics')
     mode.add_argument('--import-legacy-runs', action='store_true',
                       help='backfill the ledger from pre-ledger live_* folders under --out-root; sends nothing')
+    mode.add_argument('--status-json', action='store_true',
+                      help='print one JSON object with the state of every request under the current prompt; '
+                           'needs no key and sends nothing')
     parser.add_argument('--max-calls', type=int, help=f'hard cap on live requests (1..{MAX_LIVE_CALLS}); only with --live')
     parser.add_argument('--retry-invalid', action='store_true',
                         help='with --live only: send ONE retry (attempt 2) for requests whose attempt 1 was invalid')
@@ -659,7 +683,7 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
             return 2
         config = load_config()
         if config.provider != 'groq':
-            out('Refusing: GROQ_API_KEY is not set in this environment. Nothing was sent.')
+            out('Refusing: no Groq key found (GROQ_API_KEY environment variable or a secrets file). Nothing was sent.')
             return 2
     else:
         config = groq_config('')  # identical settings; no credential needed to build requests
@@ -673,17 +697,26 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
         export_manifest(ledger, manifest_path, requests)
         out(f'{len(added)} legacy attempt(s) imported; manifest {manifest_path}. Nothing was sent.')
         return 0
+    if args.status_json:
+        out(json.dumps(status_report(requests, ledger if ledger is not None else AttemptLedger(db_path, read_only=True)),
+                       ensure_ascii=False))
+        return 0
     if not args.live:
         print_dry_run(requests, out, ledger if ledger is not None else AttemptLedger(db_path, read_only=True))
         return 0 if all(r['valid'] for r in requests) else 1
     from smartbpm.recommendation_llm import GroqAdapter
     from smartbpm.recommendation_repository import RecommendationRepository
     stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
-    run_live(requests, adapter=adapter if adapter is not None else GroqAdapter(), config=config,
+    records = run_live(requests, adapter=adapter if adapter is not None else GroqAdapter(), config=config,
              repository=repository if repository is not None else RecommendationRepository(args.db),
              max_calls=args.max_calls, out_dir=args.out_root / f'live_{stamp}', out=out,
              ledger=ledger if ledger is not None else AttemptLedger(db_path), retry_invalid=args.retry_invalid,
              delay_seconds=args.delay_seconds, sleep=sleep, manifest_path=manifest_path)
+    if any(rec['status'] == 'not_sent_stopped' for rec in records) or any(
+            rec['status'] == 'provider_error' and any(m in rec.get('error', '').lower() for m in STOP_MARKERS)
+            for rec in records):
+        out('Stopped: Groq refused the run (rate limit or authentication). No further calls were made.')
+        return EXIT_PROVIDER_STOP
     return 0
 
 

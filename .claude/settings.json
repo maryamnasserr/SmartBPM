@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.streamlit/secrets.toml)",
+      "Read(./.env)",
+      "Read(~/.streamlit/secrets.toml)"
+    ]
+  }
+}

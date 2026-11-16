@@ -149,7 +149,7 @@ def test_rag_approval_simulation_comparison_export(package,rag,events,model,tmp_
     rid=repo.recommendations()[0]['recommendation_id']
     with pytest.raises(ValueError,match='currently approved'):
         run_approved_scenario(ROOT,repo,rid,'conservative',100,(1,2))
-    repo.review(rid,'approved','Isolated synthetic workflow approval; feasibility is hypothetical.')
+    repo.review(rid,'approved','Isolated synthetic workflow approval; feasibility is hypothetical.','Test reviewer')
     monkeypatch.setattr('smartbpm.scenario_service.calibrate',lambda *args:(model,profile(events)))
     report,a,b=run_approved_scenario(ROOT,repo,rid,'conservative',100,(1,2))
     assert report['research_trace']['rag']==rag and validate_research_trace(report)

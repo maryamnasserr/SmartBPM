@@ -66,9 +66,11 @@ def test_all_pages_work_with_network_disabled_and_stale_config(monkeypatch,tmp_p
     for page in ['Process Discovery','Performance & Machine Learning','Simulation & Comparison','AI Recommendations']:
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception,page
-    assert any('not yet configured' in item.value for item in app.info)
+    from smartbpm.ui_recommendations import NO_KEY_TEXT
+    assert any(item.value == NO_KEY_TEXT for item in app.info)  # no key: generation off, explained
     assert next(m for m in app.metric if m.label=='Saved proposals').value=='0'
     next(b for b in app.button if b.label=='Load verified evidence').click().run()
     assert not app.exception
-    assert not next(b for b in app.button if b.label=='Generate recommendations').disabled
+    assert next(b for b in app.button if b.label=='Generate recommendations').disabled  # visible, disabled
+    assert any(c.value.startswith('Generate is disabled: no Groq API key found') for c in app.caption)
     assert not any(b.label=='Check provider connection' for b in app.button)

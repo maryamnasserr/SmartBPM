@@ -1,0 +1,1416 @@
+{
+ "disclaimer": "Modelled what-if on recorded histories; not a forecast or proven saving.",
+ "generated_at": "2026-11-15T13:35:54+00:00",
+ "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+ "scope": "full_log",
+ "design": {
+  "seeds": [
+   41001,
+   41002,
+   41003,
+   41004,
+   41005,
+   41006,
+   41007,
+   41008,
+   41009,
+   41010,
+   41011,
+   41012,
+   41013,
+   41014,
+   41015,
+   41016,
+   41017,
+   41018,
+   41019,
+   41020,
+   41021,
+   41022,
+   41023,
+   41024,
+   41025,
+   41026,
+   41027,
+   41028,
+   41029,
+   41030
+  ],
+  "replications": 30,
+  "cases_per_replication": 5000,
+  "sampling": "whole recorded histories, uniform by case, common random numbers across arms",
+  "interval": "Monte Carlo 95% interval of the mean across replications (t-based); differences are paired"
+ },
+ "metric_labels": {
+  "mean_days": "Mean case duration (days)",
+  "median_days": "Median case duration (days)",
+  "p90_days": "P90 case duration (days)",
+  "share_above_threshold": "Share of cases above 11.105 days (fraction)",
+  "mean_repetitions_per_case": "Mean repeated events per case"
+ },
+ "analyst_what_if": "Analyst sensitivity runs, separate from AI recommendations; no approval involved.",
+ "activity": "Declaration SUBMITTED by EMPLOYEE",
+ "baseline_repeat_probability": 0.09704761904761905,
+ "levels": [
+  {
+   "reduction": 0.0,
+   "repeat_probability": 0.09704761904761905,
+   "per_seed": [
+    {
+     "mean_days": 11.636676766203705,
+     "median_days": 7.3247280092592595,
+     "p90_days": 20.333276620370373,
+     "share_above_threshold": 0.296,
+     "mean_repetitions_per_case": 0.1644
+    },
+    {
+     "mean_days": 11.449105826388891,
+     "median_days": 7.30042824074074,
+     "p90_days": 20.14434143518519,
+     "share_above_threshold": 0.2958,
+     "mean_repetitions_per_case": 0.1726
+    },
+    {
+     "mean_days": 11.499031636574072,
+     "median_days": 7.294496527777778,
+     "p90_days": 19.332712962962972,
+     "share_above_threshold": 0.2812,
+     "mean_repetitions_per_case": 0.1846
+    },
+    {
+     "mean_days": 11.564079571759258,
+     "median_days": 7.3440509259259255,
+     "p90_days": 20.24835416666667,
+     "share_above_threshold": 0.2882,
+     "mean_repetitions_per_case": 0.1568
+    },
+    {
+     "mean_days": 11.816512418981482,
+     "median_days": 7.336012731481482,
+     "p90_days": 20.059831018518526,
+     "share_above_threshold": 0.2918,
+     "mean_repetitions_per_case": 0.1634
+    },
+    {
+     "mean_days": 11.560690923611112,
+     "median_days": 7.361753472222222,
+     "p90_days": 20.153365740740742,
+     "share_above_threshold": 0.2958,
+     "mean_repetitions_per_case": 0.1566
+    },
+    {
+     "mean_days": 11.493990157407406,
+     "median_days": 7.3466203703703705,
+     "p90_days": 20.07991898148148,
+     "share_above_threshold": 0.2928,
+     "mean_repetitions_per_case": 0.1742
+    },
+    {
+     "mean_days": 11.542545796296295,
+     "median_days": 7.352627314814814,
+     "p90_days": 20.090179398148155,
+     "share_above_threshold": 0.2986,
+     "mean_repetitions_per_case": 0.1586
+    },
+    {
+     "mean_days": 11.624819076388889,
+     "median_days": 7.362106481481481,
+     "p90_days": 20.19829282407408,
+     "share_above_threshold": 0.2974,
+     "mean_repetitions_per_case": 0.1672
+    },
+    {
+     "mean_days": 11.400120081018517,
+     "median_days": 7.3178935185185185,
+     "p90_days": 20.23425925925926,
+     "share_above_threshold": 0.2958,
+     "mean_repetitions_per_case": 0.1616
+    },
+    {
+     "mean_days": 11.622076662037038,
+     "median_days": 7.3366493055555555,
+     "p90_days": 20.22340856481482,
+     "share_above_threshold": 0.2996,
+     "mean_repetitions_per_case": 0.161
+    },
+    {
+     "mean_days": 11.227827668981483,
+     "median_days": 7.313611111111111,
+     "p90_days": 20.031087962962964,
+     "share_above_threshold": 0.2908,
+     "mean_repetitions_per_case": 0.1566
+    },
+    {
+     "mean_days": 11.292178217592593,
+     "median_days": 7.330983796296296,
+     "p90_days": 19.867378472222253,
+     "share_above_threshold": 0.2964,
+     "mean_repetitions_per_case": 0.1756
+    },
+    {
+     "mean_days": 11.768771738425924,
+     "median_days": 7.871782407407407,
+     "p90_days": 20.320300925925928,
+     "share_above_threshold": 0.3082,
+     "mean_repetitions_per_case": 0.161
+    },
+    {
+     "mean_days": 11.397593740740742,
+     "median_days": 7.298032407407407,
+     "p90_days": 20.1246238425926,
+     "share_above_threshold": 0.2826,
+     "mean_repetitions_per_case": 0.1694
+    },
+    {
+     "mean_days": 11.611528893518518,
+     "median_days": 7.354947916666667,
+     "p90_days": 20.223259259259265,
+     "share_above_threshold": 0.2978,
+     "mean_repetitions_per_case": 0.1734
+    },
+    {
+     "mean_days": 11.32564767824074,
+     "median_days": 7.313831018518519,
+     "p90_days": 20.00617129629631,
+     "share_above_threshold": 0.2904,
+     "mean_repetitions_per_case": 0.169
+    },
+    {
+     "mean_days": 11.720074430555556,
+     "median_days": 7.324918981481481,
+     "p90_days": 20.343047453703708,
+     "share_above_threshold": 0.3074,
+     "mean_repetitions_per_case": 0.173
+    },
+    {
+     "mean_days": 11.548109680555555,
+     "median_days": 7.380648148148148,
+     "p90_days": 19.93998726851852,
+     "share_above_threshold": 0.3004,
+     "mean_repetitions_per_case": 0.1678
+    },
+    {
+     "mean_days": 11.351182041666666,
+     "median_days": 7.320729166666666,
+     "p90_days": 19.945947916666668,
+     "share_above_threshold": 0.2814,
+     "mean_repetitions_per_case": 0.1746
+    },
+    {
+     "mean_days": 11.643697539351852,
+     "median_days": 7.360810185185185,
+     "p90_days": 20.42733680555572,
+     "share_above_threshold": 0.2972,
+     "mean_repetitions_per_case": 0.1606
+    },
+    {
+     "mean_days": 11.658027631944444,
+     "median_days": 7.31296875,
+     "p90_days": 20.785159722222236,
+     "share_above_threshold": 0.2954,
+     "mean_repetitions_per_case": 0.1762
+    },
+    {
+     "mean_days": 11.40998126388889,
+     "median_days": 7.324467592592592,
+     "p90_days": 20.24889583333334,
+     "share_above_threshold": 0.2912,
+     "mean_repetitions_per_case": 0.1734
+    },
+    {
+     "mean_days": 11.902596335648148,
+     "median_days": 7.35083912037037,
+     "p90_days": 20.87877314814815,
+     "share_above_threshold": 0.294,
+     "mean_repetitions_per_case": 0.1678
+    },
+    {
+     "mean_days": 11.166427726851854,
+     "median_days": 7.297337962962963,
+     "p90_days": 19.105097222222224,
+     "share_above_threshold": 0.281,
+     "mean_repetitions_per_case": 0.1576
+    },
+    {
+     "mean_days": 11.348943907407408,
+     "median_days": 7.321469907407407,
+     "p90_days": 19.240659722222222,
+     "share_above_threshold": 0.2946,
+     "mean_repetitions_per_case": 0.1622
+    },
+    {
+     "mean_days": 11.284132060185186,
+     "median_days": 7.32662037037037,
+     "p90_days": 20.044740740740743,
+     "share_above_threshold": 0.2936,
+     "mean_repetitions_per_case": 0.1732
+    },
+    {
+     "mean_days": 11.311828175925926,
+     "median_days": 7.367037037037036,
+     "p90_days": 20.080707175925927,
+     "share_above_threshold": 0.2986,
+     "mean_repetitions_per_case": 0.1694
+    },
+    {
+     "mean_days": 11.675709967592592,
+     "median_days": 7.3363657407407405,
+     "p90_days": 20.15725578703705,
+     "share_above_threshold": 0.2988,
+     "mean_repetitions_per_case": 0.153
+    },
+    {
+     "mean_days": 11.011416849537037,
+     "median_days": 7.309247685185186,
+     "p90_days": 19.313761574074075,
+     "share_above_threshold": 0.2762,
+     "mean_repetitions_per_case": 0.1674
+    }
+   ],
+   "summary": {
+    "mean_days": {
+     "mean": 11.49551081550926,
+     "replication_sd": 0.20241289616101615,
+     "mc_mean_ci95": [
+      11.419928597923755,
+      11.571093033094764
+     ],
+     "replication_range": [
+      11.011416849537037,
+      11.902596335648148
+     ]
+    },
+    "median_days": {
+     "mean": 7.349800540123457,
+     "replication_sd": 0.10115390567947287,
+     "mc_mean_ci95": [
+      7.312029050985692,
+      7.387572029261222
+     ],
+     "replication_range": [
+      7.294496527777778,
+      7.871782407407407
+     ]
+    },
+    "p90_days": {
+     "mean": 20.072737770061735,
+     "replication_sd": 0.3935484787485171,
+     "mc_mean_ci95": [
+      19.925784352985225,
+      20.219691187138245
+     ],
+     "replication_range": [
+      19.105097222222224,
+      20.87877314814815
+     ]
+    },
+    "share_above_threshold": {
+     "mean": 0.2936333333333333,
+     "replication_sd": 0.007386863145235379,
+     "mc_mean_ci95": [
+      0.29087503330351017,
+      0.29639163336315644
+     ],
+     "replication_range": [
+      0.2762,
+      0.3082
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": 0.16673999999999994,
+     "replication_sd": 0.0075219494905197975,
+     "mc_mean_ci95": [
+      0.16393125789985538,
+      0.1695487421001445
+     ],
+     "replication_range": [
+      0.153,
+      0.1846
+     ]
+    }
+   },
+   "difference": {
+    "mean_days": {
+     "mean": 0.0,
+     "replication_sd": 0.0,
+     "mc_mean_ci95": [
+      0.0,
+      0.0
+     ],
+     "replication_range": [
+      0.0,
+      0.0
+     ]
+    },
+    "median_days": {
+     "mean": 0.0,
+     "replication_sd": 0.0,
+     "mc_mean_ci95": [
+      0.0,
+      0.0
+     ],
+     "replication_range": [
+      0.0,
+      0.0
+     ]
+    },
+    "p90_days": {
+     "mean": 0.0,
+     "replication_sd": 0.0,
+     "mc_mean_ci95": [
+      0.0,
+      0.0
+     ],
+     "replication_range": [
+      0.0,
+      0.0
+     ]
+    },
+    "share_above_threshold": {
+     "mean": 0.0,
+     "replication_sd": 0.0,
+     "mc_mean_ci95": [
+      0.0,
+      0.0
+     ],
+     "replication_range": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": 0.0,
+     "replication_sd": 0.0,
+     "mc_mean_ci95": [
+      0.0,
+      0.0
+     ],
+     "replication_range": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "reduction": 0.25,
+   "repeat_probability": 0.07278571428571429,
+   "per_seed": [
+    {
+     "mean_days": 11.25820263888889,
+     "median_days": 7.302795138888889,
+     "p90_days": 20.05256018518519,
+     "share_above_threshold": 0.289,
+     "mean_repetitions_per_case": 0.1208
+    },
+    {
+     "mean_days": 11.097337939814814,
+     "median_days": 7.278269675925927,
+     "p90_days": 19.244719907407408,
+     "share_above_threshold": 0.2858,
+     "mean_repetitions_per_case": 0.1298
+    },
+    {
+     "mean_days": 11.260952069444444,
+     "median_days": 7.274114583333334,
+     "p90_days": 19.108934027777785,
+     "share_above_threshold": 0.2734,
+     "mean_repetitions_per_case": 0.1488
+    },
+    {
+     "mean_days": 11.319923895833332,
+     "median_days": 7.316030092592593,
+     "p90_days": 20.032939814814814,
+     "share_above_threshold": 0.2798,
+     "mean_repetitions_per_case": 0.12
+    },
+    {
+     "mean_days": 11.420358006944443,
+     "median_days": 7.302766203703704,
+     "p90_days": 19.184714120370373,
+     "share_above_threshold": 0.284,
+     "mean_repetitions_per_case": 0.1202
+    },
+    {
+     "mean_days": 11.415264597222222,
+     "median_days": 7.337291666666666,
+     "p90_days": 20.003032407407407,
+     "share_above_threshold": 0.287,
+     "mean_repetitions_per_case": 0.1222
+    },
+    {
+     "mean_days": 11.13773117824074,
+     "median_days": 7.324641203703704,
+     "p90_days": 19.192141203703702,
+     "share_above_threshold": 0.2824,
+     "mean_repetitions_per_case": 0.1338
+    },
+    {
+     "mean_days": 11.285108539351851,
+     "median_days": 7.333935185185185,
+     "p90_days": 19.779571759259323,
+     "share_above_threshold": 0.291,
+     "mean_repetitions_per_case": 0.1198
+    },
+    {
+     "mean_days": 11.254864659722221,
+     "median_days": 7.332395833333333,
+     "p90_days": 19.839189814814844,
+     "share_above_threshold": 0.2888,
+     "mean_repetitions_per_case": 0.1274
+    },
+    {
+     "mean_days": 11.082764546296296,
+     "median_days": 7.298802083333333,
+     "p90_days": 19.907643518518523,
+     "share_above_threshold": 0.2886,
+     "mean_repetitions_per_case": 0.1236
+    },
+    {
+     "mean_days": 11.356866710648147,
+     "median_days": 7.3100405092592595,
+     "p90_days": 19.366430555555564,
+     "share_above_threshold": 0.2934,
+     "mean_repetitions_per_case": 0.1154
+    },
+    {
+     "mean_days": 10.957628539351852,
+     "median_days": 7.295335648148148,
+     "p90_days": 19.24928703703704,
+     "share_above_threshold": 0.2822,
+     "mean_repetitions_per_case": 0.1204
+    },
+    {
+     "mean_days": 11.01904073611111,
+     "median_days": 7.299849537037037,
+     "p90_days": 18.785082175925947,
+     "share_above_threshold": 0.2864,
+     "mean_repetitions_per_case": 0.1362
+    },
+    {
+     "mean_days": 11.581382106481481,
+     "median_days": 7.365665509259259,
+     "p90_days": 20.080707175925927,
+     "share_above_threshold": 0.3012,
+     "mean_repetitions_per_case": 0.1276
+    },
+    {
+     "mean_days": 11.01681020138889,
+     "median_days": 7.272934027777778,
+     "p90_days": 19.32435763888889,
+     "share_above_threshold": 0.273,
+     "mean_repetitions_per_case": 0.126
+    },
+    {
+     "mean_days": 11.221498372685184,
+     "median_days": 7.323101851851852,
+     "p90_days": 19.954571759259274,
+     "share_above_threshold": 0.2904,
+     "mean_repetitions_per_case": 0.128
+    },
+    {
+     "mean_days": 10.944215523148147,
+     "median_days": 7.288298611111111,
+     "p90_days": 18.749920138888918,
+     "share_above_threshold": 0.2798,
+     "mean_repetitions_per_case": 0.1282
+    },
+    {
+     "mean_days": 11.092824715277777,
+     "median_days": 7.29949074074074,
+     "p90_days": 19.950677083333332,
+     "share_above_threshold": 0.296,
+     "mean_repetitions_per_case": 0.1334
+    },
+    {
+     "mean_days": 11.271250594907407,
+     "median_days": 7.337517361111111,
+     "p90_days": 19.03967592592595,
+     "share_above_threshold": 0.2934,
+     "mean_repetitions_per_case": 0.1272
+    },
+    {
+     "mean_days": 10.967504523148149,
+     "median_days": 7.288055555555555,
+     "p90_days": 18.265539351851853,
+     "share_above_threshold": 0.271,
+     "mean_repetitions_per_case": 0.1278
+    },
+    {
+     "mean_days": 11.43474698148148,
+     "median_days": 7.33927662037037,
+     "p90_days": 20.199166666666667,
+     "share_above_threshold": 0.2912,
+     "mean_repetitions_per_case": 0.1236
+    },
+    {
+     "mean_days": 11.20442719212963,
+     "median_days": 7.2849305555555555,
+     "p90_days": 20.054001157407406,
+     "share_above_threshold": 0.2862,
+     "mean_repetitions_per_case": 0.122
+    },
+    {
+     "mean_days": 11.200457439814816,
+     "median_days": 7.300578703703704,
+     "p90_days": 20.09136689814816,
+     "share_above_threshold": 0.2832,
+     "mean_repetitions_per_case": 0.131
+    },
+    {
+     "mean_days": 11.64080163425926,
+     "median_days": 7.3221643518518515,
+     "p90_days": 20.212502314814817,
+     "share_above_threshold": 0.2868,
+     "mean_repetitions_per_case": 0.1298
+    },
+    {
+     "mean_days": 10.891216851851851,
+     "median_days": 7.273200231481482,
+     "p90_days": 18.758715277777778,
+     "share_above_threshold": 0.2738,
+     "mean_repetitions_per_case": 0.1122
+    },
+    {
+     "mean_days": 11.00682612037037,
+     "median_days": 7.28125,
+     "p90_days": 18.331111111111113,
+     "share_above_threshold": 0.2842,
+     "mean_repetitions_per_case": 0.1194
+    },
+    {
+     "mean_days": 11.077411006944446,
+     "median_days": 7.301591435185185,
+     "p90_days": 19.325731481481487,
+     "share_above_threshold": 0.2872,
+     "mean_repetitions_per_case": 0.1394
+    },
+    {
+     "mean_days": 10.997617574074074,
+     "median_days": 7.336035879629629,
+     "p90_days": 19.005018518518526,
+     "share_above_threshold": 0.2902,
+     "mean_repetitions_per_case": 0.1268
+    },
+    {
+     "mean_days": 11.376893375,
+     "median_days": 7.29949074074074,
+     "p90_days": 19.195175925925934,
+     "share_above_threshold": 0.2904,
+     "mean_repetitions_per_case": 0.1126
+    },
+    {
+     "mean_days": 10.923099039351852,
+     "median_days": 7.29535300925926,
+     "p90_days": 19.036961805555567,
+     "share_above_threshold": 0.272,
+     "mean_repetitions_per_case": 0.1296
+    }
+   ],
+   "summary": {
+    "mean_days": {
+     "mean": 11.190500910339505,
+     "replication_sd": 0.19737495513835668,
+     "mc_mean_ci95": [
+      11.116799890848489,
+      11.264201929830522
+     ],
+     "replication_range": [
+      10.891216851851851,
+      11.64080163425926
+     ]
+    },
+    "median_days": {
+     "mean": 7.307173418209876,
+     "replication_sd": 0.023572078350017192,
+     "mc_mean_ci95": [
+      7.298371459497837,
+      7.315975376921916
+     ],
+     "replication_range": [
+      7.272934027777778,
+      7.365665509259259
+     ]
+    },
+    "p90_days": {
+     "mean": 19.444048225308652,
+     "replication_sd": 0.5675050743260057,
+     "mc_mean_ci95": [
+      19.23213834791396,
+      19.655958102703345
+     ],
+     "replication_range": [
+      18.265539351851853,
+      20.212502314814817
+     ]
+    },
+    "share_above_threshold": {
+     "mean": 0.28539333333333333,
+     "replication_sd": 0.007385443900619338,
+     "mc_mean_ci95": [
+      0.2826355632581594,
+      0.28815110340850725
+     ],
+     "replication_range": [
+      0.271,
+      0.3012
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": 0.12610000000000002,
+     "replication_sd": 0.007742894406686908,
+     "mc_mean_ci95": [
+      0.12320875571227316,
+      0.12899124428772688
+     ],
+     "replication_range": [
+      0.1122,
+      0.1488
+     ]
+    }
+   },
+   "difference": {
+    "mean_days": {
+     "mean": -0.30500990516975346,
+     "replication_sd": 0.10295167754800102,
+     "mc_mean_ci95": [
+      -0.34345269335571815,
+      -0.26656711698378877
+     ],
+     "replication_range": [
+      -0.6272497152777792,
+      -0.0883178101851847
+     ]
+    },
+    "median_days": {
+     "mean": -0.04262712191358018,
+     "replication_sd": 0.0877817385876698,
+     "mc_mean_ci95": [
+      -0.0754053617975114,
+      -0.009848882029648967
+     ],
+     "replication_range": [
+      -0.5061168981481483,
+      -0.013894675925926414
+     ]
+    },
+    "p90_days": {
+     "mean": -0.6286895447530887,
+     "replication_sd": 0.388106985845961,
+     "mc_mean_ci95": [
+      -0.7736110749866596,
+      -0.4837680145195178
+     ],
+     "replication_range": [
+      -1.6804085648148153,
+      -0.15033333333333587
+     ]
+    },
+    "share_above_threshold": {
+     "mean": -0.00824,
+     "replication_sd": 0.0016344565689739425,
+     "mc_mean_ci95": [
+      -0.00885031611311946,
+      -0.007629683886880542
+     ],
+     "replication_range": [
+      -0.011400000000000021,
+      -0.0041999999999999815
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": -0.040639999999999996,
+     "replication_sd": 0.004429805008552081,
+     "mc_mean_ci95": [
+      -0.042294116374835114,
+      -0.03898588362516488
+     ],
+     "replication_range": [
+      -0.0542,
+      -0.03340000000000001
+     ]
+    }
+   }
+  },
+  {
+   "reduction": 0.5,
+   "repeat_probability": 0.048523809523809525,
+   "per_seed": [
+    {
+     "mean_days": 11.101963405092594,
+     "median_days": 7.286608796296296,
+     "p90_days": 19.263711805555563,
+     "share_above_threshold": 0.2806,
+     "mean_repetitions_per_case": 0.0806
+    },
+    {
+     "mean_days": 10.87317446064815,
+     "median_days": 7.252436342592592,
+     "p90_days": 18.32950925925926,
+     "share_above_threshold": 0.2754,
+     "mean_repetitions_per_case": 0.0836
+    },
+    {
+     "mean_days": 10.998297828703702,
+     "median_days": 7.241487268518519,
+     "p90_days": 18.26489351851852,
+     "share_above_threshold": 0.2636,
+     "mean_repetitions_per_case": 0.0998
+    },
+    {
+     "mean_days": 10.959141458333333,
+     "median_days": 7.289618055555556,
+     "p90_days": 19.03611226851853,
+     "share_above_threshold": 0.2684,
+     "mean_repetitions_per_case": 0.081
+    },
+    {
+     "mean_days": 11.219662541666667,
+     "median_days": 7.278159722222222,
+     "p90_days": 18.859596064814816,
+     "share_above_threshold": 0.2772,
+     "mean_repetitions_per_case": 0.08
+    },
+    {
+     "mean_days": 11.192591590277777,
+     "median_days": 7.310949074074074,
+     "p90_days": 19.158917824074077,
+     "share_above_threshold": 0.2792,
+     "mean_repetitions_per_case": 0.084
+    },
+    {
+     "mean_days": 10.806960016203703,
+     "median_days": 7.297152777777778,
+     "p90_days": 18.34696759259259,
+     "share_above_threshold": 0.275,
+     "mean_repetitions_per_case": 0.0892
+    },
+    {
+     "mean_days": 11.039528206018518,
+     "median_days": 7.32162037037037,
+     "p90_days": 19.136833333333342,
+     "share_above_threshold": 0.285,
+     "mean_repetitions_per_case": 0.0848
+    },
+    {
+     "mean_days": 10.831435793981482,
+     "median_days": 7.2973032407407405,
+     "p90_days": 18.280228009259275,
+     "share_above_threshold": 0.2772,
+     "mean_repetitions_per_case": 0.0806
+    },
+    {
+     "mean_days": 10.725117300925927,
+     "median_days": 7.2748379629629625,
+     "p90_days": 18.834354166666675,
+     "share_above_threshold": 0.2782,
+     "mean_repetitions_per_case": 0.0846
+    },
+    {
+     "mean_days": 11.118169303240741,
+     "median_days": 7.2822453703703705,
+     "p90_days": 19.058013888888894,
+     "share_above_threshold": 0.2864,
+     "mean_repetitions_per_case": 0.0878
+    },
+    {
+     "mean_days": 10.678170048611111,
+     "median_days": 7.2634895833333335,
+     "p90_days": 19.009798611111115,
+     "share_above_threshold": 0.2742,
+     "mean_repetitions_per_case": 0.0754
+    },
+    {
+     "mean_days": 10.83012929861111,
+     "median_days": 7.275138888888889,
+     "p90_days": 18.179851851851865,
+     "share_above_threshold": 0.2776,
+     "mean_repetitions_per_case": 0.0924
+    },
+    {
+     "mean_days": 11.247535465277778,
+     "median_days": 7.336157407407407,
+     "p90_days": 19.279800925925933,
+     "share_above_threshold": 0.2918,
+     "mean_repetitions_per_case": 0.0842
+    },
+    {
+     "mean_days": 10.695392185185186,
+     "median_days": 7.243605324074074,
+     "p90_days": 18.910428240740742,
+     "share_above_threshold": 0.2636,
+     "mean_repetitions_per_case": 0.082
+    },
+    {
+     "mean_days": 10.888701402777777,
+     "median_days": 7.284797453703703,
+     "p90_days": 19.068894675925936,
+     "share_above_threshold": 0.2808,
+     "mean_repetitions_per_case": 0.0864
+    },
+    {
+     "mean_days": 10.660589291666666,
+     "median_days": 7.259646990740741,
+     "p90_days": 17.924023148148173,
+     "share_above_threshold": 0.2696,
+     "mean_repetitions_per_case": 0.084
+    },
+    {
+     "mean_days": 10.852219340277777,
+     "median_days": 7.283310185185185,
+     "p90_days": 19.177843750000005,
+     "share_above_threshold": 0.2894,
+     "mean_repetitions_per_case": 0.0874
+    },
+    {
+     "mean_days": 10.753796993055555,
+     "median_days": 7.302783564814815,
+     "p90_days": 18.08134259259259,
+     "share_above_threshold": 0.2818,
+     "mean_repetitions_per_case": 0.0824
+    },
+    {
+     "mean_days": 10.75867464351852,
+     "median_days": 7.270324074074074,
+     "p90_days": 18.010949074074073,
+     "share_above_threshold": 0.2642,
+     "mean_repetitions_per_case": 0.0882
+    },
+    {
+     "mean_days": 11.10057705787037,
+     "median_days": 7.313165509259259,
+     "p90_days": 19.955590277777794,
+     "share_above_threshold": 0.2828,
+     "mean_repetitions_per_case": 0.0858
+    },
+    {
+     "mean_days": 10.906448967592592,
+     "median_days": 7.2628356481481475,
+     "p90_days": 19.129395833333337,
+     "share_above_threshold": 0.2764,
+     "mean_repetitions_per_case": 0.0866
+    },
+    {
+     "mean_days": 10.976111877314816,
+     "median_days": 7.2869675925925925,
+     "p90_days": 19.196006944444456,
+     "share_above_threshold": 0.2752,
+     "mean_repetitions_per_case": 0.0834
+    },
+    {
+     "mean_days": 11.32859068287037,
+     "median_days": 7.2873726851851846,
+     "p90_days": 19.956186342592606,
+     "share_above_threshold": 0.2782,
+     "mean_repetitions_per_case": 0.0874
+    },
+    {
+     "mean_days": 10.603452305555557,
+     "median_days": 7.238946759259259,
+     "p90_days": 18.08528240740741,
+     "share_above_threshold": 0.2628,
+     "mean_repetitions_per_case": 0.0756
+    },
+    {
+     "mean_days": 10.725899604166667,
+     "median_days": 7.254861111111111,
+     "p90_days": 18.05376967592594,
+     "share_above_threshold": 0.2752,
+     "mean_repetitions_per_case": 0.0744
+    },
+    {
+     "mean_days": 10.698763840277778,
+     "median_days": 7.26056712962963,
+     "p90_days": 18.275787037037055,
+     "share_above_threshold": 0.2752,
+     "mean_repetitions_per_case": 0.0878
+    },
+    {
+     "mean_days": 10.701950324074074,
+     "median_days": 7.317957175925926,
+     "p90_days": 18.331038194444446,
+     "share_above_threshold": 0.2842,
+     "mean_repetitions_per_case": 0.0812
+    },
+    {
+     "mean_days": 11.160257888888887,
+     "median_days": 7.2822453703703705,
+     "p90_days": 18.8567638888889,
+     "share_above_threshold": 0.2866,
+     "mean_repetitions_per_case": 0.0796
+    },
+    {
+     "mean_days": 10.467501261574073,
+     "median_days": 7.261927083333333,
+     "p90_days": 18.135568287037046,
+     "share_above_threshold": 0.2612,
+     "mean_repetitions_per_case": 0.0734
+    }
+   ],
+   "summary": {
+    "mean_days": {
+     "mean": 10.896693479475308,
+     "replication_sd": 0.21603564733967406,
+     "mc_mean_ci95": [
+      10.816024443000165,
+      10.977362515950452
+     ],
+     "replication_range": [
+      10.467501261574073,
+      11.32859068287037
+     ]
+    },
+    "median_days": {
+     "mean": 7.280617283950617,
+     "replication_sd": 0.024555899703689633,
+     "mc_mean_ci95": [
+      7.271447960307643,
+      7.289786607593591
+     ],
+     "replication_range": [
+      7.238946759259259,
+      7.336157407407407
+     ]
+    },
+    "p90_days": {
+     "mean": 18.739581983024696,
+     "replication_sd": 0.5630889238187854,
+     "mc_mean_ci95": [
+      18.52932112333025,
+      18.949842842719143
+     ],
+     "replication_range": [
+      17.924023148148173,
+      19.956186342592606
+     ]
+    },
+    "share_above_threshold": {
+     "mean": 0.2765666666666667,
+     "replication_sd": 0.008058421738748862,
+     "mc_mean_ci95": [
+      0.273557602536833,
+      0.2795757307965004
+     ],
+     "replication_range": [
+      0.2612,
+      0.2918
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": 0.08378666666666668,
+     "replication_sd": 0.005457530914082019,
+     "mc_mean_ci95": [
+      0.0817487911318014,
+      0.08582454220153195
+     ],
+     "replication_range": [
+      0.0734,
+      0.0998
+     ]
+    }
+   },
+   "difference": {
+    "mean_days": {
+     "mean": -0.5988173360339507,
+     "replication_sd": 0.11322672585240809,
+     "mc_mean_ci95": [
+      -0.6410968903122669,
+      -0.5565377817556345
+     ],
+     "replication_range": [
+      -0.8678550902777786,
+      -0.3680993333333351
+     ]
+    },
+    "median_days": {
+     "mean": -0.06918325617283952,
+     "replication_sd": 0.08866289796340523,
+     "mc_mean_ci95": [
+      -0.10229052637513228,
+      -0.03607598597054675
+     ],
+     "replication_range": [
+      -0.5356249999999996,
+      -0.031006944444444073
+     ]
+    },
+    "p90_days": {
+     "mean": -1.3331557870370403,
+     "replication_sd": 0.38868257802519185,
+     "mc_mean_ci95": [
+      -1.478292246922606,
+      -1.1880193271514745
+     ],
+     "replication_range": [
+      -2.0821481481481356,
+      -0.47174652777792403
+     ]
+    },
+    "share_above_threshold": {
+     "mean": -0.017066666666666667,
+     "replication_sd": 0.0022537835366079574,
+     "mc_mean_ci95": [
+      -0.017908243270160454,
+      -0.01622509006317288
+     ],
+     "replication_range": [
+      -0.020799999999999985,
+      -0.012199999999999989
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": -0.08295333333333331,
+     "replication_sd": 0.005799330123820981,
+     "mc_mean_ci95": [
+      -0.08511883879065418,
+      -0.08078782787601244
+     ],
+     "replication_range": [
+      -0.09399999999999999,
+      -0.07259999999999998
+     ]
+    }
+   }
+  },
+  {
+   "reduction": 1.0,
+   "repeat_probability": 0.0,
+   "per_seed": [
+    {
+     "mean_days": 10.435072793981481,
+     "median_days": 7.241487268518519,
+     "p90_days": 18.020101851851866,
+     "share_above_threshold": 0.264,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.253986395833333,
+     "median_days": 7.191765046296297,
+     "p90_days": 17.283792824074077,
+     "share_above_threshold": 0.2562,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.117664201388889,
+     "median_days": 7.173229166666667,
+     "p90_days": 17.048479166666667,
+     "share_above_threshold": 0.2454,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.297224437499999,
+     "median_days": 7.243107638888889,
+     "p90_days": 17.393822916666686,
+     "share_above_threshold": 0.2508,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.19126801388889,
+     "median_days": 7.218616898148149,
+     "p90_days": 17.18737847222223,
+     "share_above_threshold": 0.2566,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.421682349537036,
+     "median_days": 7.257106481481482,
+     "p90_days": 17.33485763888889,
+     "share_above_threshold": 0.26,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 9.940330027777778,
+     "median_days": 7.229230324074074,
+     "p90_days": 17.232328703703708,
+     "share_above_threshold": 0.2528,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.307475601851852,
+     "median_days": 7.268952546296296,
+     "p90_days": 17.3449525462963,
+     "share_above_threshold": 0.265,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.198442791666666,
+     "median_days": 7.234346064814815,
+     "p90_days": 17.31958912037037,
+     "share_above_threshold": 0.2616,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.215831493055555,
+     "median_days": 7.223501157407408,
+     "p90_days": 17.894896990740744,
+     "share_above_threshold": 0.2626,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.540563729166665,
+     "median_days": 7.233402777777778,
+     "p90_days": 17.91783564814815,
+     "share_above_threshold": 0.2722,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.137519523148148,
+     "median_days": 7.224699074074074,
+     "p90_days": 17.796064814814816,
+     "share_above_threshold": 0.26,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.184404340277778,
+     "median_days": 7.195920138888889,
+     "p90_days": 17.240315972222227,
+     "share_above_threshold": 0.2602,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.583848719907406,
+     "median_days": 7.282511574074074,
+     "p90_days": 18.117600694444462,
+     "share_above_threshold": 0.2744,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.064438090277777,
+     "median_days": 7.175532407407408,
+     "p90_days": 17.30823032407408,
+     "share_above_threshold": 0.2472,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.31357295601852,
+     "median_days": 7.2327256944444445,
+     "p90_days": 17.894896990740744,
+     "share_above_threshold": 0.2642,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.006976347222222,
+     "median_days": 7.217280092592593,
+     "p90_days": 17.117569444444445,
+     "share_above_threshold": 0.2528,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.186589652777778,
+     "median_days": 7.216961805555556,
+     "p90_days": 17.4095659722223,
+     "share_above_threshold": 0.2668,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.260810979166667,
+     "median_days": 7.246018518518518,
+     "p90_days": 17.289475694444448,
+     "share_above_threshold": 0.2642,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.09515328935185,
+     "median_days": 7.19009837962963,
+     "p90_days": 16.787976851851866,
+     "share_above_threshold": 0.2424,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.479091344907408,
+     "median_days": 7.272349537037037,
+     "p90_days": 18.012680555555562,
+     "share_above_threshold": 0.2678,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.315288733796296,
+     "median_days": 7.212071759259259,
+     "p90_days": 17.370063657407414,
+     "share_above_threshold": 0.257,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.407303520833334,
+     "median_days": 7.228101851851852,
+     "p90_days": 17.983391203703704,
+     "share_above_threshold": 0.2608,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.57644705324074,
+     "median_days": 7.232037037037037,
+     "p90_days": 18.02829861111111,
+     "share_above_threshold": 0.258,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 9.983292486111111,
+     "median_days": 7.1718113425925925,
+     "p90_days": 17.110836805555557,
+     "share_above_threshold": 0.2466,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.328632500000001,
+     "median_days": 7.202795138888889,
+     "p90_days": 17.210565972222227,
+     "share_above_threshold": 0.259,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 9.854321453703704,
+     "median_days": 7.192592592592592,
+     "p90_days": 17.209905092592596,
+     "share_above_threshold": 0.2574,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.032118518518518,
+     "median_days": 7.276984953703703,
+     "p90_days": 17.283217592592592,
+     "share_above_threshold": 0.2658,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.434234041666667,
+     "median_days": 7.2434375,
+     "p90_days": 17.28225925925926,
+     "share_above_threshold": 0.2704,
+     "mean_repetitions_per_case": 0.0
+    },
+    {
+     "mean_days": 10.061969627314815,
+     "median_days": 7.223894675925926,
+     "p90_days": 17.29045949074074,
+     "share_above_threshold": 0.2472,
+     "mean_repetitions_per_case": 0.0
+    }
+   ],
+   "summary": {
+    "mean_days": {
+     "mean": 10.240851833796297,
+     "replication_sd": 0.1916031520956043,
+     "mc_mean_ci95": [
+      10.169306040981603,
+      10.312397626610991
+     ],
+     "replication_range": [
+      9.854321453703704,
+      10.583848719907406
+     ]
+    },
+    "median_days": {
+     "mean": 7.225085648148149,
+     "replication_sd": 0.02988143765374326,
+     "mc_mean_ci95": [
+      7.213927735953087,
+      7.236243560343212
+     ],
+     "replication_range": [
+      7.1718113425925925,
+      7.282511574074074
+     ]
+    },
+    "p90_days": {
+     "mean": 17.457380362654327,
+     "replication_sd": 0.3594450457251609,
+     "mc_mean_ci95": [
+      17.323161376753255,
+      17.5915993485554
+     ],
+     "replication_range": [
+      16.787976851851866,
+      18.117600694444462
+     ]
+    },
+    "share_above_threshold": {
+     "mean": 0.25898,
+     "replication_sd": 0.008148170939245953,
+     "mc_mean_ci95": [
+      0.25593742296793154,
+      0.26202257703206844
+     ],
+     "replication_range": [
+      0.2424,
+      0.2744
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": 0.0,
+     "replication_sd": 0.0,
+     "mc_mean_ci95": [
+      0.0,
+      0.0
+     ],
+     "replication_range": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "difference": {
+    "mean_days": {
+     "mean": -1.2546589817129634,
+     "replication_sd": 0.15985030769621425,
+     "mc_mean_ci95": [
+      -1.3143480675694004,
+      -1.1949698958565265
+     ],
+     "replication_range": [
+      -1.6252444050925927,
+      -0.9494472222222221
+     ]
+    },
+    "median_days": {
+     "mean": -0.12471489197530851,
+     "replication_sd": 0.089281352167453,
+     "mc_mean_ci95": [
+      -0.15805309677269655,
+      -0.09137668717792047
+     ],
+     "replication_range": [
+      -0.589270833333333,
+      -0.08324074074074073
+     ]
+    },
+    "p90_days": {
+     "mean": -2.615357407407411,
+     "replication_sd": 0.35875487610797435,
+     "mc_mean_ci95": [
+      -2.7493186797380202,
+      -2.4813961350768015
+     ],
+     "replication_range": [
+      -3.415096064814822,
+      -1.9942604166666662
+     ]
+    },
+    "share_above_threshold": {
+     "mean": -0.03465333333333333,
+     "replication_sd": 0.0034843228534575275,
+     "mc_mean_ci95": [
+      -0.03595440086926086,
+      -0.03335226579740579
+     ],
+     "replication_range": [
+      -0.040600000000000025,
+      -0.02739999999999998
+     ]
+    },
+    "mean_repetitions_per_case": {
+     "mean": -0.16673999999999994,
+     "replication_sd": 0.0075219494905197975,
+     "mc_mean_ci95": [
+      -0.1695487421001445,
+      -0.16393125789985538
+     ],
+     "replication_range": [
+      -0.1846,
+      -0.153
+     ]
+    }
+   }
+  }
+ ]
+}

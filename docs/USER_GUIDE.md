@@ -9,11 +9,50 @@ This guide walks through every page of the app: **5 sidebar pages with 12 sectio
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
 ```
 
-Open **http://localhost:8501**. Stop the app with `Ctrl+C`. To start it hidden with a health check, run
+Open **http://localhost:8501**. Stop the app with `Ctrl+C`.
+
+**Start both instances** (production on 8501, evaluation review on 8502), each in its own PowerShell window:
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
+$env:SMARTBPM_RECOMMENDATION_DB = 'outputs\eval\eval_recommendations.sqlite3'; .\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
+```
+Stop each with `Ctrl+C` in its window. To start it hidden with a health check, run
 `.\scripts\start_localhost.ps1`. If 8501 is busy it uses the next free port and prints it.
 
-The AI generation step needs `GROQ_API_KEY` in the same terminal before starting:
-`$env:GROQ_API_KEY = Read-Host -MaskInput` (PowerShell 7). Everything else works without a key.
+The AI generation step needs a Groq key (see *Groq key setup* below). Everything else works without a key: evidence,
+review of saved proposals and all simulations.
+
+### Groq key setup
+
+The app looks for the key in this order and uses the first one it finds:
+1. the `GROQ_API_KEY` environment variable of the terminal that starts the app;
+2. your **user** secrets file `%USERPROFILE%\.streamlit\secrets.toml` (recommended);
+3. the project file `.streamlit\secrets.toml` (git-ignored).
+
+**Create the user secrets file** (once). In Windows PowerShell 5.1 the key is typed hidden and written straight to the
+file, never shown:
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.streamlit" | Out-Null
+$s = Read-Host "Groq API key" -AsSecureString
+$b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+[IO.File]::WriteAllText("$env:USERPROFILE\.streamlit\secrets.toml", "GROQ_API_KEY = `"$([Runtime.InteropServices.Marshal]::PtrToStringBSTR($b))`"`n")
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b); Remove-Variable s, b
+```
+The file holds one line, `GROQ_API_KEY = "gsk_..."`; a file saved with a byte-order mark (BOM) is also read.
+Then start (or restart) the app normally. **AI Recommendations** shows *Groq key: loaded from user secrets file*.
+It never shows the key itself.
+
+**Rotate the key:** create a new key on console.groq.com, run the commands above again (they overwrite the file),
+restart the app, then revoke the old key on console.groq.com.
+
+**Remove the key:** `Remove-Item "$env:USERPROFILE\.streamlit\secrets.toml"` and restart the app. The page then says
+*Live generation is off: no Groq API key found*, and Generate is disabled with that reason.
+
+**What a stored key does not do:**
+- It never starts evaluation runs by itself. `scripts/evaluate_rag.py` still needs `--live`, a call cap and no
+  `outputs\eval\LIVE_RUNS_PAUSED`.
+- It is never written to logs, outputs, git or the page. `.streamlit\secrets.toml` and `.env` are git-ignored, and
+  `.claude\settings.json` denies Claude reading them.
 
 ## Shared controls (sidebar)
 
@@ -127,15 +166,45 @@ The AI generation step needs `GROQ_API_KEY` in the same terminal before starting
    retrieved sources.
 4. **Generate.** Click **Generate recommendations**; this needs a key. Unchanged inputs reuse the saved result with
    no new request.
-5. **Review.** In the proposal's expander, choose a **Review decision**, write notes, tick *I reviewed the evidence…*
-   and click **Save review**. The *Review history* expander keeps every decision.
+5. **Review.** In the proposal's expander, enter your **Reviewer name**, choose a **Review decision**, write notes,
+   tick *I reviewed the evidence…* and click **Save review**. Approve and reject both need a reviewer name. The
+   *Review history* expander keeps every decision with reviewer, time (UTC) and notes.
 6. **Simulate.** **Continue to Simulation & Comparison** opens the scenario page.
 
 **Exports:** approved intervention specifications and approved real-model recommendations.
 **Show archived MOCK test fixtures** reveals labelled test data; it is hidden by default.
 
-Only **repetition** recommendations can run in Scenario Comparison today. Observed-gap recommendations can be
-approved but are **backend-only until Day 2**.
+Both **repetition** and **observed-gap** recommendations can run in Scenario Comparison once approved.
+
+**Legacy approvals.** An approval recorded without a reviewer name (for example "approved in chat") is labelled
+**Legacy approval – re-review required**. The record is kept; re-review it with the form, entering your name.
+
+### Reviewing the evaluation proposals (second instance on port 8502)
+
+The 10 evaluation requests live in a **separate** database, `outputs/eval/eval_recommendations.sqlite3`; they are
+never copied into the production database. Start a second app instance on it (see *Start both instances* below) and
+open **http://localhost:8502 → AI Recommendations**:
+- A blue box says **Evaluation review database**.
+- **Recommendation review** lists the valid proposals as *pending review*. Each shows the evidence, the intervention
+  in plain words (for example *shorten the recorded gap on Request Payment → Payment Handled (conservative -10%,
+  moderate -20%)*), its prompt version and, for RAG answers, the retrieved and cited sources.
+  - **Review the prompt-v2.3 proposals** (the final run). The 8 prompt-v2.2 proposals are pilot 2 and excluded from
+    the comparison.
+- **Invalid – not reviewable** lists the invalid answers of the current prompt with their failure reasons. They have no
+  review form and can never reach the simulation.
+- **Abstentions – not reviewable** shows abstentions with their review flags (pilot ones marked excluded).
+
+### Scoring the blind rubric
+
+0. After the v2.3 live run, build the sheet: `.\.venv\Scripts\python.exe scripts/build_rubric.py` (prompt v2.3 by
+   default). The unscored v2.2 sheet is archived in `outputs/eval/rubric_v2_2_unused/`; do not score it.
+1. Open `outputs/eval/rubric/rubric_blind.csv` in Excel. **Do not open `rubric_key.csv`.**
+2. Score each row 1–5 on the 8 items, following [status/RUBRIC_GUIDE.md](status/RUBRIC_GUIDE.md), and save as
+   *CSV UTF-8*.
+3. Check it without unblinding: `.\.venv\Scripts\python.exe scripts/score_rubric.py --check` must report
+   *8/8 rows fully scored*.
+4. Score: `.\.venv\Scripts\python.exe scripts/score_rubric.py` writes `docs/status/RUBRIC_RESULTS_<date>.md` and
+   `outputs/eval/rubric/rubric_results.csv`. A missing or invalid score stops with a clear message and writes nothing.
 
 ## Page 5: Simulation & Comparison
 
@@ -154,12 +223,85 @@ approved but are **backend-only until Day 2**.
 - **Read it as:** a warning says some tolerances are not met. That is the honest validation result, not a bug.
 
 ### Scenario Comparison
+- **View:** *Approved AI recommendation scenarios* (default) or *What-if analysis (analyst runs)*.
+- **What-if analysis (analyst runs):** separate from AI recommendations; no approval needed.
+  - **Shows:** the saved results in `outputs/reports/final/`:
+    - the baseline table;
+    - two sweep charts (median and P90 duration against reduction %, one line per top-3 transition, interval bands,
+      100% marked as a theoretical upper bound);
+    - the top-3 comparison at 25% and 50%;
+    - the rework (resubmission) table.
+  - **Exports:** four CSV buttons.
+  - **Re-run this point** recomputes one transition and reduction with a small N for exploration; the saved results
+    stay the reference.
+  - **Read it as:** *Modelled what-if on recorded histories; not a forecast or proven saving.* Regenerate the saved
+    results with `.\.venv\Scripts\python.exe scripts/run_whatif.py --overwrite`, and check them with
+    `scripts/reproduce_results.py --stage scenarios`.
+- **Scenario engine:** *Repetition* or *Observed gap*. The engine that has approved proposals is preselected; the
+  count of approved proposals is shown next to each.
 - **Try:** choose an **Approved recommendation** and an **Approved scenario name**, then click
   **Run baseline and approved scenario**. The run takes several seconds.
+- **Legacy approvals are blocked:** an approval without a reviewer name (for example "approved in chat") cannot run.
+  A yellow box names it and says to re-review it on AI Recommendations with your name.
+- **Running a gap scenario:** approve an observed-gap proposal first (for example the payment-end gap). Choose
+  *Observed gap*; the table shows the transition, its baseline median gap, the approved relative change and the
+  scaled gap. For a quick check set *Scenario cases per replication* to 100 and *Scenario replications* to 2.
+  Results show the mean recorded gap on that transition and the case span per arm. A box says *Modelled what-if on
+  recorded histories; not a forecast or proven saving.*
 - **Shows:** baseline vs scenario KPIs side by side, with the exact (closed-form) value next to the Monte Carlo
   estimate. Charts and JSON/CSV exports follow.
 - **Read it as:** this is retrospective sensitivity. Differences come from sampling a different mix of historical
   cases, not from time saved inside a case.
+
+## How to run the live evaluation
+
+The evaluation compares **Groq-only** and **Groq + RAG** recommendations for 5 fixed evidence selections:
+10 requests, under prompt version **2.3**, the final and frozen prompt. The earlier runs are pilots: v2.1 is pilot 1
+([status/PILOT_V2_1_2026-11-13.md](status/PILOT_V2_1_2026-11-13.md)) and v2.2 is pilot 2
+([status/LIVE_RUN_V2_2_2026-11-13.md](status/LIVE_RUN_V2_2_2026-11-13.md)). Both are excluded from the comparison and
+do not block anything. The script refuses to run against any prompt version other than 2.3.
+
+**Rehearse first.** This sends nothing and asks for no key:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_gated_live.ps1 -DryRun
+```
+
+**Run it live.** From the repository root, in Windows PowerShell 5.1 or PowerShell 7:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_gated_live.ps1
+```
+
+What the script does:
+1. **Status.** It prints the state of the 10 requests. If all are answered, it stops without asking for a key.
+2. **Key.** It asks for your Groq key with hidden input. The key must start with `gsk_`; otherwise nothing is sent.
+   The key lives only in this process's environment and is never shown, logged or saved.
+3. **Step 1.** It removes `outputs\eval\LIVE_RUNS_PAUSED` and sends the SEL-A requests (both arms) that are still
+   remaining, 70 s apart.
+4. **Gate.** If **neither** SEL-A request is valid, it stops: *"Gate failed: no SEL-A request passed. The remaining 8
+   were NOT sent."*
+5. **Step 3.** Otherwise it waits 70 s and sends the remaining requests (at most 8), 70 s apart. This takes about
+   9 minutes.
+6. **Always,** also after an error or `Ctrl+C`: it removes the key from the session and recreates the pause file.
+7. **Final table.** It prints selection, arm and state (valid / invalid / remaining), plus how many requests were sent,
+   valid, invalid and remaining.
+
+**Rules built in:**
+- **Each request is answered at most once.** Invalid answers are recorded, not re-sent; only an explicit
+  `--retry-invalid` sends one retry, which is reported separately.
+- **The run stops at once if Groq refuses it:** rate limit (429) or authentication (401/403), shown as exit code 4.
+- **While `outputs\eval\LIVE_RUNS_PAUSED` exists,** `evaluate_rag.py --live` refuses to send anything.
+
+**Check the state at any time** (no key needed):
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py --dry-run       # readable table with token estimates
+.\.venv\Scripts\python.exe scripts/evaluate_rag.py --status-json   # one JSON object (used by the script)
+```
+
+**Where the results go:**
+- Raw responses: `outputs\eval\live_<UTC time>\`.
+- Every attempt (valid or invalid): the ledger in `outputs\eval\eval_recommendations.sqlite3`.
+- Readable summary: `outputs\eval\attempts_manifest_v2.3.json` (the final run; v2.1 and v2.2 have their own files). Its `primary_comparison` and `rubric_sheet` are the
+  only results used for the comparison and the Block 6 rubric.
 
 ## Troubleshooting
 
@@ -167,5 +309,6 @@ approved but are **backend-only until Day 2**.
 |---|---|
 | "Cannot load the analytical dataset" | Run `scripts/inspect_dataset.py` and `scripts/run_day2.py` (see README) |
 | Predictive / Simulation page asks to run a script | Model or simulation artifacts are missing; run the command it shows |
-| "Groq is not yet configured" | Set `GROQ_API_KEY` in the terminal **before** starting Streamlit; generation is optional |
+| "Live generation is off: no Groq API key found" | Create `%USERPROFILE%\.streamlit\secrets.toml` (see *Groq key setup*) and restart the app; generation is optional |
+| "Generate is disabled: selection too large" | Select fewer findings (the request must fit the conservative input budget) |
 | Port 8501 busy | Stop the other server, or use `.\scripts\start_localhost.ps1`, which picks the next free port |

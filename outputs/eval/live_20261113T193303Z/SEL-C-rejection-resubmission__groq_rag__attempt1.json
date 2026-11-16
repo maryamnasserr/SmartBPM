@@ -1,0 +1,34 @@
+{
+  "selection_id": "SEL-C-rejection-resubmission",
+  "arm": "groq_rag",
+  "request_key": "9e0f68eaea32f96c6d03d74f0cabd80d5eec420dfa6c0ca818fb6eaf925e3de4",
+  "evidence_ids": [
+    "EV-b710dc6aea58f006bea6",
+    "EV-c060420ae0852ebb0df9",
+    "EV-b614e2cbd165cbee866a"
+  ],
+  "passages": [
+    "OFF-003",
+    "OFF-002",
+    "OFF-006"
+  ],
+  "call_number": 4,
+  "attempt_number": 1,
+  "created_at": "2026-11-13T19:36:39+00:00",
+  "status": "invalid_output",
+  "validation_error": "Model output failed validation. No recommendations saved. Review the evidence and explicitly try again.",
+  "failure_reasons": [
+    "validator: RAG recommendation requires retrieved source citations",
+    "screen: citations: RAG recommendation requires retrieved source citations"
+  ],
+  "raw_response": {
+    "content": "{\"recommendations\":[{\"title\":\"Investigate the repetition of Declaration SUBMITTED by EMPLOYEE\",\"evidence_ids\":[\"EV-c060420ae0852ebb0df9\"],\"suggested_change\":\"Investigate with process owners whether the repeated submission of declarations by employees could be reduced while preserving required controls.\",\"expected_mechanism\":\"If employees submit fewer repeated declarations, the share of cases that repeat the activity would decline, potentially shortening overall case duration.\",\"affected_activities\":[\"Declaration SUBMITTED by EMPLOYEE\"],\"intervention_type\":\"repeat_probability_adjustment\",\"target_activity\":\"Declaration SUBMITTED by EMPLOYEE\",\"parameter\":\"repeated_activity_probability\",\"proposed_scenarios\":[{\"name\":\"conservative\",\"relative_change\":-0.1},{\"name\":\"moderate\",\"relative_change\":-0.2}],\"assumptions\":[\"Hypothetical reduction in repeated submissions; process owners must confirm feasibility and preserve required controls.\"],\"expected_direction\":\"Hypothesized reduction in observed case duration; not evaluated\",\"risks\":[\"Reducing submissions may delay legitimate corrections; compliance checks must remain intact.\"],\"uncertainty\":[\"The causes of repeated submissions are unknown; any benefit remains unevaluated.\"],\"source_citations\":[]}],\"abstention_reason\":\"\"}",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 3151,
+      "output_tokens": 316
+    }
+  },
+  "transport_error": null,
+  "seconds": 1.2403215000013006
+}

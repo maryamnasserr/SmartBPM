@@ -1,0 +1,308 @@
+{
+ "disclaimer": "Modelled what-if on recorded histories; not a forecast or proven saving.",
+ "generated_at": "2026-11-15T13:35:54+00:00",
+ "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+ "scope": "full_log",
+ "design": {
+  "seeds": [
+   41001,
+   41002,
+   41003,
+   41004,
+   41005,
+   41006,
+   41007,
+   41008,
+   41009,
+   41010,
+   41011,
+   41012,
+   41013,
+   41014,
+   41015,
+   41016,
+   41017,
+   41018,
+   41019,
+   41020,
+   41021,
+   41022,
+   41023,
+   41024,
+   41025,
+   41026,
+   41027,
+   41028,
+   41029,
+   41030
+  ],
+  "replications": 30,
+  "cases_per_replication": 5000,
+  "sampling": "whole recorded histories, uniform by case, common random numbers across arms",
+  "interval": "Monte Carlo 95% interval of the mean across replications (t-based); differences are paired"
+ },
+ "metric_labels": {
+  "mean_days": "Mean case duration (days)",
+  "median_days": "Median case duration (days)",
+  "p90_days": "P90 case duration (days)",
+  "share_above_threshold": "Share of cases above 11.105 days (fraction)",
+  "mean_repetitions_per_case": "Mean repeated events per case"
+ },
+ "analyst_what_if": "Analyst sensitivity runs, separate from AI recommendations; no approval involved.",
+ "comparison": [
+  {
+   "reduction": 0.25,
+   "transitions": [
+    {
+     "transition": "Request Payment → Payment Handled",
+     "median_days": {
+      "mean": -0.6419748746141977,
+      "replication_sd": 0.02621672939339343,
+      "mc_mean_ci95": [
+       -0.6517643622554172,
+       -0.6321853869729781
+      ],
+      "replication_range": [
+       -0.6966391782407406,
+       -0.5969531249999998
+      ]
+     },
+     "p90_days": {
+      "mean": -1.3001824749228297,
+      "replication_sd": 0.23858303028391123,
+      "mc_mean_ci95": [
+       -1.3892708425571858,
+       -1.2110941072884736
+      ],
+      "replication_range": [
+       -1.7015367476851857,
+       -0.8516406249999982
+      ]
+     },
+     "share_above_threshold": {
+      "mean": -0.03718666666666667,
+      "replication_sd": 0.0032546765646112776,
+      "mc_mean_ci95": [
+       -0.038401982869055294,
+       -0.03597135046427805
+      ],
+      "replication_range": [
+       -0.04419999999999996,
+       -0.030399999999999983
+      ]
+     }
+    },
+    {
+     "transition": "Declaration FINAL_APPROVED by SUPERVISOR → Request Payment",
+     "median_days": {
+      "mean": -0.3116836419753087,
+      "replication_sd": 0.018829045145988675,
+      "mc_mean_ci95": [
+       -0.31871452298211617,
+       -0.3046527609685012
+      ],
+      "replication_range": [
+       -0.34124421296296426,
+       -0.27060908564814756
+      ]
+     },
+     "p90_days": {
+      "mean": -1.7767082272376535,
+      "replication_sd": 0.24394325879714995,
+      "mc_mean_ci95": [
+       -1.8677981370932788,
+       -1.6856183173820283
+      ],
+      "replication_range": [
+       -2.3001927083333342,
+       -1.3126342592592586
+      ]
+     },
+     "share_above_threshold": {
+      "mean": -0.03201333333333334,
+      "replication_sd": 0.002884887296350354,
+      "mc_mean_ci95": [
+       -0.033090567953646045,
+       -0.03093609871302063
+      ],
+      "replication_range": [
+       -0.0368,
+       -0.027000000000000024
+      ]
+     }
+    },
+    {
+     "transition": "Declaration APPROVED by ADMINISTRATION → Declaration FINAL_APPROVED by SUPERVISOR",
+     "median_days": {
+      "mean": -0.063238667052469,
+      "replication_sd": 0.011129274761647408,
+      "mc_mean_ci95": [
+       -0.06739440654613518,
+       -0.05908292755880282
+      ],
+      "replication_range": [
+       -0.08129050925925974,
+       -0.0428067129629639
+      ]
+     },
+     "p90_days": {
+      "mean": -0.27366032986110816,
+      "replication_sd": 0.18952952753353233,
+      "mc_mean_ci95": [
+       -0.3444318185389924,
+       -0.20288884118322392
+      ],
+      "replication_range": [
+       -0.7653946759259256,
+       -0.029884259259265633
+      ]
+     },
+     "share_above_threshold": {
+      "mean": -0.014313333333333332,
+      "replication_sd": 0.0023018333522671058,
+      "mc_mean_ci95": [
+       -0.015172852032864339,
+       -0.013453814633802326
+      ],
+      "replication_range": [
+       -0.018600000000000005,
+       -0.010199999999999987
+      ]
+     }
+    }
+   ],
+   "largest_drop": {
+    "median_days": "Request Payment → Payment Handled",
+    "p90_days": "Declaration FINAL_APPROVED by SUPERVISOR → Request Payment",
+    "share_above_threshold": "Request Payment → Payment Handled"
+   }
+  },
+  {
+   "reduction": 0.5,
+   "transitions": [
+    {
+     "transition": "Request Payment → Payment Handled",
+     "median_days": {
+      "mean": -1.3171238425925929,
+      "replication_sd": 0.03796302219760914,
+      "mc_mean_ci95": [
+       -1.3312994680510641,
+       -1.3029482171341216
+      ],
+      "replication_range": [
+       -1.3843807870370366,
+       -1.2479166666666668
+      ]
+     },
+     "p90_days": {
+      "mean": -2.532696257716043,
+      "replication_sd": 0.2573544756895755,
+      "mc_mean_ci95": [
+       -2.6287939982606936,
+       -2.436598517171392
+      ],
+      "replication_range": [
+       -2.9887835648148027,
+       -1.9301377314814694
+      ]
+     },
+     "share_above_threshold": {
+      "mean": -0.07359999999999998,
+      "replication_sd": 0.004332077625311455,
+      "mc_mean_ci95": [
+       -0.07521762437020374,
+       -0.07198237562979623
+      ],
+      "replication_range": [
+       -0.08059999999999998,
+       -0.06299999999999997
+      ]
+     }
+    },
+    {
+     "transition": "Declaration FINAL_APPROVED by SUPERVISOR → Request Payment",
+     "median_days": {
+      "mean": -0.8028546489197531,
+      "replication_sd": 0.04471184418896157,
+      "mc_mean_ci95": [
+       -0.8195503259256833,
+       -0.7861589719138229
+      ],
+      "replication_range": [
+       -0.898153935185185,
+       -0.7011313657407401
+      ]
+     },
+     "p90_days": {
+      "mean": -3.4793434413580258,
+      "replication_sd": 0.206208561106642,
+      "mc_mean_ci95": [
+       -3.5563429835273035,
+       -3.402343899188748
+      ],
+      "replication_range": [
+       -3.9357592592592923,
+       -3.1203767361111083
+      ]
+     },
+     "share_above_threshold": {
+      "mean": -0.06862,
+      "replication_sd": 0.004518879934460413,
+      "mc_mean_ci95": [
+       -0.07030737749880056,
+       -0.06693262250119944
+      ],
+      "replication_range": [
+       -0.07579999999999998,
+       -0.059600000000000014
+      ]
+     }
+    },
+    {
+     "transition": "Declaration APPROVED by ADMINISTRATION → Declaration FINAL_APPROVED by SUPERVISOR",
+     "median_days": {
+      "mean": -0.12673263888888892,
+      "replication_sd": 0.014810431140482208,
+      "mc_mean_ci95": [
+       -0.13226294476477823,
+       -0.1212023330129996
+      ],
+      "replication_range": [
+       -0.15543981481481417,
+       -0.09580439814814845
+      ]
+     },
+     "p90_days": {
+      "mean": -0.6912931327160474,
+      "replication_sd": 0.2448899508791652,
+      "mc_mean_ci95": [
+       -0.7827365432047174,
+       -0.5998497222273774
+      ],
+      "replication_range": [
+       -1.0866319444444237,
+       -0.20591666666666342
+      ]
+     },
+     "share_above_threshold": {
+      "mean": -0.02281333333333334,
+      "replication_sd": 0.0027447420999799402,
+      "mc_mean_ci95": [
+       -0.023838236877284168,
+       -0.021788429789382516
+      ],
+      "replication_range": [
+       -0.02779999999999999,
+       -0.016400000000000026
+      ]
+     }
+    }
+   ],
+   "largest_drop": {
+    "median_days": "Request Payment → Payment Handled",
+    "p90_days": "Declaration FINAL_APPROVED by SUPERVISOR → Request Payment",
+    "share_above_threshold": "Request Payment → Payment Handled"
+   }
+  }
+ ]
+}

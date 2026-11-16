@@ -25,7 +25,9 @@ def checkbox(app,label):
 @pytest.fixture
 def ui(package,tmp_path,monkeypatch):
     monkeypatch.setenv('SMARTBPM_RECOMMENDATION_DB',str(tmp_path/'ui.sqlite3'))
-    monkeypatch.delenv('GROQ_API_KEY',raising=False)
+    # A FAKE key: these tests exercise RAG behaviour with generation available; generation itself is mocked per
+    # test and conftest fails any real HTTP request.
+    monkeypatch.setenv('GROQ_API_KEY','TEST-ONLY-FAKE-KEY')
     monkeypatch.setattr('smartbpm.ui_recommendations.retrieve',lambda *a,**k:package)
     import requests
     monkeypatch.setattr(requests.sessions.Session,'request',lambda *a,**k:pytest.fail('Unexpected HTTP request'))
@@ -69,6 +71,7 @@ def test_generate_review_reuse_and_navigation(ui,package,monkeypatch):
     assert not app.exception and len(calls)==1
     assert any('Reused saved result' in i.value for i in app.info)
     assert button(app,'Continue to Simulation & Comparison').disabled
+    next(t for t in app.text_input if t.label=='Reviewer name').set_value('Test reviewer')
     next(t for t in app.text_area if t.label=='Review notes').set_value('Test review of evidence and documented context; hypothetical feasibility.')
     next(s for s in app.selectbox if s.label=='Review decision').set_value('approved')
     checkbox(app,'I reviewed').check()

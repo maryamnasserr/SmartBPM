@@ -1,0 +1,33 @@
+{
+  "selection_id": "SEL-D-budget-owner-path",
+  "arm": "groq_rag",
+  "request_key": "debf4d7063f46184b601be340e2b754ea9d3e04d6082bc40f153adaafa45ebbb",
+  "evidence_ids": [
+    "EV-a7905e70c07ce8573256",
+    "EV-1d8e3ee29387e6af0c98"
+  ],
+  "passages": [
+    "OFF-002",
+    "OFF-003",
+    "OFF-006"
+  ],
+  "call_number": 6,
+  "attempt_number": 1,
+  "created_at": "2026-11-13T19:39:01+00:00",
+  "status": "invalid_output",
+  "validation_error": "Model output failed validation. No recommendations saved. Review the evidence and explicitly try again.",
+  "failure_reasons": [
+    "validator: RAG recommendation requires retrieved source citations",
+    "screen: citations: RAG recommendation requires retrieved source citations"
+  ],
+  "raw_response": {
+    "content": "{\"recommendations\":[{\"title\":\"Investigate the elapsed gap between Declaration APPROVED by BUDGET OWNER and Declaration FINAL_APPROVED by SUPERVISOR\",\"evidence_ids\":[\"EV-a7905e70c07ce8573256\"],\"suggested_change\":\"Investigate with process owners whether the handover from Declaration APPROVED by BUDGET OWNER to Declaration FINAL_APPROVED by SUPERVISOR could be coordinated sooner while preserving required controls.\",\"expected_mechanism\":\"Earlier coordination might shorten the recorded elapsed gap; the gap includes waiting and is not service time.\",\"affected_activities\":[\"Declaration APPROVED by BUDGET OWNER\",\"Declaration FINAL_APPROVED by SUPERVISOR\"],\"intervention_type\":\"observed_gap_scale_adjustment\",\"target_activity\":\"Declaration FINAL_APPROVED by SUPERVISOR\",\"parameter\":\"observed_gap_hours\",\"proposed_scenarios\":[{\"name\":\"conservative\",\"relative_change\":-0.1},{\"name\":\"moderate\",\"relative_change\":-0.2}],\"assumptions\":[\"Hypothetical parameter reduction, not an observed effect; process owners must confirm feasibility and preserve required controls.\"],\"expected_direction\":\"Hypothesized reduction in observed case duration; not evaluated\",\"risks\":[\"Required checks could be weakened if the handover is rushed; compliance needs human review.\"],\"uncertainty\":[\"The causes of the waiting are unknown and endpoints may be censored; any benefit remains unevaluated.\"],\"source_citations\":[]}],\"abstention_reason\":\"\"}",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 3204,
+      "output_tokens": 386
+    }
+  },
+  "transport_error": null,
+  "seconds": 1.8896201999996265
+}

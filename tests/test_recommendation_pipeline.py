@@ -102,7 +102,7 @@ def test_stored_generation_records_prompt_and_schema_versions(package, tmp_path)
     client = LLMClient(LLMConfig(provider='injected-test-only', model='fixture-model', **BUDGET), adapter)
     result = generate_recommendations(package, client, RecommendationRepository(tmp_path / 'r.sqlite3'))
     metadata = result['metadata']
-    assert PROMPT_VERSION == '2.2' and metadata['prompt_version'] == '2.2'
+    assert PROMPT_VERSION == '2.3' and metadata['prompt_version'] == '2.3'
     assert metadata['evidence_schema_version'] == '1.1' and metadata['recommendation_schema_version'] == '1.0'
     assert len(metadata['prompt_sha256']) == 64
 
@@ -162,7 +162,7 @@ def test_approved_high_delay_gap_recommendation_maps_to_gap_engine(package, tmp_
     assert approved_specs(repository, engine=ENGINE) == []
     with pytest.raises(ValueError, match='human approval'):
         intervention_for_simulation(repository, rid, engine=ENGINE, dataset_sha256='b' * 64)
-    repository.review(rid, 'approved', 'Hypothetical gap scenario reviewed for a retrospective sensitivity test only.')
+    repository.review(rid, 'approved', 'Hypothetical gap scenario reviewed for a retrospective sensitivity test only.', 'Test reviewer')
     spec = approved_specs(repository, engine=ENGINE)[0]
     assert spec['simulation_ready'] and (spec['source_activity'], spec['target_activity']) == ('B', 'C')
     assert deepcopy(spec['engine']) == ENGINE
@@ -179,5 +179,5 @@ def test_cache_key_depends_on_evidence_prompt_version_and_rag_toggle(package, mo
     other['evidence'] = package['evidence'][:1]
     other['package_id'] = fingerprint(other)
     assert recommendation_service.request_key(other, config)[0] != base
-    monkeypatch.setattr(recommendation_service, 'system_prompt', lambda: system_prompt().replace('2.2', '2.3'))
+    monkeypatch.setattr(recommendation_service, 'system_prompt', lambda **kw: system_prompt(**kw).replace('2.3', '2.4'))
     assert recommendation_service.request_key(package, config)[0] != base

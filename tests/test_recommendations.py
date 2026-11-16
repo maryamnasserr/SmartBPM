@@ -300,20 +300,25 @@ def test_recommendation_dashboard_workflow(monkeypatch, tmp_path, package):
     assert not app.exception
     def button(label):
         return next(b for b in app.button if b.label == label)
-    assert any('not yet configured' in x.value for x in app.info)
+    from smartbpm.ui_recommendations import NO_KEY_TEXT
+    assert any(NO_KEY_TEXT == x.value for x in app.info)  # no key: generation is off, explained
+    assert any(c.value == 'Groq key: not found' for c in app.caption)
     assert not any(b.label == 'Check provider connection' for b in app.button)
     next(c for c in app.checkbox if c.label == 'Show archived MOCK test fixtures').check().run()
     button('Load verified evidence').click().run()
     assert not app.exception
-    assert not button('Generate recommendations').disabled
+    assert button('Generate recommendations').disabled  # visible but disabled without a key, with the reason:
+    assert any(c.value.startswith('Generate is disabled: no Groq API key found') for c in app.caption)
     assert not app.exception
     repo = RecommendationRepository(tmp_path/'ui.sqlite3')
     assert len(repo.recommendations()) == 1
+    next(t for t in app.text_input if t.label == 'Reviewer name').set_value('Test reviewer')
     next(t for t in app.text_area if t.label == 'Review notes').set_value('Evidence and assumptions reviewed; feasibility requires owner confirmation.')
     next(s for s in app.selectbox if s.label == 'Review decision').set_value('approved')
     next(c for c in app.checkbox if c.label.startswith('I reviewed')).check()
     button('Save review').click().run()
     assert not app.exception and repo.recommendations()[0]['review_status'] == 'approved'
+    assert repo.recommendations()[0]['reviewer'] == 'Test reviewer' and not repo.recommendations()[0]['legacy_approval']
     assert len(repo.export_approved(allow_mock=True)['recommendations']) == 1
     next(s for s in app.selectbox if s.label == 'Review decision').set_value('rejected')
     button('Save review').click().run()

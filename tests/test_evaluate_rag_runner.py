@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from smartbpm.recommendation_llm import ProviderError, groq_config
+from smartbpm.recommendation_llm import PROMPT_VERSION, ProviderError, groq_config
 from smartbpm.recommendation_repository import RecommendationRepository
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,7 +90,7 @@ def test_dry_run_builds_and_validates_ten_requests_without_sending(inputs, tmp_p
     (['--live'], 'needs --max-calls'),
     (['--live', '--max-calls', '0'], 'needs --max-calls'),
     (['--live', '--max-calls', '11'], 'needs --max-calls'),
-    (['--live', '--max-calls', '3'], 'GROQ_API_KEY is not set'),
+    (['--live', '--max-calls', '3'], 'no Groq key found'),
 ])
 def test_refuses_without_live_flag_cap_or_key(argv, message, tmp_path, monkeypatch):
     monkeypatch.delenv('GROQ_API_KEY', raising=False)
@@ -168,7 +168,7 @@ def test_invalid_output_is_recorded_and_never_resent(inputs, tmp_path, monkeypat
     code, lines = live(['--max-calls', '10'], inputs, tmp_path, second)
     assert second.calls == 0 and len(ledger_of(tmp_path).attempts()) == 10
     assert sum('[skipped_existing_invalid_result]' in line for line in lines) == 10
-    manifest = json.loads((tmp_path / 'eval/attempts_manifest_v2.2.json').read_text(encoding='utf-8'))
+    manifest = json.loads((tmp_path / f'eval/attempts_manifest_v{PROMPT_VERSION}.json').read_text(encoding='utf-8'))
     assert {r['primary_status'] for r in manifest['requests']} == {'invalid_output'} and len(manifest['attempts']) == 10
 
 
@@ -188,7 +188,7 @@ def test_retry_invalid_creates_attempt_2_reported_separately_and_only_once(input
     firsts = [a for a in attempts if a['request_key'] in retried_keys and a['attempt_number'] == 1]
     assert [a['status'] for a in firsts] == ['invalid_output'] * 2 and {a['role'] for a in firsts} == {'primary'}
     assert sum('excluded from the primary comparison' in line for line in lines) == 2
-    manifest = json.loads((tmp_path / 'eval/attempts_manifest_v2.2.json').read_text(encoding='utf-8'))
+    manifest = json.loads((tmp_path / f'eval/attempts_manifest_v{PROMPT_VERSION}.json').read_text(encoding='utf-8'))
     retried = [r for r in manifest['requests'] if r['retries']]
     assert len(retried) == 2
     assert all(r['primary_status'] == 'invalid_output' and r['retries'] == ['valid_stored'] for r in retried)
@@ -331,7 +331,7 @@ def test_import_legacy_runs_backfills_primary_then_retry_idempotently(inputs, tm
     assert run(['--import-legacy-runs'], inputs, tmp_path)[1][-1].startswith('0 legacy attempt(s) imported')
     code, lines = run(['--dry-run'], inputs, tmp_path)
     ledger_line = next(line for line in lines if line.startswith('LEDGER'))
-    assert ledger_line.startswith('LEDGER prompt v2.2: 2/10 requests done') and '4 live call(s) recorded for these requests' in ledger_line
+    assert ledger_line.startswith(f'LEDGER prompt v{PROMPT_VERSION}: 2/10 requests done') and '4 live call(s) recorded for these requests' in ledger_line
     assert lines[-2].startswith('TOTAL 10/10 valid requests') and lines[-1] == 'Dry run only: nothing was sent.'
 
 
