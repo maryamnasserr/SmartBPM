@@ -1,0 +1,245 @@
+{
+  "passed": true,
+  "n_checks": 27,
+  "n_failed": 0,
+  "checks": [
+    {
+      "check": "row count equals XES event count",
+      "passed": true,
+      "detail": {
+        "xes_events": 56437,
+        "csv_rows": 56437
+      }
+    },
+    {
+      "check": "case count equals XES trace count",
+      "passed": true,
+      "detail": {
+        "xes_traces": 10500,
+        "csv_cases": 10500
+      }
+    },
+    {
+      "check": "_source_order is a permutation of 0..n-1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "every original event attribute identical to XES",
+      "passed": true,
+      "detail": {
+        "concept:name": 0,
+        "id": 0,
+        "org:resource": 0,
+        "org:role": 0,
+        "time:timestamp_original": 0,
+        "case:Amount": 0,
+        "case:BudgetNumber": 0,
+        "case:DeclarationNumber": 0,
+        "case:concept:name": 0,
+        "case:id": 0
+      }
+    },
+    {
+      "check": "every case attribute identical to XES on each of its events (float exact round-trip)",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "trace membership preserved (_trace_source_order matches XES trace)",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "all XES attribute keys present as columns",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "no naive/invalid timestamps",
+      "passed": true,
+      "detail": {
+        "naive": 0
+      }
+    },
+    {
+      "check": "UTC timestamp equals original instant",
+      "passed": true,
+      "detail": {
+        "mismatches": 0
+      }
+    },
+    {
+      "check": "offset counts match Chapter 3 (23,676 +01:00 / 32,761 +02:00)",
+      "passed": true,
+      "detail": {
+        "+01:00": 23676,
+        "+02:00": 32761
+      }
+    },
+    {
+      "check": "utc_offset column matches original string",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "chronological (non-decreasing) within every case",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "each case's rows are contiguous",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "timestamp ties match Chapter 3 (20 events in 10 cases)",
+      "passed": true,
+      "detail": {
+        "events": 20,
+        "cases": 10
+      }
+    },
+    {
+      "check": "tied events keep original file order",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no missing original values",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no duplicate event ids",
+      "passed": true,
+      "detail": {
+        "duplicates": 0
+      }
+    },
+    {
+      "check": "dq_duplicate_event_row all False",
+      "passed": true,
+      "detail": {
+        "true_rows": 0
+      }
+    },
+    {
+      "check": "no negative gaps",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "case attributes constant within each case",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "derived columns equal independent recomputation",
+      "passed": true,
+      "detail": {
+        "ev_position": "0",
+        "ev_activity_occurrence": "0",
+        "ev_hours_since_case_start": 0,
+        "ret_hours_remaining": 0,
+        "case_duration_days": 0,
+        "case_n_events": "0",
+        "case_long_running": 0,
+        "ev_hours_since_prev": 0,
+        "ev_prev_activity": 0,
+        "ret_next_activity": 0,
+        "case_variant": 0
+      }
+    },
+    {
+      "check": "variant ids one-to-one with variants",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "dataset profile matches Chapter 3 Table 3.4 / 3.7.1",
+      "passed": true,
+      "detail": {
+        "cases": [
+          10500,
+          10500
+        ],
+        "events": [
+          56437,
+          56437
+        ],
+        "activities": [
+          17,
+          17
+        ],
+        "variants": [
+          99,
+          99
+        ],
+        "dfg_relations": [
+          39,
+          39
+        ],
+        "dfg_occurrences": [
+          45937,
+          45937
+        ],
+        "cases_with_repeat": [
+          1019,
+          1019
+        ],
+        "not_ending_payment_handled": [
+          457,
+          457
+        ],
+        "top_variant_cases": [
+          4618,
+          4618
+        ],
+        "cases_ge2_events": [
+          10366,
+          10366
+        ],
+        "label_known_at_event2": [
+          333,
+          333
+        ],
+        "duration_mean_days": [
+          11.53,
+          11.53
+        ],
+        "duration_median_days": [
+          7.33,
+          7.33
+        ],
+        "duration_max_days": [
+          469.24,
+          469.24
+        ]
+      }
+    },
+    {
+      "check": "resource counts match Chapter 3 (STAFF MEMBER 36,353; SYSTEM 20,084)",
+      "passed": true,
+      "detail": {
+        "STAFF MEMBER": 36353,
+        "SYSTEM": 20084
+      }
+    },
+    {
+      "check": "events per case: mean 5.375, min 1, max 24",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "typed loader: timestamps are tz-aware UTC",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "typed loader: core PM4Py columns present",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}
