@@ -18,7 +18,7 @@ PAGES = {
     'Process Discovery': ['Process Discovery'],
     'Performance & Machine Learning': ['Performance & Machine Learning'],
     'AI Recommendations': ['AI Recommendations'],
-    'Simulation & Comparison': ['Process Simulation', 'Scenario Comparison'],
+    'Simulation & Comparison': ['Scenario Comparison', 'Process Simulation'],
 }
 
 

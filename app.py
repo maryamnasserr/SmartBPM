@@ -267,9 +267,9 @@ def main():
             "Process Discovery": ["Process Discovery"],
             "Performance & Machine Learning": ["Performance & Machine Learning"],
             "AI Recommendations": ["AI Recommendations"],
-            "Simulation & Comparison": ["Process Simulation", "Scenario Comparison"],
+            "Simulation & Comparison": ["Scenario Comparison", "Process Simulation"],
         }
-        labels = {"Process Mining": "Process map", "Variants & repetition": "Different process paths", "Case boundaries": "Case completeness & data quality", "Performance Investigation": "Process performance", "ML Preparation": "Model data & methodology"}
+        labels = {"Process Mining": "Process map", "Variants & repetition": "Different process paths", "Case boundaries": "Case completeness & data quality", "Performance Investigation": "Process performance", "ML Preparation": "Model data & methodology", "Scenario Comparison": "What might happen if we change?", "Process Simulation": "Baseline model checks (analysts)"}
         section = st.radio("Section", sections[page], format_func=lambda x: labels.get(x, x), key="section_" + page) if len(sections[page]) > 1 else sections[page][0]
         st.divider()
         st.markdown("### Filter declarations")
