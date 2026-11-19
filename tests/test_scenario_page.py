@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from smartbpm import ui_components as ui
 from smartbpm import ui_scenarios as page
 from smartbpm.simulation import gap_scenario
 from smartbpm.simulation.repeat_scenario import ENGINE
@@ -37,7 +38,10 @@ def test_sentence_in_days_and_no_clear_effect():
     assert page.effect_sentence(phrase, row('mean_days', 12, 10.5, -2, -1)).endswith(
         'about 1.5 days sooner (likely range: 1.0–2.0 days).')
     assert page.effect_sentence(phrase, row('mean_days', 12, 11.9, -0.3, 0.1)).endswith(
-        'there would be no clear effect on how long the average declaration takes (the likely range includes no change).')
+        'there would be no clear effect on how long the average declaration takes '
+        '(likely range: -7.2 to +2.4 hours, which includes no change).')
+    assert page.effect_sentence(phrase, row('mean_days', 12, 11.9, -2, 1)).endswith(
+        '(likely range: -2.0 to +1.0 days, which includes no change).')
 
 
 def test_kpi_cards_before_after_and_difference():
@@ -46,9 +50,21 @@ def test_kpi_cards_before_after_and_difference():
               'analytic_expectation': {'long_running_threshold_days': 11.105}}
     cards = page.kpi_cards(report)
     assert [c[0] for c in cards] == ['Average time to finish', 'Typical (median) time to finish', 'Share of slow declarations']
-    assert cards[0][1:4] == ('12.0 → 11.8 days', '-6.0 hours', 'inverse')
+    # Every before/after card states its likely (95%) range in numbers, in the same unit as the change.
+    assert cards[0][1:4] == ('12.0 → 11.8 days', '-6.0 hours (range -7.2 to -4.8 hours)', 'inverse')
+    assert cards[1][2] == '+0.0 hours (range -2.4 to +2.4 hours)'
     assert cards[1][3] == 'off'  # interval contains zero: grey, no implied improvement
-    assert cards[2][1:3] == ('30.0% → 25.0%', '-5.0 percentage points') and 'about 11.1 days' in cards[2][4]
+    assert cards[2][1:3] == ('30.0% → 25.0%', '-5.0 percentage points (range -6.0 to -4.0)')
+    assert 'about 11.1 days' in cards[2][4]
+    assert all('(range ' in card[2] for card in cards)
+
+
+def test_range_switches_to_days_when_the_range_exceeds_one_day():
+    assert page.duration_with_range(-0.5, -1.5, 0.5) == '-0.5 days (range -1.5 to +0.5 days)'
+
+
+def test_small_bounds_never_read_as_minus_zero():
+    assert page.duration_with_range(-0.0068, -0.0119, -0.0018) == '-0.2 hours (range -0.3 to -0.04 hours)'
 
 
 def test_trust_status_is_honest():
@@ -84,6 +100,9 @@ def test_main_view_after_a_tiny_gap_run(gap_repository, model, events, monkeypat
     labels = [m.label for m in app.metric]
     assert labels[:3] == ['Average time to finish', 'Typical (median) time to finish', 'Share of slow declarations']
     assert '→' in app.metric[0].value
+    assert all('(range ' in str(m.delta) for m in app.metric[:3])
+    assert any(ui.WAITING_NOTE in i.value and ui.NO_BOTTLENECK_NOTE in i.value for i in app.info)
+    assert any(c.value.startswith("Sidebar filters don't apply to this page.") for c in app.caption)
     assert any(m.value.startswith('💡 **What this means:** If the wait between “A” and “B” were 10% shorter')
                for m in app.markdown)
     assert any('checks across runs' in c.value for c in app.caption)

@@ -1,12 +1,30 @@
 {
   "url": "http://localhost:8510",
-  "browser_connected": false,
-  "pages": {},
-  "downloads": [],
-  "passed": false,
+  "browser_connected": true,
+  "pages": {
+    "Overview": true,
+    "Process Discovery": true,
+    "Activities & resources": true,
+    "Process map": true,
+    "Performance & Machine Learning": true,
+    "Model data & methodology": true,
+    "Predictive Analytics": true,
+    "AI Recommendations": true,
+    "Simulation & Comparison": true,
+    "Scenario Comparison": true
+  },
+  "downloads": [
+    "smartbpm_verified_evidence.json",
+    "smartbpm_baseline_validation.json",
+    "smartbpm_scenario_comparison.json",
+    "smartbpm_scenario_comparison.csv",
+    "smartbpm_scenario_SYNTHETIC.csv"
+  ],
+  "passed": true,
   "groq_generation_clicked": false,
   "approval_modified": false,
-  "failure_type": "TimeoutError",
-  "failure_stage": "browser startup/CDP connection",
-  "failure_message": "timed out in 45.0s"
+  "visible_plotly_charts": 1,
+  "exports_parsed_and_consistent": true,
+  "runtime_exception_count": 0,
+  "browser_error_log_count": 0
 }

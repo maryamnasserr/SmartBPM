@@ -105,9 +105,11 @@ def _rule(trace):
     if not passages:
         return _step('rule', NONE_RETRIEVED, 'None retrieved: no approved official passage matched this finding.', details)
     titles = {f"{p.get('source_id')}/{p.get('passage_id')}": p.get('title') or p.get('passage_id') for p in passages}
+    texts = {f"{p.get('source_id')}/{p.get('passage_id')}": (p.get('text') or '').strip() for p in passages}
     if cited:
-        return _step('rule', OK, 'The suggestion cites the official rule “' + '”, “'.join(titles[r] for r in cited)
-                     + '”.', details)
+        # Name the rule and say what it states (one short sentence each), from the saved snapshot.
+        stated = ' '.join(f'“{titles[r]}”: {texts[r]}' if texts[r] else f'“{titles[r]}”.' for r in cited)
+        return _step('rule', OK, 'The suggestion cites the official rule ' + stated, details)
     return _step('rule', OK, f'{len(passages)} official passage(s) were retrieved; the suggestion cites none of them.',
                  details)
 

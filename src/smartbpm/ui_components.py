@@ -23,6 +23,20 @@ EVIDENCE_KINDS = {
 
 ANALYST_EXPANDER_LABEL = "For analysts – technical details"
 
+# Short, plain-language honesty statements shared by every page (one wording everywhere).
+WAITING_NOTE = "Durations include waiting time; the log cannot separate waiting from working time."
+NO_BOTTLENECK_NOTE = "No causal bottleneck is claimed: the data show where time passes, not why."
+WHAT_IF_NOTE = "Modelled what-if on recorded histories; not a forecast or proven saving."
+REPEAT_SHORT_NOTE = ("Some repeats are legitimate: rejected declarations may be resubmitted "
+                     "(official process rule).")
+# Official process rule OFF-003 ("Rejection and resubmission"), verbatim from
+# data/rag_knowledge/knowledge_records.jsonl; tests keep the two identical.
+RESUBMISSION_RULE_ID = "OFF-003"
+RESUBMISSION_RULE_TITLE = "Rejection and resubmission"
+RESUBMISSION_RULE_TEXT = ("After rejection, an employee may submit again or reject the request. "
+                          "Repetition alone therefore does not establish unnecessary work.")
+RESUBMISSION_RULE_SOURCE = "BPI Challenge 2020 process description"
+
 
 def page_header(question: str, subtitle: str | None = None) -> None:
     """Page title phrased as the business question the page answers."""
@@ -31,12 +45,33 @@ def page_header(question: str, subtitle: str | None = None) -> None:
         st.caption(subtitle)
 
 
-def kpi_row(kpis: Sequence[tuple[str, object, str | None]]) -> None:
-    """One row of plain-language KPI cards; the third item is the tooltip text."""
+def kpi_row(kpis: Sequence[tuple[str, object, str | None]], captions: dict[str, str] | None = None) -> None:
+    """One row of plain-language KPI cards; the third item is the tooltip text.
+
+    ``captions`` maps a card label to a short line shown directly under that card.
+    """
     if not kpis:
         return
+    captions = captions or {}
     for column, (label, value, help_text) in zip(st.columns(len(kpis)), kpis):
         column.metric(label, value, help=help_text or None, border=True)
+        if label in captions:
+            column.caption(captions[label])
+
+
+def scope_note(uses: str) -> str:
+    """Say that sidebar filters do not apply and what the page uses instead. Returns the text."""
+    text = f"Sidebar filters don't apply to this page. It uses {uses.strip().rstrip('.')}."
+    st.caption(text)
+    return text
+
+
+def resubmission_rule() -> str:
+    """The official resubmission rule as one short sentence with its source. Returns the text."""
+    text = (f"Official process rule “{RESUBMISSION_RULE_TITLE}” ({RESUBMISSION_RULE_ID}, "
+            f"{RESUBMISSION_RULE_SOURCE}): {RESUBMISSION_RULE_TEXT}")
+    st.caption("📘 " + text)
+    return text
 
 
 def evidence_label(kind: str) -> str:

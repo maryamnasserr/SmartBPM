@@ -104,8 +104,9 @@ $RECYCLE.BIN/
 # Disposable headless browser profiles from Days 30-32 verification
 /outputs/reports/day30_32/browser/profile_*/
 
-# Disposable Day 33 browser verification profiles
+# Disposable Day 33 browser verification profiles and re-creatable export downloads
 /outputs/reports/day33/browser/profile_*/
+/outputs/reports/day33/browser/downloads/
 
 # Any headless browser profile used by verification scripts (may hold cookies,
 # history and Crashpad crash dumps) and local recovery checkpoints

@@ -236,6 +236,9 @@ def render_check(models, report, manifest, validation, background, bands, outcom
 
 def render_slow_risk(root) -> None:
     ui.page_header(PAGE_QUESTION)
+    ui.scope_note("the saved early-warning model and its fixed validation period of past declarations, "
+                  "so the numbers stay comparable")
+    st.caption(ui.WAITING_NOTE + " A 'slow' declaration is slow in calendar time, not in working time.")
     try:
         models, predictions, report, manifest, validation, importance, background = load_bundle(root)
     except BUNDLE_ERRORS as exc:

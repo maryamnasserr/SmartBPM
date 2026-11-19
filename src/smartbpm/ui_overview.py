@@ -148,7 +148,7 @@ def render_overview(events: pd.DataFrame, tables: dict, full_total: int) -> bool
     ui.page_header(PAGE_QUESTION, "Recorded histories of domestic travel declarations, from submission to payment.")
     ui.filter_banner(numbers["n"], full_total)
     ui.evidence_badge("fact")
-    ui.kpi_row(overview_kpis(numbers))
+    ui.kpi_row(overview_kpis(numbers), captions={"Repeated a step": ui.REPEAT_SHORT_NOTE})
     if not numbers["n"]:
         st.info("No cases match these filters. Broaden the selections or use Reset filters.")
         return False
@@ -172,5 +172,6 @@ def render_overview(events: pd.DataFrame, tables: dict, full_total: int) -> bool
     how_to_use()
     ui.caveat("Durations are calendar time from the first to the last recorded step. They include waiting, "
               "nights and weekends, so they are not time spent actively working on a declaration. "
-              f"The {LONG_RUNNING_THRESHOLD_DAYS:.1f}-day 'slow' cutoff is a research threshold, not an official target.")
+              f"The {LONG_RUNNING_THRESHOLD_DAYS:.1f}-day 'slow' cutoff is a research threshold, not an official target. "
+              + ui.NO_BOTTLENECK_NOTE)
     return True

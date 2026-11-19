@@ -251,6 +251,10 @@ def proposal_card(record):
                        'your judgement.')
         else:
             st.caption('Not checked against official documents (they were switched off for this suggestion).')
+        cited_rule = saved_context is not None and any(
+            c.get('passage_id') == ui.RESUBMISSION_RULE_ID for c in rec.get('source_citations', []))
+        if any(e['kind'] == 'repetition' for e in bound) and not cited_rule:
+            ui.resubmission_rule()
         st.markdown('**Suggested change**')
         st.write(rec['suggested_change'])
         st.markdown('**Expected effect**')
@@ -264,6 +268,57 @@ def proposal_card(record):
         st.markdown('**Can it be tested in the simulation?**')
         st.markdown(simulation_answer(record))
         st.caption('In simulation terms: ' + intervention_text(rec))
+        st.markdown(executable_text(rec))
+        evidence_and_simulation_details(record)
+
+
+def shows_rule(context):
+    """True when the official resubmission passage is among the passages shown for this context."""
+    return context is not None and any(p.get('passage_id') == ui.RESUBMISSION_RULE_ID
+                                       for p in context.get('passages') or [])
+
+
+def executable_text(rec):
+    """'Executable as: <catalogue mechanism> No causal duration benefit is estimated.' (main view)."""
+    from smartbpm import interventions_catalog as catalogue
+    try:
+        mechanism = catalogue.entry(rec['intervention_type'])['mechanism']
+    except (ValueError, KeyError):
+        mechanism = 'not in the executable catalogue, so it cannot be run in the simulation.'
+    return '**Executable as:** ' + mechanism + ' **No causal duration benefit is estimated.**'
+
+
+def evidence_and_simulation_details(record):
+    """Per-suggestion analyst details: cited evidence, intervention JSON, scenario sizes and source captions."""
+    rec = record['content']
+    with st.expander('Evidence and simulation details', expanded=False):
+        st.caption(record['recommendation_id'] + ' · prompt '
+                   + str(record['generation']['metadata'].get('prompt_version', 'unknown')))
+        st.caption('Abstention review flag: not applicable (this is a proposal, not an abstention).')
+        st.markdown('**Cited evidence — exact retrieved findings**')
+        for evidence in record['evidence_provenance']:
+            with st.container(border=True):
+                show_evidence(evidence)
+        st.markdown('**Documented context**')
+        saved_context = record['generation']['metadata'].get('rag')
+        if saved_context is not None:
+            st.caption('Knowledge version: ' + saved_context['knowledge_version'][:16])
+            cited = {(c['source_id'], c['passage_id']) for c in rec.get('source_citations', [])}
+            for passage in saved_context['passages']:
+                if (passage['source_id'], passage['passage_id']) not in cited:
+                    continue
+                st.markdown(f"{passage['title']} · {passage['source_id']} / {passage['passage_id']}")
+                st.caption('Documented context · ' + passage['authority'] + ' · scope: ' + passage['scope'])
+                st.caption('Location: ' + passage['locator'])
+            st.caption('These are the sources saved with this generation. Citation identity is checked; factual '
+                       'entailment and applicability need human review.')
+        else:
+            st.caption('Generated without document retrieval. No external source citations were supplied.')
+        st.markdown('**Proposed simulation input — not an evaluated benefit**')
+        st.json({'intervention': rec['intervention_type'], 'parameter': rec['parameter'],
+                 'target': rec['target_activity'], 'affected_activities': rec['affected_activities']})
+        st.markdown('**Scenario sizes**')
+        st.dataframe(rec['proposed_scenarios'], hide_index=True, width='stretch')
 
 
 def stored_decision(record):
@@ -298,6 +353,8 @@ def render_recommendations(root, activities):
                    'get an AI suggestion, decide.')
     st.info('The AI only suggests. A person decides in step 4, and approved ideas can then be tried as a what-if in '
             'Simulation & Comparison. No business process is changed here.')
+    ui.scope_note('its own whole-declaration scope, set in ⚙️ Settings (the full event log by default, or the '
+                  'declarations containing one chosen activity)')
     config = load_config()
     client = LLMClient(config)
     has_key = config.provider == 'groq'
@@ -429,6 +486,10 @@ def render_recommendations(root, activities):
                                'happened. Retrieved locally; no API request.')
                     show_passages(context)
                     st.caption('Knowledge version: ' + context['knowledge_version'][:16])
+                # Repeats can be legitimate: state the official rule for every repetition problem,
+                # whether or not RAG is on, unless the passage itself is already shown above.
+                if focus and focus['kind'] == 'repetition' and not shows_rule(context):
+                    ui.resubmission_rule()
         else:
             st.caption('Load the evidence in step 1 first.')
         if not rag_enabled:

@@ -109,6 +109,20 @@ def signed_duration(days):
     return f'{sign}{text} {unit}'
 
 
+def signed_number(value):
+    """'+1.3' / '-0.04': two decimals for small non-zero values, so they never read as '-0.0'."""
+    sign = '-' if value < 0 else '+'
+    return sign + (f'{abs(value):.2f}' if 0 < abs(value) < 0.1 else _number(value))
+
+
+def duration_with_range(difference, low, high):
+    """'-1.3 hours (range -3.1 to +0.4 hours)': difference and its 95% range in one unit (hours below one day)."""
+    use_hours = max(abs(difference), abs(low), abs(high)) < 1
+    scale, unit = (24, 'hours') if use_hours else (1, 'days')
+    return (f'{signed_number(difference * scale)} {unit} '
+            f'(range {signed_number(low * scale)} to {signed_number(high * scale)} {unit})')
+
+
 def interval_contains_zero(row):
     low, high = row['paired_difference_ci95']
     return low is None or high is None or low <= 0 <= high
@@ -135,8 +149,15 @@ def change_description(engine, spec, relative_change):
 def effect_sentence(phrase, row):
     """Plain sentence about the average time to finish, from the paired difference and its 95% interval."""
     if interval_contains_zero(row):
+        low, high = row['paired_difference_ci95']
+        if low is None or high is None:
+            return (f'{phrase}, there would be no clear effect on how long the average declaration takes '
+                    '(the likely range includes no change).')
+        use_hours = max(abs(low), abs(high)) < 1
+        scale, unit = (24, 'hours') if use_hours else (1, 'days')
         return (f'{phrase}, there would be no clear effect on how long the average declaration takes '
-                '(the likely range includes no change).')
+                f'(likely range: {signed_number(low * scale)} to {signed_number(high * scale)} {unit}, '
+                'which includes no change).')
     difference = row['absolute_difference']
     use_hours = abs(difference) < 1
     amount, unit = duration_parts(difference, use_hours)
@@ -158,14 +179,18 @@ def kpi_cards(report):
         if row is None:
             continue
         before, after, difference = row['baseline'], row['scenario'], row['absolute_difference']
+        low, high = row['paired_difference_ci95']
         if metric == 'share_above_threshold':
             value = f'{before:.1%} → {after:.1%}'
             delta = f'{difference * 100:+.1f} percentage points'
+            if low is not None and high is not None:
+                delta += f' (range {low * 100:+.1f} to {high * 100:+.1f})'
         else:
             # Always one decimal, so a small change stays visible (12.0 → 11.8, not 12 → 12).
             scale, unit = (24, 'hours') if max(abs(before), abs(after)) < 1 else (1, 'days')
             value = f'{before * scale:,.1f} → {after * scale:,.1f} {unit}'
-            delta = signed_duration(difference)
+            delta = (duration_with_range(difference, low, high) if low is not None and high is not None
+                     else signed_duration(difference))
         # Grey when the likely range includes no change; otherwise lower is better.
         color = 'off' if interval_contains_zero(row) else 'inverse'
         cards.append((label, value, delta, color, help_text.format(threshold=threshold_text)))
@@ -204,7 +229,7 @@ def fidelity_counts(report):
     return sum(bool(check['passed']) for check in checks), len(checks)
 
 
-def render_trust(checks, report=None):
+def render_trust(checks, report=None, numbers='the numbers above'):
     st.markdown('#### How far can we trust the starting point?')
     if not checks:
         st.warning('The saved baseline-model checks are unavailable, so the starting point cannot be rated.')
@@ -215,7 +240,7 @@ def render_trust(checks, report=None):
         lines = [f'**{status}: {counts}** checks of how well the baseline model matches later, real declarations.']
         lines += [f"- {c['description']}: {c['passed']} of {c['total']} checks passed." for c in checks]
         if status != 'Passed':
-            lines.append('Some differences from real declarations remain, so treat the numbers above as rough.')
+            lines.append(f'Some differences from real declarations remain, so treat {numbers} as rough.')
         (st.success if status == 'Passed' else st.warning)('\n'.join(lines), icon='✅' if status == 'Passed' else '⚠️')
     if report is not None:
         passed, total = fidelity_counts(report)
@@ -231,6 +256,8 @@ def render_box(engine):
             '- **It is not** proof of real savings. Real savings have to be measured after the change.\n'
             '- **It does not** cover throughput, staff workload or utilisation, only how long declarations take.\n'
             '- The likely range only reflects variation between repeated simulation runs.\n'
+            '- ' + ui.WAITING_NOTE + '\n'
+            '- ' + ui.NO_BOTTLENECK_NOTE + '\n'
             '- ' + ENGINE_NOTES[engine], icon='🧪')
 
 
@@ -240,6 +267,7 @@ VIEWS = ('Approved AI recommendation scenarios', 'What-if analysis (analyst runs
 def render_scenarios(root):
     ui.page_header(PAGE_QUESTION, 'Test a human-approved recommendation on past declarations before changing the real '
                                   'process. No AI provider is called on this page.')
+    ui.scope_note('all recorded declarations (full event log), replayed by the simulation')
     view = st.radio('Scenario Comparison view', VIEWS, horizontal=True, key='scenario_view')
     if view == VIEWS[1]:
         from smartbpm.ui_whatif import render_whatif
@@ -293,6 +321,8 @@ def render_scenarios(root):
         st.markdown(f'**The change:** {change_description(engine, spec, delta)}.')
         reviewer = f" by {record['reviewer']}" if record.get('reviewer') else ''
         st.caption(f'✅ Approved{reviewer} · ' + 'Approved intervention: ' + rid + ' · ' + target)
+        if not gap:  # repetition change: repeats can be legitimate under the official process
+            ui.resubmission_rule()
 
     with st.form('scenario_controls'):
         with st.expander('Run settings (analysts)'):

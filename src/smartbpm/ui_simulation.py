@@ -148,6 +148,13 @@ LEGACY_METHOD='Legacy (for comparison only)'
 
 
 def render_simulation(root):
+    from smartbpm import ui_components as ui
+    from smartbpm.ui_scenarios import render_trust, saved_baseline_checks
+    ui.evidence_badge('whatif')
+    st.info(ui.WHAT_IF_NOTE, icon='🧪')
+    ui.scope_note('fixed training declarations to build the baseline model and later development-validation '
+                  'declarations to check it')
+    render_trust(saved_baseline_checks(root), numbers='the simulated numbers below')
     # The complete-history baseline is the default (index 0); the legacy transition model is kept
     # only so its frozen, failed validation can be compared. No model logic differs by label.
     method=st.radio('Baseline method', [TRACE_METHOD,LEGACY_METHOD],index=0,
