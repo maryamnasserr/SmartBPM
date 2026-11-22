@@ -8,6 +8,9 @@ from types import MappingProxyType
 
 CATALOGUE_VERSION = '1.0'
 RELATIVE_CHANGE_BOUNDS = MappingProxyType({'minimum': -0.5, 'exclusive_maximum': 0})
+# Counterfactual trace replay (docs/simulation/SIMULATION_PROTOCOL.md §5-§6): each type's `replay_operator`.
+REPLAY_MAPPING_VERSION = 'replay-mapping-1.0'
+REPLAY_MIN_POOL_CASES = 30     # protocol §6 pool_too_small
 
 CATALOGUE = MappingProxyType({
     'repeat_probability_adjustment': MappingProxyType({
@@ -16,6 +19,7 @@ CATALOGUE = MappingProxyType({
         'evidence_target_field': 'activity',
         'parameter_units': 'case_fraction',
         'engine': 'historical-repeat-mixture-1.0',
+        'replay_operator': 'O2',   # remove_rework(target = affected_activities[0], s = |relative_change|)
         'mechanism': ('Reweight historical histories: the probability that a sampled case repeats the target '
                       'activity becomes p * (1 + relative_change); conditional histories stay fixed.'),
         'prompt': ('repeat_probability_adjustment (parameter repeated_activity_probability): a hypothetical '
@@ -29,6 +33,7 @@ CATALOGUE = MappingProxyType({
         'evidence_target_field': 'target',
         'parameter_units': 'hours_elapsed',
         'engine': 'observed-gap-scaling-1.0',
+        'replay_operator': 'O1',   # scale_gap(affected_activities[0] -> [1], r = relative_change)
         'mechanism': ('Resample historical histories and multiply every recorded elapsed gap on the cited '
                       'source -> target transition by (1 + relative_change); routing and all other gaps stay fixed.'),
         'prompt': ('observed_gap_scale_adjustment (parameter observed_gap_hours): a hypothetical proportional '
@@ -53,6 +58,12 @@ def entry(intervention_type):
 
 def engines():
     return sorted({item['engine'] for item in CATALOGUE.values()})
+
+
+def replay_operator(intervention_type):
+    """Trace-replay operator id for a type, or None when the type has none (reason `no_operator`)."""
+    item = CATALOGUE.get(intervention_type) if isinstance(intervention_type, str) else None
+    return item['replay_operator'] if item else None
 
 
 def parameters():
