@@ -1,0 +1,6 @@
+Path ID,Path,Cases,Cases changed,Cases with a changed path,Mean before (days),Mean after (days),Δ days,Δ %,Saved per changed case (days)
+V0001,Submitted by employee → Approved by administration → Final approval by supervisor → Payment requested → Payment made,4618,4618,0,9.37724698191858,8.347564239118666,-1.0296827427999133,-10.980650768667722,1.0296827427999142
+V0002,Submitted by employee → Approved by administration → Approved by budget owner → Final approval by supervisor → Payment requested → Payment made,2473,2473,0,12.550128798430457,11.508233473364186,-1.041895325066271,-8.301869580785278,1.0418953250662712
+V0003,Submitted by employee → Final approval by supervisor → Payment requested → Payment made,1392,1392,0,9.891926193659536,8.632698558562154,-1.259227635097382,-12.729852714676678,1.259227635097382
+V0004,Submitted by employee → Approved by pre-approver → Final approval by supervisor → Payment requested → Payment made,575,575,0,9.96624365942029,8.85931533816425,-1.1069283212560386,-11.106775622626365,1.106928321256039
+V0005,Submitted by employee → Rejected by administration → Returned to employee → Submitted by employee → Approved by administration → Final approval by supervisor → Payment requested → Payment made,345,345,0,18.572795725979603,17.52981010802469,-1.042985617954912,-5.6156630016448466,1.0429856179549117
