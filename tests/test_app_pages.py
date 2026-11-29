@@ -1,4 +1,4 @@
-"""Smoke test: all 6 sections of the 5 sidebar pages in app.py render without an exception.
+"""Smoke test: all 7 sections of the 5 sidebar pages in app.py render without an exception.
 
 Process Discovery and Performance & Machine Learning are one page each since the
 plain-language rework; their former sections live in the analyst section and are
@@ -18,15 +18,15 @@ PAGES = {
     'Process Discovery': ['Process Discovery'],
     'Performance & Machine Learning': ['Performance & Machine Learning'],
     'AI Recommendations': ['AI Recommendations'],
-    'Simulation & Comparison': ['Scenario Comparison', 'Process Simulation'],
+    'Simulation & Comparison': ['Current vs AI-recommended', 'Scenario Comparison', 'Process Simulation'],
 }
 
 
 @pytest.mark.integration
-def test_all_6_sections_render_without_exception(monkeypatch):
+def test_all_7_sections_render_without_exception(monkeypatch):
     from streamlit.testing.v1 import AppTest
     monkeypatch.delenv('GROQ_API_KEY', raising=False)
-    assert sum(len(sections) for sections in PAGES.values()) == 6
+    assert sum(len(sections) for sections in PAGES.values()) == 7
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=300).run()
     assert not app.exception, [e.value for e in app.exception]
     visited = []
@@ -40,7 +40,7 @@ def test_all_6_sections_render_without_exception(monkeypatch):
             assert not app.exception, (page, section, [e.value for e in app.exception])
             assert not app.error, (page, section, [e.value for e in app.error])
             visited.append(section)
-    assert len(visited) == 6
+    assert len(visited) == 7
 
 
 @pytest.mark.integration

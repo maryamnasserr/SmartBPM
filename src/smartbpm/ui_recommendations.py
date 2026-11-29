@@ -37,7 +37,7 @@ def repository_for(root):
 
 def go_to_scenarios():
     st.session_state['navigation'] = 'Simulation & Comparison'
-    st.session_state['section_Simulation & Comparison'] = 'Scenario Comparison'
+    st.session_state['section_Simulation & Comparison'] = 'Current vs AI-recommended'
 
 
 NO_KEY_TEXT = ('Live generation is off: no Groq API key found. Add it to %USERPROFILE%\\.streamlit\\secrets.toml '

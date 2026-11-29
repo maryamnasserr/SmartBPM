@@ -24,6 +24,7 @@ def test_trail_renders_all_six_steps_for_an_approved_repeat_recommendation(repos
     monkeypatch.setattr('requests.post', lambda *a, **k: pytest.fail('Scenario must never call Groq'))
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=120).run()
     app.sidebar.radio[0].set_value('Simulation & Comparison').run()
+    app.sidebar.radio[1].set_value('Scenario Comparison').run()  # earlier engines' section (no longer the landing one)
     assert next(r for r in app.radio if r.label == 'Scenario engine').value == 'Repetition'
     next(i for i in app.number_input if i.label == 'Scenario cases per replication').set_value(100)
     next(i for i in app.number_input if i.label == 'Scenario replications').set_value(2)

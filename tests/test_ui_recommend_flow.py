@@ -169,7 +169,8 @@ def test_full_flow_generate_review_and_run_a_tiny_scenario(db, fake_key, monkeyp
     assert RecommendationRepository(db).recommendations()[0]['review_status'] == 'approved'
     assert len(groq.messages) == 1
     button(app, 'Continue to Simulation & Comparison').click().run()
-    assert not app.exception and app.sidebar.radio[1].value == 'Scenario Comparison'
+    assert not app.exception and app.sidebar.radio[1].value == 'Current vs AI-recommended'
+    app.sidebar.radio[1].set_value('Scenario Comparison').run()  # the earlier engines' page
     assert next(r for r in app.radio if r.label == 'Scenario engine').value == engine_label
     next(i for i in app.number_input if i.label == 'Scenario cases per replication').set_value(100)
     next(i for i in app.number_input if i.label == 'Scenario replications').set_value(2)

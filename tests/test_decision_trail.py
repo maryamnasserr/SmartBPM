@@ -68,6 +68,7 @@ def test_trail_renders_all_six_steps_for_the_approved_recommendation(gap_reposit
     monkeypatch.setattr(gap_scenario, 'calibrate', lambda *a: (model, profile(events)))
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=120).run()
     app.sidebar.radio[0].set_value('Simulation & Comparison').run()
+    app.sidebar.radio[1].set_value('Scenario Comparison').run()  # earlier engines' section (no longer the landing one)
     assert any(m.value == '### ' + trail.TRAIL_TITLE for m in app.markdown)
     assert any('Run the what-if above to see its decision trail' in i.value for i in app.info)
     next(i for i in app.number_input if i.label == 'Scenario cases per replication').set_value(100)

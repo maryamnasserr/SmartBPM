@@ -111,6 +111,9 @@ def test_caveats_and_traceability_in_main_views(monkeypatch):
             assert contains(main, RULE_PREFIX)
 
     app.radio(key='navigation').set_value('Simulation & Comparison').run()
+    main, _ = _main_and_analyst(app)  # landing section: current vs AI-recommended process
+    assert contains(main, "Sidebar filters don't apply to this page.") and contains(main, 'not a random simulation')
+    app.radio(key='section_Simulation & Comparison').set_value('Scenario Comparison').run()
     main, _ = _main_and_analyst(app)
     assert contains(main, "Sidebar filters don't apply to this page.")
     app.radio(key='scenario_view').set_value('What-if analysis (analyst runs)').run()

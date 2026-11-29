@@ -15,6 +15,7 @@ from smartbpm.ui_predictive import render_predictive
 from smartbpm.ui_recommendations import render_recommendations
 from smartbpm.ui_simulation import render_simulation
 from smartbpm.ui_scenarios import render_scenarios
+from smartbpm.ui_comparative import render_comparative
 from smartbpm.ui_case import render_case_details
 from smartbpm.ui_discovery import activity_case_event_counts, render_discovery
 from smartbpm.ui_components import analyst_section, caveat, filter_banner
@@ -267,9 +268,9 @@ def main():
             "Process Discovery": ["Process Discovery"],
             "Performance & Machine Learning": ["Performance & Machine Learning"],
             "AI Recommendations": ["AI Recommendations"],
-            "Simulation & Comparison": ["Scenario Comparison", "Process Simulation"],
+            "Simulation & Comparison": ["Current vs AI-recommended", "Scenario Comparison", "Process Simulation"],
         }
-        labels = {"Process Mining": "Process map", "Variants & repetition": "Different process paths", "Case boundaries": "Case completeness & data quality", "Performance Investigation": "Process performance", "ML Preparation": "Model data & methodology", "Scenario Comparison": "What might happen if we change?", "Process Simulation": "Baseline model checks (analysts)"}
+        labels = {"Process Mining": "Process map", "Variants & repetition": "Different process paths", "Case boundaries": "Case completeness & data quality", "Performance Investigation": "Process performance", "ML Preparation": "Model data & methodology", "Current vs AI-recommended": "Current vs AI-recommended process", "Scenario Comparison": "Earlier what-if engines (analysts)", "Process Simulation": "Baseline model checks (analysts)"}
         section = st.radio("Section", sections[page], format_func=lambda x: labels.get(x, x), key="section_" + page) if len(sections[page]) > 1 else sections[page][0]
         st.divider()
         st.markdown("### Filter declarations")
@@ -287,6 +288,10 @@ def main():
             st.caption("Clear an activity or resource selection to show an empty cohort.")
     if section not in ("Overview", "Process Discovery", "Performance & Machine Learning"):
         dataset_header(full, events)
+    if section == 'Current vs AI-recommended':
+        st.divider()
+        render_comparative(ROOT)
+        return
     if section == 'Scenario Comparison':
         st.divider()
         render_scenarios(ROOT)

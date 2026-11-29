@@ -88,7 +88,8 @@ def test_main_view_after_a_tiny_gap_run(gap_repository, model, events, monkeypat
     monkeypatch.setattr(gap_scenario, 'calibrate', lambda *a: (model, profile(events)))
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=120).run()
     app.sidebar.radio[0].set_value('Simulation & Comparison').run()
-    assert app.sidebar.radio[1].value == 'Scenario Comparison'  # the main question is the landing view
+    assert app.sidebar.radio[1].value == 'Current vs AI-recommended'  # the comparative page is the landing view
+    app.sidebar.radio[1].set_value('Scenario Comparison').run()
     assert not app.exception and any(t.value == page.PAGE_QUESTION for t in app.title)
     assert any(m.value.startswith('**Testing:**') for m in app.markdown)
     assert any('Run the what-if above' in i.value for i in app.info)

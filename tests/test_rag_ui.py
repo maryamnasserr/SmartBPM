@@ -81,7 +81,7 @@ def test_generate_review_reuse_and_navigation(ui,package,monkeypatch):
     button(app,'Continue to Simulation & Comparison').click().run()
     assert not app.exception
     assert app.sidebar.radio[0].value=='Simulation & Comparison'
-    assert app.sidebar.radio[1].value=='Scenario Comparison'
+    assert app.sidebar.radio[1].value=='Current vs AI-recommended'
     assert len(calls)==1
 
 
