@@ -120,3 +120,6 @@ $RECYCLE.BIN/
 
 # Local kill switch for live Groq evaluation runs (scripts/evaluate_rag.py)
 outputs/eval/LIVE_RUNS_PAUSED
+
+# Machine-local Claude Code settings (shared .claude/settings.json stays versioned)
+.claude/settings.local.json
