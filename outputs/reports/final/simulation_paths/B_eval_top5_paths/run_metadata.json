@@ -1,0 +1,180 @@
+{
+  "run": "B_eval_top5_paths",
+  "created_at_utc": "2026-11-29T16:58:22+00:00",
+  "script": "scripts/run_path_scenarios.py",
+  "page": "Simulation & Comparison / Current vs AI-recommended process (headless, same functions)",
+  "recommendation_store": {
+    "file": "outputs/eval/eval_recommendations.sqlite3",
+    "role": "exploratory",
+    "read": "temporary copy (read-only)"
+  },
+  "quick_pick": "5 most common paths",
+  "selected_paths": [
+    "V0001",
+    "V0002",
+    "V0003",
+    "V0004",
+    "V0005"
+  ],
+  "case_selection": "all cases on these paths",
+  "coverage": {
+    "paths": 5,
+    "cases": 9403,
+    "population_cases": 10500,
+    "share_of_all_cases": 0.8955238095238095
+  },
+  "case_ids_sha256": "46d3bdc4b583311761d5f6197d90a80218c8923f3c0f7becd7eeaf5a3ab3db21",
+  "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+  "primary_cohort": false,
+  "applied_recommendations": [
+    {
+      "recommendation_id": "GEN-5aaa66422e15412996b6a1a46ec13f52-REC-1",
+      "scenario": "conservative",
+      "reviewer": "maryam",
+      "review_note": ">>",
+      "operator": {
+        "source": "Request Payment",
+        "target": "Payment Handled",
+        "relative_change": -0.3,
+        "operator_id": "O1_scale_gap",
+        "version": "change-operators-1.0",
+        "relation": "Request Payment -> Payment Handled"
+      }
+    }
+  ],
+  "approved_table": [
+    {
+      "Recommendation": "Investigate Reduction of Payment Handled Gap",
+      "ID": "GEN-5aaa66422e15412996b6a1a46ec13f52-REC-1",
+      "Prompt version": "2.3",
+      "RAG": "yes",
+      "Reviewer": "maryam",
+      "Review note": ">>",
+      "Can be applied to these cases": "yes"
+    }
+  ],
+  "not_applied": [
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration SUBMITTED by EMPLOYEE and Declaration APPROVED by ADMINISTRATION",
+      "ID": "GEN-d000b05080634a6da3a3913ac667ab7e-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration SUBMITTED by EMPLOYEE and Declaration APPROVED by ADMINISTRATION",
+      "ID": "GEN-39c66cea766342acb0102f19d196b845-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration APPROVED by BUDGET OWNER and Declaration FINAL_APPROVED by SUPERVISOR",
+      "ID": "GEN-5679813e012e48a38c62d59b2bddbaab-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the repetition of Declaration SUBMITTED by EMPLOYEE",
+      "ID": "GEN-5906b14b410e4545bbf4c545f7eaf64d-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration FINAL_APPROVED by SUPERVISOR and Request Payment",
+      "ID": "GEN-87c207d352144c29b6356e3f7e4abfd9-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration FINAL_APPROVED by SUPERVISOR and Request Payment",
+      "ID": "GEN-1cb9aa746fa84eeb9a47578c08894347-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Request Payment and Payment Handled",
+      "ID": "GEN-7c429cf5ec9d443f9ead3b028d57043b-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Request Payment and Payment Handled",
+      "ID": "GEN-96c6ab8b0ee047f29ba14601d82e33af-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    }
+  ],
+  "seeds": {
+    "sample": 51900,
+    "bootstrap": 51001,
+    "o2_selection": []
+  },
+  "bootstrap_replications": 1000,
+  "verdict": {
+    "code": "recommended",
+    "label": "Recommended",
+    "reason": "Material improvement with the whole 95% range below zero: Average case completion time (first to last recorded step), Share of long-running cases (> 11.11 days); guardrails do not worsen.",
+    "thresholds": {
+      "cycle_time_mean_days": 0.5,
+      "share_long_running": 0.01
+    },
+    "guardrails_worse": []
+  },
+  "verdict_all_declarations": {
+    "code": "recommended",
+    "label": "Recommended",
+    "reason": "Material improvement with the whole 95% range below zero: Average case completion time (first to last recorded step), Share of long-running cases (> 11.11 days); guardrails do not worsen.",
+    "thresholds": {
+      "cycle_time_mean_days": 0.5,
+      "share_long_running": 0.01
+    },
+    "guardrails_worse": [],
+    "n_cases": 10500,
+    "note": "Verdicts are decided on all declarations; the path selection shows where the change acts."
+  },
+  "protocol_verdict": {
+    "code": "supported",
+    "label": "Supported (provisional)",
+    "thresholds": {
+      "cycle_time_mean_days": 0.5,
+      "share_long_running": 0.01
+    },
+    "threshold_status": "PENDING SUPERVISOR CONFIRMATION (protocol 1.0-draft §8); verdicts are provisional",
+    "reason": "Clear improvement at or above the draft threshold: Average case completion time (first to last recorded step), Share of long-running cases (> 11.11 days).",
+    "cohort_scope": "exploratory selection (variant_selection; not the protocol primary cohort)",
+    "primary_cohort": false
+  },
+  "weighted_estimate": {
+    "paths": 5,
+    "selected_cases": 9403,
+    "cases_on_selected_paths": 9403,
+    "population_cases": 10500,
+    "share_of_log": 0.8955238095238095,
+    "weighted_before_days": 10.66131670447966,
+    "weighted_after_days": 9.589228994588016,
+    "weighted_delta_days": -1.072087709891644,
+    "weighted_delta_percent": -10.055865889821801,
+    "unweighted_delta_days": -1.0720877098916421,
+    "whole_log_delta_days": -0.9600800701058201,
+    "version": "replay-breakdown-1.0"
+  },
+  "combined_effect": {
+    "affected_cases": 9403,
+    "events_removed": 0,
+    "elapsed_days_removed": 10080.84073611111,
+    "mean_days_saved_per_affected_case": 1.0720877098916421,
+    "median_days_saved_per_affected_case": 0.9713298611111121,
+    "affected_cases_with_unseen_path": 0,
+    "delta_cycle_time_mean_days": -1.0720877098916421,
+    "delta_share_long_running": -0.04945230245666277
+  },
+  "checks_passed": "8 of 8",
+  "breakdown_version": "replay-breakdown-1.0"
+}

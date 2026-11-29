@@ -23,10 +23,9 @@ def test_five_pages_and_real_case_search():
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception, page
     app.sidebar.radio[0].set_value('Process Discovery').run()
-    app.sidebar.radio[1].set_value('Case explorer').run()
     app.text_input(key='case_search').set_value('declaration 108210').run()
     assert not app.exception
-    assert app.selectbox[0].value=='declaration 108210'
+    assert app.selectbox(key='case_select').value=='declaration 108210'
     assert any(m.value=='18' for m in app.metric)
     app.text_input(key='case_search').set_value('no-such-declaration-xyz').run()
     assert not app.exception

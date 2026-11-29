@@ -112,6 +112,7 @@ def test_real_ui_runs_replays_and_switches_to_legacy():
     from streamlit.testing.v1 import AppTest
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=120).run()
     app.sidebar.radio[0].set_value('Simulation & Comparison').run()
+    app.sidebar.radio[1].set_value('Process Simulation').run()
     assert not app.exception
     assert app.radio(key='simulation_method').value=='Complete-history baseline'
     assert app.radio(key='simulation_method').options==['Complete-history baseline','Legacy (for comparison only)']
@@ -137,6 +138,7 @@ def test_missing_trace_artifacts_have_no_substitute_results(monkeypatch):
     monkeypatch.setattr(trace_workflow,'load_trace_bundle',missing)
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=120).run()
     app.sidebar.radio[0].set_value('Simulation & Comparison').run()
+    app.sidebar.radio[1].set_value('Process Simulation').run()
     assert not app.exception
     assert any('missing or inconsistent' in x.value for x in app.error)
     assert len(app.metric)==0

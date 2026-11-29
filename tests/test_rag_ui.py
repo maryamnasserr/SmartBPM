@@ -45,7 +45,7 @@ def test_ready_sources_exports_and_scope_state(ui,package):
     assert not app.exception and any('RAG ready' in s.value for s in app.success)
     button(app,'Load verified evidence').click().run()
     assert not app.exception
-    assert any('OFF-003' in e.label for e in app.expander)
+    assert any('OFF-003' in m.value for m in app.markdown)  # official passage shown in step 2
     assert not button(app,'Generate recommendations').disabled
     assert any(b.label=='Export retrieved source snapshot' for b in app.get('download_button'))
     next(s for s in app.selectbox if s.label=='Process analysis scope').set_value('Cases containing activity').run()
@@ -65,8 +65,9 @@ def test_generate_review_reuse_and_navigation(ui,package,monkeypatch):
     assert not calls
     button(app,'Generate recommendations').click().run()
     assert not app.exception and len(calls)==1
-    assert any('Why did SmartBPM recommend this?' in m.value for m in app.markdown)
-    assert any('Relevant documented knowledge' in m.value for m in app.markdown)
+    assert any('Why we think so' in m.value for m in app.markdown)
+    assert any('What the official rules say' in m.value for m in app.markdown)
+    assert any('This is a candidate, not a decision.' in w.value for w in app.warning)
     button(app,'Generate recommendations').click().run()
     assert not app.exception and len(calls)==1
     assert any('Reused saved result' in i.value for i in app.info)
@@ -80,7 +81,7 @@ def test_generate_review_reuse_and_navigation(ui,package,monkeypatch):
     button(app,'Continue to Simulation & Comparison').click().run()
     assert not app.exception
     assert app.sidebar.radio[0].value=='Simulation & Comparison'
-    assert app.sidebar.radio[1].value=='Scenario Comparison'
+    assert app.sidebar.radio[1].value=='Current vs AI-recommended'
     assert len(calls)==1
 
 

@@ -9,6 +9,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
+from smartbpm import ui_components as ui
 from smartbpm import whatif
 
 FILES = {'baseline': 'whatif_baseline', 'sweep': 'whatif_sweep', 'top3': 'whatif_top3', 'rework': 'whatif_rework'}
@@ -66,6 +67,7 @@ def _templates(root):
 
 def render_whatif(root):
     st.markdown('### What-if analysis: what happens to the whole process if we optimise one step?')
+    ui.evidence_badge('whatif')
     st.info(whatif.DISCLAIMER)
     st.caption(SEPARATE)
     saved = load_saved(root)

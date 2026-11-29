@@ -1,7 +1,13 @@
-﻿"""Declaration history with explicit reference population and gap rules."""
+﻿"""Declaration history with explicit reference population and gap rules.
+
+``case_picker`` + ``render_case_story`` form the plain-language "story of one
+declaration" on the Process Discovery page; ``render_case_details`` keeps the
+technical case explorer (timeline chart, raw table, downloads) for the analyst section.
+"""
 import pandas as pd
 import streamlit as st
 import plotly.graph_objects as go
+from smartbpm.business_view import ACTIVITY_LABELS
 from smartbpm.dashboard import C, csv_bytes
 
 
@@ -11,16 +17,40 @@ def case_history(events, case_id):
     return history
 
 
-def render_case(events, cases):
-    st.subheader('What happened to this declaration?')
+def case_picker(cases):
+    """Search box and declaration selector. Returns (case_id or None, matching case rows)."""
     query = st.text_input('Search by declaration ID', key='case_search', help='Matches any part of an actual ID, ignoring letter case.')
     matches = cases.loc[cases[C.case].str.contains(query, case=False, regex=False, na=False)]
     st.caption(f'{len(matches):,} matching declarations within the historical filters.')
     if matches.empty:
         st.info('No declaration matches. Clear the search or reset the historical filters.')
         st.button('Clear search', on_click=lambda: st.session_state.update(case_search=''))
+        return None, matches
+    return st.selectbox('Select a declaration', matches[C.case].tolist(), key='case_select'), matches
+
+
+def render_case_story(cases, case_id, history):
+    """Plain headline numbers and one sentence for the selected declaration."""
+    row = cases.set_index(C.case).loc[case_id]
+    cols = st.columns(3)
+    cols[0].metric('Steps recorded', len(history), border=True)
+    cols[1].metric('Days from first to last step', f'{row.elapsed_days:.1f}', border=True,
+                   help='Calendar time, including waiting, nights and weekends.')
+    percentile = float(cases.elapsed_days.le(row.elapsed_days).mean())
+    cols[2].metric('Declarations as fast or faster', f'{percentile:.0%}', border=True,
+                   help='Share of the matching declarations (including this one) whose span is equal or shorter.')
+    first, last = (ACTIVITY_LABELS.get(a, a) for a in (row.start_activity, row.end_activity))
+    st.write(f'It starts with **{first}** and its last recorded step is **{last}**, '
+             f'{row.elapsed_days:.1f} days later (typical: {cases.elapsed_days.median():.1f} days). '
+             'The last recorded step is not necessarily the final outcome.')
+
+
+def render_case_details(events, cases, case_id, matches):
+    """Technical case explorer: timeline chart, raw event table and downloads."""
+    st.subheader('What happened to this declaration?')
+    if case_id is None:
+        st.caption('Select a declaration in "The story of one declaration" above.')
         return
-    case_id = st.selectbox('Select a declaration', matches[C.case].tolist())
     row = cases.set_index(C.case).loc[case_id]
     history = case_history(events, case_id)
     cols = st.columns(3)

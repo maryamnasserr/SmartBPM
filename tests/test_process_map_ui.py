@@ -133,22 +133,22 @@ def test_ui_all_edges_activity_inspection_and_empty_display():
         pytest.skip('Local dataset unavailable')
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
     app.sidebar.radio[0].set_value('Process Discovery').run()
-    app.sidebar.radio[1].set_value('Process Mining').run()
     assert not app.exception
-    assert len(app.get('echarts_chart'))==1
+    # Main view: five-stage map; analyst section: the 17-activity map (last chart).
+    assert len(app.get('echarts_chart'))==2
     assert app.number_input(key='map_limit').value==7
     app.radio(key='map_detail').set_value('Detailed Process').run()
     assert not app.exception
-    assert len(json.loads(app.get('echarts_chart')[0].proto.spec)['series'][0]['links'])==39
-    assert len(json.loads(app.get('echarts_chart')[0].proto.spec)['series'][0]['data'])==17
+    assert len(json.loads(app.get('echarts_chart')[-1].proto.spec)['series'][0]['links'])==39
+    assert len(json.loads(app.get('echarts_chart')[-1].proto.spec)['series'][0]['data'])==17
     app.selectbox(key='map_activity').set_value('Declaration SAVED by EMPLOYEE').run()
     assert not app.exception
     assert next(m.value for m in app.metric if m.label=='Activity occurrences')=='135'
     app.radio(key='map_detail').set_value('Main Process').run()
     app.number_input(key='map_minimum').set_value(100000).run()
     assert not app.exception
-    assert app.metric[0].value=='10,500'
-    assert any(n['itemStyle']['borderType']=='dashed' for n in json.loads(app.get('echarts_chart')[0].proto.spec)['series'][0]['data'])
+    assert next(m.value for m in app.metric if m.label=='Matching declarations')=='10,500'
+    assert any(n['itemStyle']['borderType']=='dashed' for n in json.loads(app.get('echarts_chart')[-1].proto.spec)['series'][0]['data'])
 
 
 

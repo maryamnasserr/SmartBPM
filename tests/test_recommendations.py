@@ -326,5 +326,5 @@ def test_recommendation_dashboard_workflow(monkeypatch, tmp_path, package):
     headings = ' '.join(m.value for m in app.markdown)
     assert 'Approved hypotheses and simulation hand-off' in headings and 'Not Yet Evaluated' not in headings
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('Predictive Analytics').run()
+    app.toggle(key='perf_ml_technical').set_value(True).run()
     assert not app.exception

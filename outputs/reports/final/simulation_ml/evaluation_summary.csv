@@ -1,0 +1,7 @@
+id,arm,operator,target,magnitude,check_hours,executable,reason,d_mean_days,d_mean_ci,d_long_pp,d_long_ci,d_rework_pp,d_p90_days,affected_cases,lever_rank_at_standard_magnitude,n_levers,break_even_magnitude,verdict
+RANDOM,Random,O2,Declaration SUBMITTED by EMPLOYEE,0.3,,True,,-0.424,"[-0.554, -0.307]",-1.39,"[-1.70, -1.07]",-3.5,-0.792,184,1,4,0.4,Recommended
+HEURISTIC,Heuristic,O1,Request Payment -> Payment Handled,-0.3,,True,,-0.974,"[-0.993, -0.955]",-4.57,"[-5.16, -3.98]",0.0,-1.351,5008,1,11,0.2,Recommended
+HYBRID,Hybrid,O1,Request Payment -> Payment Handled,-0.3,,True,,-0.974,"[-0.991, -0.955]",-4.57,"[-5.14, -4.02]",0.0,-1.351,5008,1,11,0.2,Recommended
+GEN-66277cbe33c241489978f667dddf6237-REC-1+ML,LLM+ML,O2,Declaration SUBMITTED by EMPLOYEE,0.3,,True,,-0.09,"[-0.131, -0.056]",-0.59,"[-0.80, -0.38]",-1.22,-0.063,64,1,4,,Inconclusive
+GEN-b273e221da144da193ff47dd63ee9d1c-REC-1+ML,LLM+ML,O2,Declaration APPROVED by ADMINISTRATION,0.3,,True,,-0.026,"[-0.055, -0.005]",-0.1,"[-0.19, -0.02]",-0.1,-0.019,6,2,4,,Inconclusive
+GEN-5aaa66422e15412996b6a1a46ec13f52-REC-1+ML,LLM+ML,O1,Request Payment -> Payment Handled,-0.3,,True,,-0.166,"[-0.176, -0.156]",-1.1,"[-1.41, -0.84]",0.0,-0.087,880,1,11,,Recommended

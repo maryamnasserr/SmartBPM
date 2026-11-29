@@ -1,0 +1,274 @@
+{
+  "run": "A_eval_all_paths",
+  "created_at_utc": "2026-11-29T16:58:15+00:00",
+  "script": "scripts/run_path_scenarios.py",
+  "page": "Simulation & Comparison / Current vs AI-recommended process (headless, same functions)",
+  "recommendation_store": {
+    "file": "outputs/eval/eval_recommendations.sqlite3",
+    "role": "exploratory",
+    "read": "temporary copy (read-only)"
+  },
+  "quick_pick": "All paths",
+  "selected_paths": [
+    "V0001",
+    "V0002",
+    "V0003",
+    "V0004",
+    "V0005",
+    "V0006",
+    "V0007",
+    "V0008",
+    "V0009",
+    "V0010",
+    "V0011",
+    "V0012",
+    "V0013",
+    "V0014",
+    "V0015",
+    "V0016",
+    "V0017",
+    "V0018",
+    "V0019",
+    "V0020",
+    "V0021",
+    "V0022",
+    "V0023",
+    "V0024",
+    "V0025",
+    "V0026",
+    "V0027",
+    "V0028",
+    "V0029",
+    "V0030",
+    "V0031",
+    "V0032",
+    "V0033",
+    "V0034",
+    "V0035",
+    "V0036",
+    "V0037",
+    "V0038",
+    "V0039",
+    "V0040",
+    "V0041",
+    "V0042",
+    "V0043",
+    "V0044",
+    "V0045",
+    "V0046",
+    "V0047",
+    "V0048",
+    "V0049",
+    "V0050",
+    "V0051",
+    "V0052",
+    "V0053",
+    "V0054",
+    "V0055",
+    "V0056",
+    "V0057",
+    "V0058",
+    "V0059",
+    "V0060",
+    "V0061",
+    "V0062",
+    "V0063",
+    "V0064",
+    "V0065",
+    "V0066",
+    "V0067",
+    "V0068",
+    "V0069",
+    "V0070",
+    "V0071",
+    "V0072",
+    "V0073",
+    "V0074",
+    "V0075",
+    "V0076",
+    "V0077",
+    "V0078",
+    "V0079",
+    "V0080",
+    "V0081",
+    "V0082",
+    "V0083",
+    "V0084",
+    "V0085",
+    "V0086",
+    "V0087",
+    "V0088",
+    "V0089",
+    "V0090",
+    "V0091",
+    "V0092",
+    "V0093",
+    "V0094",
+    "V0095",
+    "V0096",
+    "V0097",
+    "V0098",
+    "V0099"
+  ],
+  "case_selection": "all cases on these paths",
+  "coverage": {
+    "paths": 99,
+    "cases": 10500,
+    "population_cases": 10500,
+    "share_of_all_cases": 1.0
+  },
+  "case_ids_sha256": "972b7ececa29b4d031384abc361eddc736b3560a5e4120d68133b5872ac7da98",
+  "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+  "primary_cohort": true,
+  "applied_recommendations": [
+    {
+      "recommendation_id": "GEN-5aaa66422e15412996b6a1a46ec13f52-REC-1",
+      "scenario": "conservative",
+      "reviewer": "maryam",
+      "review_note": ">>",
+      "operator": {
+        "source": "Request Payment",
+        "target": "Payment Handled",
+        "relative_change": -0.3,
+        "operator_id": "O1_scale_gap",
+        "version": "change-operators-1.0",
+        "relation": "Request Payment -> Payment Handled"
+      }
+    }
+  ],
+  "approved_table": [
+    {
+      "Recommendation": "Investigate Reduction of Payment Handled Gap",
+      "ID": "GEN-5aaa66422e15412996b6a1a46ec13f52-REC-1",
+      "Prompt version": "2.3",
+      "RAG": "yes",
+      "Reviewer": "maryam",
+      "Review note": ">>",
+      "Can be applied to these cases": "yes"
+    }
+  ],
+  "not_applied": [
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration SUBMITTED by EMPLOYEE and Declaration APPROVED by ADMINISTRATION",
+      "ID": "GEN-d000b05080634a6da3a3913ac667ab7e-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration SUBMITTED by EMPLOYEE and Declaration APPROVED by ADMINISTRATION",
+      "ID": "GEN-39c66cea766342acb0102f19d196b845-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration APPROVED by BUDGET OWNER and Declaration FINAL_APPROVED by SUPERVISOR",
+      "ID": "GEN-5679813e012e48a38c62d59b2bddbaab-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the repetition of Declaration SUBMITTED by EMPLOYEE",
+      "ID": "GEN-5906b14b410e4545bbf4c545f7eaf64d-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration FINAL_APPROVED by SUPERVISOR and Request Payment",
+      "ID": "GEN-87c207d352144c29b6356e3f7e4abfd9-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Declaration FINAL_APPROVED by SUPERVISOR and Request Payment",
+      "ID": "GEN-1cb9aa746fa84eeb9a47578c08894347-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Request Payment and Payment Handled",
+      "ID": "GEN-7c429cf5ec9d443f9ead3b028d57043b-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    },
+    {
+      "Recommendation": "Investigate the elapsed gap between Request Payment and Payment Handled",
+      "ID": "GEN-96c6ab8b0ee047f29ba14601d82e33af-REC-1",
+      "Status": "pending review",
+      "Reviewer": "—",
+      "Why it is not applied": "Needs a human review on AI Recommendations (currently pending)."
+    }
+  ],
+  "seeds": {
+    "sample": 51900,
+    "bootstrap": 51001,
+    "o2_selection": []
+  },
+  "bootstrap_replications": 1000,
+  "verdict": {
+    "code": "recommended",
+    "label": "Recommended",
+    "reason": "Material improvement with the whole 95% range below zero: Average case completion time (first to last recorded step), Share of long-running cases (> 11.11 days); guardrails do not worsen.",
+    "thresholds": {
+      "cycle_time_mean_days": 0.5,
+      "share_long_running": 0.01
+    },
+    "guardrails_worse": []
+  },
+  "verdict_all_declarations": {
+    "code": "recommended",
+    "label": "Recommended",
+    "reason": "Material improvement with the whole 95% range below zero: Average case completion time (first to last recorded step), Share of long-running cases (> 11.11 days); guardrails do not worsen.",
+    "thresholds": {
+      "cycle_time_mean_days": 0.5,
+      "share_long_running": 0.01
+    },
+    "guardrails_worse": [],
+    "n_cases": 10500,
+    "note": "Verdicts are decided on all declarations; the path selection shows where the change acts."
+  },
+  "protocol_verdict": {
+    "code": "supported",
+    "label": "Supported (provisional)",
+    "thresholds": {
+      "cycle_time_mean_days": 0.5,
+      "share_long_running": 0.01
+    },
+    "threshold_status": "PENDING SUPERVISOR CONFIRMATION (protocol 1.0-draft §8); verdicts are provisional",
+    "reason": "Clear improvement at or above the draft threshold: Average case completion time (first to last recorded step), Share of long-running cases (> 11.11 days).",
+    "cohort_scope": "protocol primary cohort (all recorded cases)",
+    "primary_cohort": true
+  },
+  "weighted_estimate": {
+    "paths": 99,
+    "selected_cases": 10500,
+    "cases_on_selected_paths": 10500,
+    "population_cases": 10500,
+    "share_of_log": 1.0,
+    "weighted_before_days": 11.525721979717813,
+    "weighted_after_days": 10.500630855048502,
+    "weighted_delta_days": -1.025091124669311,
+    "weighted_delta_percent": -8.893942839096736,
+    "unweighted_delta_days": -1.0250911246693122,
+    "whole_log_delta_days": -1.025091124669312,
+    "version": "replay-breakdown-1.0"
+  },
+  "combined_effect": {
+    "affected_cases": 10037,
+    "events_removed": 0,
+    "elapsed_days_removed": 10763.456809027779,
+    "mean_days_saved_per_affected_case": 1.0723778827366521,
+    "median_days_saved_per_affected_case": 0.9721423611111124,
+    "affected_cases_with_unseen_path": 0,
+    "delta_cycle_time_mean_days": -1.0250911246693128,
+    "delta_share_long_running": -0.047619047619047616
+  },
+  "checks_passed": "8 of 8",
+  "breakdown_version": "replay-breakdown-1.0"
+}

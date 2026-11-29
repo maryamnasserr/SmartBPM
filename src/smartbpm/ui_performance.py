@@ -47,7 +47,7 @@ def render_performance(events, full_events, tables):
         st.dataframe(variants,hide_index=True,width="stretch")
         st.download_button("Export investigated variants",csv_bytes(variants),"smartbpm_investigated_variants.csv","text/csv",on_click="ignore")
     with design_tab:
-        st.info("Frozen research design anchored to the FULL dataset. Sidebar filters change historical charts, not the target threshold or temporal split. Trained-model validation results are available in Predictive Analytics.")
+        st.info("Frozen research design anchored to the FULL dataset. Sidebar filters change historical charts, not the target threshold or temporal split. Trained-model validation results are in the 'Model evaluation & explanations' tab.")
         st.markdown("#### Predict a longer observed case span")
         st.write("Selected because it has a measurable continuous time basis and a manageable binary research label. Repetition is less frequent and semantically ambiguous; rare variants combine sparse, sample-dependent outcomes.")
         st.write(f"Target = 1 if observed elapsed days > {definition['threshold_days']!r}; otherwise 0.")
@@ -60,7 +60,7 @@ def render_performance(events, full_events, tables):
         st.dataframe(views['prediction_points'],hide_index=True,width="stretch")
         st.caption("First-event resource/role are constant, with only two activities. Second event provides nine activities and a median 51-second prefix, at the cost of excluding singleton traces. A submission landmark excludes saved-only cases. A landmark at the last observed timestamp has little observed lead time.")
         st.write("Candidate features: "+", ".join(definition['candidate_features']))
-        st.caption("These are Day 6 candidates. The implemented Days 7–8 primary features and final unresolved partitions are shown in ML Preparation. Resource and role remain sensitivity-only until ingestion-time availability is verified.")
+        st.caption("These are Day 6 candidates. The implemented Days 7–8 primary features and final unresolved partitions are shown in the 'Model data & partitions' tab. Resource and role remain sensitivity-only until ingestion-time availability is verified.")
         st.write(definition['attribute_availability'])
         with st.expander("Leakage rules and proposed evaluation"):
             st.write(definition['evaluation'])

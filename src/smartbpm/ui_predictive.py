@@ -45,16 +45,24 @@ def chart(fig,key):
     st.plotly_chart(fig,width='stretch',key=key,config={'displaylogo':False,'responsive':True})
 
 
+BUNDLE_ERRORS=(OSError,ValueError,KeyError,TypeError)
+
+
+def load_bundle(root):
+    """Saved models + validation-only data (cached; re-verified when any artifact changes). Raises BUNDLE_ERRORS."""
+    directory=root/'outputs/models/day11_12'
+    times=[p.stat().st_mtime_ns for p in [directory/'manifest.json',directory/'models.joblib',
+        directory/'validation_report.json',directory/'validation_predictions.parquet',
+        root/'data/processed/domestic_declarations_ml_ready.parquet']]
+    return cached_bundle(str(root),*times)
+
+
 def render_predictive(root):
     st.subheader('Predictive Analytics')
     st.caption('EVENT-2 RISK  /  HISTORICAL VALIDATION WORKBENCH')
     try:
-        directory=root/'outputs/models/day11_12'
-        times=[p.stat().st_mtime_ns for p in [directory/'manifest.json',directory/'models.joblib',
-            directory/'validation_report.json',directory/'validation_predictions.parquet',
-            root/'data/processed/domestic_declarations_ml_ready.parquet']]
-        models,predictions,report,manifest,validation,importance,background=cached_bundle(str(root),*times)
-    except (OSError,ValueError,KeyError,TypeError) as exc:
+        models,predictions,report,manifest,validation,importance,background=load_bundle(root)
+    except BUNDLE_ERRORS as exc:
         st.error(f'Predictive artifacts unavailable or inconsistent: {exc}')
         st.code('python scripts/run_day11_12.py')
         return

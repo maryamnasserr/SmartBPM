@@ -18,7 +18,7 @@ app has no log upload or import.
 | Performance & ML | Long-case investigation; early long-span risk models (logistic regression, decision tree, random forest, gradient boosting) with saved **historical validation** results; the final test set is **locked** |
 | Explainable AI | Permutation importance and exact grouped Shapley explanations on the six original features |
 | AI recommendations | Verified evidence → one explicit Groq request (`openai/gpt-oss-20b`) → strict validation → human review in SQLite. Optional local RAG grounding |
-| Simulation & comparison | Complete-history baseline simulation (with the legacy model kept for comparison) and paired baseline-vs-scenario runs for approved recommendations, with an exact closed-form expectation |
+| Simulation & comparison | **Current vs AI-recommended process**: the same recorded cases replayed as they happened and with the approved recommendations applied as explicit change operators, compared side by side with paired 95% ranges, validation checks and an exploratory robustness & sensitivity area (sensitivity sweep, O1/O2/combined comparison, lever ranking, later-period check). Historical case replay with controlled interventions, not resource-constrained discrete-event simulation ([docs/simulation/COMPARATIVE_WHATIF.md](docs/simulation/COMPARATIVE_WHATIF.md)). Analyst sections: complete-history baseline simulation (with the legacy model kept for comparison) and paired baseline-vs-scenario runs for approved recommendations, with an exact closed-form expectation |
 
 Everything except AI generation works offline without credentials. For how it is built see
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a page-by-page guide see [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
@@ -29,7 +29,7 @@ Everything except AI generation works offline without credentials. For how it is
 data/raw/DomesticDeclarations.xes
   └─ scripts/run_day2.py ─────────────► data/processed/*cleaned.parquet ──► app (Overview, Discovery, Performance)
        └─ scripts/run_day6.py, prepare_ml_dataset.py ─► ML-ready data
-            └─ scripts/run_day9_10.py, run_day11_12.py ─► outputs/models/ (frozen) ──► Predictive Analytics
+            └─ scripts/run_day9_10.py, run_day11_12.py ─► outputs/models/ (frozen) ──► Performance & ML page
        └─ scripts/run_trace_baseline.py ─► outputs/simulations/ ──► Process Simulation
   app: evidence → Groq → validation → human review → Scenario Comparison
 ```
@@ -100,7 +100,7 @@ Open **http://localhost:8501**. `.streamlit/config.toml` also sets port 8501.
 - **Skipped test:** marked `locked`, because it reads rows of the reserved final ML test partition. It runs only
   with `pytest -m locked`.
 - **No live Groq calls:** Groq traffic is mocked in every test.
-- **UI coverage:** `tests/test_app_pages.py` renders all 12 app sections, plus the High-delay transitions tab, with Streamlit AppTest.
+- **UI coverage:** `tests/test_app_pages.py` renders all 8 app sections, plus the High-delay transitions tab, with Streamlit AppTest.
 - **History:** current results are recorded in [docs/status/](docs/status/).
 
 ## Reproduce results

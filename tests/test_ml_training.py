@@ -177,15 +177,16 @@ def test_actual_frozen_dataset_and_locked_test(monkeypatch):
 def test_predictive_dashboard_real_values_and_controls():
     from streamlit.testing.v1 import AppTest
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
+    metric=lambda label:next(m.value for m in app.metric if m.label==label)
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('Predictive Analytics').run()
+    app.toggle(key='perf_ml_technical').set_value(True).run()
     assert not app.exception
-    assert [m.value for m in app.metric[:2]]==['5,783','1,752']
+    assert [metric('Training cases'),metric('Validation cases')]==['5,783','1,752']
     from smartbpm.ml_advanced import NAMES as ADVANCED_NAMES
     report=json.loads((ROOT/'outputs/models/day11_12/validation_report.json').read_text())
-    assert app.metric[2].value in ['Logistic','Forest','Boosting','Small tree','Prevalence','Elapsed only']
+    assert metric('Preferred model') in ['Logistic','Forest','Boosting','Small tree','Prevalence','Elapsed only']
     assert len(app.get('plotly_chart'))>=7
-    assert app.metric[3].value==f"{next(r for r in report['comparison'] if r['family']==report['preferred_model'])['average_precision']:.3f}"
+    assert metric('Validation average precision')==f"{next(r for r in report['comparison'] if r['family']==report['preferred_model'])['average_precision']:.3f}"
     for family in ['tree','elapsed','prevalence','logistic']:
         app.selectbox(key='predictive_model').set_value(family).run()
         assert not app.exception
@@ -194,11 +195,10 @@ def test_predictive_dashboard_real_values_and_controls():
     app.selectbox(key='predictive_case').set_value(app.selectbox(key='predictive_case').options[-1]).run()
     assert not app.exception
     app.sidebar.multiselect[0].set_value([]).run()
-    assert not app.exception and app.metric[1].value=='1,752'
+    assert not app.exception and metric('Validation cases')=='1,752'
     app.sidebar.radio[0].set_value('Performance & Machine Learning').run()
-    app.sidebar.radio[1].set_value('ML Preparation').run()
     assert not app.exception
-    assert any('Open Predictive Analytics' in element.value for element in app.info)
+    assert any('Model evaluation & explanations' in element.value for element in app.info)
     assert not any('has not been trained' in element.value for element in app.info)
     app.sidebar.button[0].click().run()
     app.sidebar.radio[0].set_value('Overview').run()

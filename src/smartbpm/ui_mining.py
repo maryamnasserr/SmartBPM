@@ -130,7 +130,7 @@ def render_mining(events, summary, tables, full_cases=None):
         repeats = tables["repeated_activity_summary"]
         if len(repeats):
             st.write(f"{summary['cases_with_repeated_activities']:,} cases repeat an activity. The most commonly repeated label is {repeats.iloc[0][C.activity]} ({int(repeats.iloc[0]['cases']):,} cases). Repetition alone is not a defect.")
-        st.caption("Compare longer cases and alternative targets in Performance Investigation. These observations describe associations, not causes.")
+        st.caption("Compare longer cases and alternative targets in Performance & Machine Learning (analyst details → Historical performance). These observations describe associations, not causes.")
         with st.expander("Exact activity names, display codes and related transitions"):
             st.caption("A01-style codes are generated display identifiers, not codes supplied by the XES dataset. Original activity names and counts are preserved. Readable box labels only change presentation.")
             st.dataframe(pd.DataFrame(inventory), hide_index=True, width="stretch")

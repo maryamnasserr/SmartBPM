@@ -104,8 +104,9 @@ $RECYCLE.BIN/
 # Disposable headless browser profiles from Days 30-32 verification
 /outputs/reports/day30_32/browser/profile_*/
 
-# Disposable Day 33 browser verification profiles
+# Disposable Day 33 browser verification profiles and re-creatable export downloads
 /outputs/reports/day33/browser/profile_*/
+/outputs/reports/day33/browser/downloads/
 
 # Any headless browser profile used by verification scripts (may hold cookies,
 # history and Crashpad crash dumps) and local recovery checkpoints
@@ -119,3 +120,6 @@ $RECYCLE.BIN/
 
 # Local kill switch for live Groq evaluation runs (scripts/evaluate_rag.py)
 outputs/eval/LIVE_RUNS_PAUSED
+
+# Machine-local Claude Code settings (shared .claude/settings.json stays versioned)
+.claude/settings.local.json

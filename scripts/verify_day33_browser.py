@@ -58,10 +58,44 @@ def main():
             def settled():
                 b.wait("document.querySelector('[data-testid=stApp]')?.getAttribute('data-test-script-state')==='notRunning'",seconds=180)
                 assert b.js("document.querySelectorAll('[data-testid=stException]').length")==0
-            def page(label, text):
+            # Navigation after the plain-language redesign: five sidebar pages; only Simulation &
+            # Comparison has a second-level section radio. Former technical sections now live in the
+            # collapsed "For analysts – technical details" expander or, on Performance & Machine
+            # Learning, behind the "Show technical details" toggle (three tabs).
+            def real_click(selector, text):
+                # React-aria switches and Streamlit tabs ignore element.click(); send a real mouse click.
+                rect = b.js('(()=>{const e=Array.from(document.querySelectorAll('+json.dumps(selector)+')).find(x=>x.innerText.trim().includes('+json.dumps(text)+'));if(!e)return null;e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [r.left+Math.min(12,r.width/2),r.top+r.height/2]})()')
+                assert rect, 'Element not found: '+selector+' '+text
+                for kind in ('mousePressed','mouseReleased'):
+                    b.command('Input.dispatchMouseEvent',{'type':kind,'x':rect[0],'y':rect[1],'button':'left','clickCount':1})
+            def nav(label, arrived):
+                # settled() alone can pass before the rerun starts; wait for the target page's own text.
                 b.click('[data-testid=stSidebar] [data-testid=stRadio] label',label)
+                b.wait('!!document.body?.innerText.includes('+json.dumps(arrived)+')',seconds=180); settled()
+            def open_analyst():
+                label = json.dumps('For analysts – technical details')
+                b.wait('Array.from(document.querySelectorAll("details")).some(d=>d.querySelector("summary")?.innerText.includes('+label+'))',seconds=180)
+                b.js('Array.from(document.querySelectorAll("details")).filter(d=>!d.open&&d.querySelector("summary")?.innerText.includes('+label+')).forEach(d=>d.querySelector("summary").click())')
+                b.wait('Array.from(document.querySelectorAll("details")).filter(d=>d.querySelector("summary")?.innerText.includes('+label+')).every(d=>d.open)',seconds=30)
+                settled()
+            def technical_toggle_on():
+                # The toggle renders below the main view, after the slower content; wait for it first.
+                b.wait('Array.from(document.querySelectorAll("[data-testid=stCheckbox]")).some(e=>e.innerText.includes("Show technical details"))',seconds=180)
+                if not b.js('Array.from(document.querySelectorAll("[data-testid=stCheckbox] input")).some(i=>i.checked&&i.closest("[data-testid=stCheckbox]").innerText.includes("Show technical details"))'):
+                    real_click('[data-testid=stCheckbox] label','Show technical details')
+                b.wait("Array.from(document.querySelectorAll('[role=tab]')).some(t=>t.innerText.includes('Model evaluation & explanations'))",seconds=180)
+                settled()
+            def tab(label):
+                real_click('[role=tab]',label)
+                b.wait('Array.from(document.querySelectorAll("[role=tab]")).some(t=>t.innerText.trim().includes('+json.dumps(label)+')&&t.getAttribute("aria-selected")==="true")',seconds=30)
+                settled()
+            def page(label, text, setup=None):
+                if setup:
+                    setup()
                 b.wait('document.body.innerText.includes('+json.dumps(text)+')',seconds=180)
                 settled(); results['pages'][label] = True
+            def scroll_to(text):
+                b.js('(()=>{const e=Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,p")).find(x=>x.innerText.includes('+json.dumps(text)+'));if(e)e.scrollIntoView({block:"start"})})()')
             def screenshot(name):
                 b.screenshot(name+'.png')
             def download(label, pattern):
@@ -76,26 +110,42 @@ def main():
                         return result
                     time.sleep(.25)
                 raise AssertionError('Download not received: '+label)
-            b.wait("document.body.innerText.includes('Time across the observed process')",seconds=180); settled()
-            results['pages']['Overview'] = True; screenshot('overview')
-            page('Process Discovery','Process Intelligence Workspace')
+            # Overview: the former technical Overview is in the analyst expander.
+            b.wait("!!document.body?.innerText.includes('How are travel declarations handled?')",seconds=180); settled()
+            page('Overview','Time across the observed process',open_analyst); screenshot('overview')
+            # Process Discovery: former Process Mining / Activities & resources sections are in its analyst expander.
+            nav('Process Discovery','How does the process actually flow?')
+            page('Process Discovery','Process Intelligence Workspace',open_analyst)
             page('Activities & resources','What happens, and who is recorded?')
-            page('Process map','Process Intelligence Workspace'); screenshot('process_map')
-            page('Performance & Machine Learning','Mean observed days')
-            page('Model data & methodology','Unresolved eligible cases')
-            page('Predictive Analytics','HISTORICAL VALIDATION WORKBENCH'); screenshot('predictive')
+            page('Process map','Process Intelligence Workspace'); scroll_to('Detailed process map'); screenshot('process_map')
+            # Performance & Machine Learning: former three sections are tabs behind the technical-details toggle.
+            nav('Performance & Machine Learning','Which declarations become slow, and can we spot them early?')
+            technical_toggle_on()
+            page('Performance & Machine Learning','Mean observed days',lambda: tab('Historical performance (filtered)'))
+            page('Model data & methodology','Unresolved eligible cases',lambda: tab('Model data & partitions'))
+            page('Predictive Analytics','HISTORICAL VALIDATION WORKBENCH',lambda: tab('Model evaluation & explanations')); screenshot('predictive')
+            nav('AI Recommendations','Which process problem should we try to fix, and how?')
             page('AI Recommendations','SmartBPM AI Process Improvement Analyst')
             b.click('button','Load verified evidence')
+            b.wait("document.body.innerText.includes('problems found')",seconds=180); settled()
+            open_analyst()  # Evidence inspector and the evidence export are analyst details
             b.wait("document.body.innerText.includes('Evidence inspector')",seconds=180); settled()
             evidence = json.loads(download('Export selected verified evidence','smartbpm_verified_evidence*.json').read_text(encoding='utf-8'))
             assert evidence['evidence']
-            page('Simulation & Comparison','A. Baseline process')
+            # Simulation & Comparison: Process Simulation is now "Baseline model checks (analysts)".
+            nav('Simulation & Comparison','What might happen if we change?')
+            page('Simulation & Comparison','A. Baseline process',lambda: nav('Baseline model checks (analysts)','A. Baseline process'))
             b.click('button','Run baseline simulation')
-            b.wait("document.body.innerText.includes('Latest custom validation run')",seconds=180); settled()
+            # Streamlit 1.66 keeps a selectbox's chosen value in its input, not in innerText.
+            b.wait("document.body.innerText.includes('Latest custom validation run') || Array.from(document.querySelectorAll('[data-testid=stSelectbox] input')).some(i=>i.value==='Latest custom validation run')",seconds=180); settled()
             baseline = json.loads(download('Export simulation summary and validation (JSON)','smartbpm_baseline_validation*.json').read_text(encoding='utf-8'))
             assert baseline['reference_partition']=='validation'
-            page('Scenario Comparison','Approved Scenario & Comparison')
+            # Scenario Comparison is now "What might happen if we change?"; the former
+            # "Approved Scenario & Comparison" heading is the page title question.
+            page('Scenario Comparison','What might happen if we make the change?',lambda: nav('What might happen if we change?','What might happen if we make the change?'))
             b.click('button','Run baseline and approved scenario')
+            b.wait("document.body.innerText.includes('Average time to finish')",seconds=180); settled()
+            open_analyst()  # comparison table, charts and exports are analyst details
             b.wait("document.body.innerText.includes('Baseline versus proposed scenario')",seconds=180); settled()
             results['visible_plotly_charts'] = b.js("Array.from(document.querySelectorAll('[data-testid=stPlotlyChart]')).filter(e=>e.getClientRects().length && e.getBoundingClientRect().height>100).length")
             assert results['visible_plotly_charts'] > 0

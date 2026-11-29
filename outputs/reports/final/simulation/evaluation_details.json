@@ -1,0 +1,378 @@
+{
+  "protocol": {
+    "long_running_threshold_days": 11.105,
+    "delta_mean_days": 0.5,
+    "delta_share_pp": 1.0,
+    "bootstrap_R": 1000,
+    "seed": 20261129,
+    "n_min_cases": 30,
+    "standard_magnitude": 0.3,
+    "standard_check_hours": 4.0,
+    "sweep_levels": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "sweep_check_hours": [
+      0.0,
+      4.0,
+      12.0,
+      24.0
+    ]
+  },
+  "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+  "split_date": "2018-05-19 15:41:07+00:00",
+  "n_early": 5250,
+  "n_late": 5250,
+  "fidelity_max_abs_diff_days": 5.684341886080802e-14,
+  "kpis_full": {
+    "cases": 10500,
+    "mean_d": 11.525721979717813,
+    "median_d": 7.330289351851851,
+    "p90_d": 20.120839120370373,
+    "long_share_pct": 29.38095238095238,
+    "rework_rate_pct": 9.704761904761906,
+    "events_per_case": 5.374952380952381
+  },
+  "kpis_early": {
+    "cases": 5250,
+    "mean_d": 11.487850595238095,
+    "median_d": 7.261967592592592,
+    "p90_d": 18.26799652777778,
+    "long_share_pct": 26.876190476190477,
+    "rework_rate_pct": 8.342857142857143,
+    "events_per_case": 5.127428571428571
+  },
+  "kpis_late_baseline": {
+    "cases": 5250,
+    "mean_d": 11.56359336419753,
+    "median_d": 7.899918981481481,
+    "p90_d": 21.105284722222223,
+    "long_share_pct": 31.885714285714283,
+    "rework_rate_pct": 11.066666666666666,
+    "events_per_case": 5.62247619047619
+  },
+  "details": {
+    "RANDOM": {
+      "spec": {
+        "id": "RANDOM",
+        "arm": "Random",
+        "operator": "O2",
+        "target": "Declaration SUBMITTED by EMPLOYEE",
+        "magnitude": 0.3,
+        "rationale": "seeded random candidate"
+      },
+      "scenario_kpis": {
+        "cases": 5250,
+        "mean_d": 11.139789854497355,
+        "median_d": 7.347893518518519,
+        "p90_d": 20.313498842592594,
+        "long_share_pct": 30.495238095238097,
+        "rework_rate_pct": 7.561904761904762,
+        "events_per_case": 5.492190476190476
+      },
+      "paired": {
+        "d_mean_days": [
+          -0.4238035097001764,
+          -0.5543351990189594,
+          -0.3067404267526455
+        ],
+        "d_long_pp": [
+          -1.3904761904761904,
+          -1.6952380952380952,
+          -1.0666666666666667
+        ],
+        "d_rework_pp": [
+          -3.5047619047619047,
+          -3.9619047619047616,
+          -2.9904761904761905
+        ],
+        "d_events": [
+          -0.13028571428571428,
+          -0.14876666666666666,
+          -0.11084761904761906
+        ],
+        "d_p90_days": [
+          -0.7917858796296287,
+          -1.0257018229166672,
+          -0.2666616608796308
+        ],
+        "affected_cases": 184,
+        "verdict": "Recommended"
+      }
+    },
+    "HEURISTIC": {
+      "spec": {
+        "id": "HEURISTIC",
+        "arm": "Heuristic",
+        "operator": "O1",
+        "target": "Request Payment -> Payment Handled",
+        "magnitude": -0.3,
+        "rationale": "relation with largest total elapsed time on EARLY cohort"
+      },
+      "scenario_kpis": {
+        "cases": 5250,
+        "mean_d": 10.589966024911817,
+        "median_d": 6.976054976851851,
+        "p90_d": 19.754599189814826,
+        "long_share_pct": 27.314285714285713,
+        "rework_rate_pct": 11.066666666666666,
+        "events_per_case": 5.62247619047619
+      },
+      "paired": {
+        "d_mean_days": [
+          -0.9736273392857145,
+          -0.993044314517196,
+          -0.9545383587632276
+        ],
+        "d_long_pp": [
+          -4.571428571428571,
+          -5.161904761904762,
+          -3.9804761904761907
+        ],
+        "d_rework_pp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d_events": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d_p90_days": [
+          -1.3506855324073967,
+          -1.5924988773148243,
+          -0.994057560764024
+        ],
+        "affected_cases": 5008,
+        "verdict": "Recommended"
+      }
+    },
+    "HYBRID": {
+      "spec": {
+        "id": "HYBRID",
+        "arm": "Hybrid",
+        "operator": "O1",
+        "target": "Request Payment -> Payment Handled",
+        "magnitude": -0.3,
+        "rationale": "best simulated lever on EARLY cohort"
+      },
+      "scenario_kpis": {
+        "cases": 5250,
+        "mean_d": 10.589966024911817,
+        "median_d": 6.976054976851851,
+        "p90_d": 19.754599189814826,
+        "long_share_pct": 27.314285714285713,
+        "rework_rate_pct": 11.066666666666666,
+        "events_per_case": 5.62247619047619
+      },
+      "paired": {
+        "d_mean_days": [
+          -0.9736273392857145,
+          -0.991159638458995,
+          -0.9554415091269842
+        ],
+        "d_long_pp": [
+          -4.571428571428571,
+          -5.142857142857142,
+          -4.018571428571429
+        ],
+        "d_rework_pp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d_events": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d_p90_days": [
+          -1.3506855324073967,
+          -1.6198257204860904,
+          -0.9994041984953751
+        ],
+        "affected_cases": 5008,
+        "verdict": "Recommended"
+      }
+    },
+    "GEN-66277cbe33c241489978f667dddf6237-REC-1": {
+      "spec": {
+        "id": "GEN-66277cbe33c241489978f667dddf6237-REC-1",
+        "arm": "LLM",
+        "operator": "O2",
+        "target": "Declaration SUBMITTED by EMPLOYEE",
+        "magnitude": 0.3,
+        "title": "Reduce repeated submissions of Declaration SUBMITTED by EMPLOYEE",
+        "prompt_version": "1.0",
+        "rag": false,
+        "intervention_type": "repeat_probability_adjustment",
+        "scenario_name": "conservative",
+        "source_relative_change": -0.3,
+        "review_status": "approved",
+        "reviewer": null,
+        "review_note": "Human approval received in chat: Approve for hypothetical simulation. Scope: conservative scenario, 30% relative reduction in case-level repetition probability for Declaration SUBMITTED by EMPLOYEE. Approval is for retrospective sensitivity testing only; it does not authorize business-control changes, confirm process-owner feasibility, or establish a causal duration benefit.",
+        "reviewed_at": "2026-10-27T22:31:07.641454+00:00",
+        "source_db": "outputs/recommendations/recommendations.sqlite3"
+      },
+      "scenario_kpis": {
+        "cases": 5250,
+        "mean_d": 11.139789854497355,
+        "median_d": 7.347893518518519,
+        "p90_d": 20.313498842592594,
+        "long_share_pct": 30.495238095238097,
+        "rework_rate_pct": 7.561904761904762,
+        "events_per_case": 5.492190476190476
+      },
+      "paired": {
+        "d_mean_days": [
+          -0.4238035097001764,
+          -0.5718021503527336,
+          -0.31392852656525577
+        ],
+        "d_long_pp": [
+          -1.3904761904761904,
+          -1.7333333333333332,
+          -1.0857142857142856
+        ],
+        "d_rework_pp": [
+          -3.5047619047619047,
+          -4.0,
+          -3.028571428571429
+        ],
+        "d_events": [
+          -0.13028571428571428,
+          -0.15104761904761904,
+          -0.11084761904761906
+        ],
+        "d_p90_days": [
+          -0.7917858796296287,
+          -1.012254311342568,
+          -0.25822884837961946
+        ],
+        "affected_cases": 184,
+        "verdict": "Recommended"
+      }
+    },
+    "GEN-b273e221da144da193ff47dd63ee9d1c-REC-1": {
+      "spec": {
+        "id": "GEN-b273e221da144da193ff47dd63ee9d1c-REC-1",
+        "arm": "LLM",
+        "operator": "O2",
+        "target": "Declaration APPROVED by ADMINISTRATION",
+        "magnitude": 0.3,
+        "title": "Investigate Repetition of Administration Approval",
+        "prompt_version": "2.3",
+        "rag": true,
+        "intervention_type": "repeat_probability_adjustment",
+        "scenario_name": "conservative",
+        "source_relative_change": -0.3,
+        "review_status": "approved",
+        "reviewer": "maryam",
+        "review_note": "approved",
+        "reviewed_at": "2026-11-17T07:42:06.123250+00:00",
+        "source_db": "outputs/recommendations/recommendations.sqlite3"
+      },
+      "scenario_kpis": {
+        "cases": 5250,
+        "mean_d": 11.457678926366842,
+        "median_d": 7.859814814814815,
+        "p90_d": 21.006626157407407,
+        "long_share_pct": 31.6,
+        "rework_rate_pct": 10.41904761904762,
+        "events_per_case": 5.5900952380952385
+      },
+      "paired": {
+        "d_mean_days": [
+          -0.10591443783068782,
+          -0.16832301410934744,
+          -0.05731818871252205
+        ],
+        "d_long_pp": [
+          -0.2857142857142857,
+          -0.4380952380952381,
+          -0.1523809523809524
+        ],
+        "d_rework_pp": [
+          -0.6476190476190476,
+          -0.8576190476190477,
+          -0.4380952380952381
+        ],
+        "d_events": [
+          -0.03238095238095238,
+          -0.04380952380952381,
+          -0.02266666666666667
+        ],
+        "d_p90_days": [
+          -0.09865856481481572,
+          -0.6608743634259306,
+          -0.033679224537039254
+        ],
+        "affected_cases": 36,
+        "verdict": "Inconclusive"
+      }
+    },
+    "GEN-5aaa66422e15412996b6a1a46ec13f52-REC-1": {
+      "spec": {
+        "id": "GEN-5aaa66422e15412996b6a1a46ec13f52-REC-1",
+        "arm": "LLM",
+        "operator": "O1",
+        "target": "Request Payment -> Payment Handled",
+        "magnitude": -0.3,
+        "title": "Investigate Reduction of Payment Handled Gap",
+        "prompt_version": "2.3",
+        "rag": true,
+        "intervention_type": "observed_gap_scale_adjustment",
+        "scenario_name": "conservative",
+        "source_relative_change": -0.3,
+        "review_status": "approved",
+        "reviewer": "maryam",
+        "review_note": ">>",
+        "reviewed_at": "2026-11-29T16:14:49.592983+00:00",
+        "source_db": "outputs/eval/eval_recommendations.sqlite3"
+      },
+      "scenario_kpis": {
+        "cases": 5250,
+        "mean_d": 10.589966024911817,
+        "median_d": 6.976054976851851,
+        "p90_d": 19.754599189814826,
+        "long_share_pct": 27.314285714285713,
+        "rework_rate_pct": 11.066666666666666,
+        "events_per_case": 5.62247619047619
+      },
+      "paired": {
+        "d_mean_days": [
+          -0.9736273392857145,
+          -0.9951624796130953,
+          -0.9552400492559525
+        ],
+        "d_long_pp": [
+          -4.571428571428571,
+          -5.143333333333333,
+          -3.9995238095238097
+        ],
+        "d_rework_pp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d_events": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "d_p90_days": [
+          -1.3506855324073967,
+          -1.6241697077546298,
+          -0.9796009114583208
+        ],
+        "affected_cases": 5008,
+        "verdict": "Recommended"
+      }
+    }
+  }
+}

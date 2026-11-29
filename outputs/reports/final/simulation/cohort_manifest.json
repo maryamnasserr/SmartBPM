@@ -1,0 +1,80 @@
+{
+  "protocol_path": "docs/simulation/SIMULATION_PROTOCOL.md",
+  "protocol_version": "1.0-draft",
+  "replay_version": "trace-replay-1.0",
+  "arm": "baseline (every case exactly as recorded)",
+  "source": {
+    "dataset_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+    "scope": "full_log",
+    "source_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+    "population": "All verified historical cases in recommendation scope; retrospective only"
+  },
+  "cohorts": [
+    {
+      "cohort_id": "primary",
+      "definition": {
+        "cohort_id": "primary",
+        "description": "All cases of the hash-verified cleaned log",
+        "completed_only": false,
+        "start_on_or_after": null,
+        "cutoff_source": null
+      },
+      "n_cases": 10500,
+      "n_events": 56437,
+      "case_ids_sha256": "972b7ececa29b4d031384abc361eddc736b3560a5e4120d68133b5872ac7da98",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "raw_source_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+      "protocol_path": "docs/simulation/SIMULATION_PROTOCOL.md",
+      "protocol_version": "1.0-draft",
+      "code_version": "replay-cohort-1.0",
+      "n_variants": 99,
+      "n_rare_variants": 77,
+      "n_cases_in_rare_variants": 166,
+      "sample": null
+    },
+    {
+      "cohort_id": "secondary_a_completed",
+      "definition": {
+        "cohort_id": "secondary_a_completed",
+        "description": "Completed cases: last activity is \"Payment Handled\"",
+        "completed_only": true,
+        "start_on_or_after": null,
+        "cutoff_source": null
+      },
+      "n_cases": 10043,
+      "n_events": 55130,
+      "case_ids_sha256": "91a1e3714d4030e055415e30b9f7cd58e146c5034ded2a1248a04a4488d3876c",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "raw_source_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+      "protocol_path": "docs/simulation/SIMULATION_PROTOCOL.md",
+      "protocol_version": "1.0-draft",
+      "code_version": "replay-cohort-1.0",
+      "n_variants": 64,
+      "n_rare_variants": 48,
+      "n_cases_in_rare_variants": 98,
+      "sample": null
+    },
+    {
+      "cohort_id": "secondary_b_temporal",
+      "definition": {
+        "cohort_id": "secondary_b_temporal",
+        "description": "Cases whose first event is on/after 2018-06-27T09:27:50+00:00",
+        "completed_only": false,
+        "start_on_or_after": "2018-06-27T09:27:50+00:00",
+        "cutoff_source": "outputs/reports/day7_8_split_summary.json:validation_start"
+      },
+      "n_cases": 4143,
+      "n_events": 23222,
+      "case_ids_sha256": "14a344fe9c6bbd1c63a7d5bd9cd1ec927d4dc7d03331c53db76363e0311316df",
+      "source_sha256": "f21c1b67840873a2714e140d60634635f2e081d4f6943fe1c06e43dc013d4a8f",
+      "raw_source_sha256": "b681556df88103c13beceb448b66501d26e92d65cc90c185c21affa2aa607b9f",
+      "protocol_path": "docs/simulation/SIMULATION_PROTOCOL.md",
+      "protocol_version": "1.0-draft",
+      "code_version": "replay-cohort-1.0",
+      "n_variants": 44,
+      "n_rare_variants": 33,
+      "n_cases_in_rare_variants": 71,
+      "sample": null
+    }
+  ]
+}
