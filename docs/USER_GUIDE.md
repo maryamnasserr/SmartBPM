@@ -208,7 +208,7 @@ evidence**, and **Show archived MOCK test fixtures** (off by default). Nothing i
 4. **Decide.** In the proposal's expander, enter your **Reviewer name**, choose a **Review decision**, write notes,
    tick *I reviewed the evidence…* and click **Save review**. Approve and reject both need a reviewer name; approval
    also needs notes and the checkbox. The stored decision shows a ✅ badge with reviewer, date and notes.
-   **Continue to Simulation & Comparison** then opens the scenario page.
+   **Continue to Simulation & Comparison** then opens the *Current vs AI-recommended process* page.
 
 **Change to the default evidence (2026-11-16).** The page used to pre-select the overall summary plus the first
 four summary/repetition/gap findings, which in practice meant the summary plus up to three findings. It now
@@ -260,6 +260,39 @@ open **http://localhost:8502 → AI Recommendations**:
 
 ## Page 5: Simulation & Comparison
 
+### Current vs AI-recommended process (landing section)
+Method, assumptions and storage: [simulation/COMPARATIVE_WHATIF.md](simulation/COMPARATIVE_WHATIF.md).
+1. **Simulation configuration.** The variant table lists every recorded path with its case count. Keep *All
+   recorded cases* (10,500 declarations, the protocol cohort) or *Choose process variants*. With chosen variants you
+   can take all their cases or at most N per variant; the *Selection seed* (default 51900) makes the draw
+   reproducible. *Selected variants and declarations* lists and exports the chosen case ids.
+2. **Current process simulation.** Click **Run current-process simulation**. The recorded declarations are
+   replayed unchanged; KPI cards and the validation checks (5 of 5 expected) appear. The expander shows the
+   historical parameters (elapsed gaps per step pair, data quality).
+3. **AI-recommended process simulation.** The table lists every stored recommendation: whether it can be simulated
+   and, if so, the exact change; if not, why (needs review, rejected, target not in the selected cases, too few
+   affected cases …). Tick the approved changes to apply and click **Run AI-recommended process simulation**.
+   The page names the recommendation store it reads; any store other than the production store is labelled
+   *exploratory*, and so is any run that does not use all recorded cases.
+4. **Comparative results.** Side-by-side table (current, AI-recommended, difference, relative % change, 95% range,
+   result), the effect on the changed declarations next to the cohort average, charts and the effect per variant.
+   A short box separates statistical uncertainty, sensitivity and practical materiality. Activity processing time
+   and resource utilisation show *not measurable*.
+5. **Simulation evaluation.** What was and was not simulated, what changed, which metrics improved or deteriorated,
+   the provisional verdict (thresholds pending supervisor confirmation), validation checks, the provisional
+   parameters, limitations and exports.
+   - **Robustness & sensitivity (exploratory)**, collapsed: click **Run robustness & sensitivity analysis** (about a
+     minute on all cases). It shows how the result changes with the size of the change and the case-draw seed, O2
+     only vs O1 only vs combined (the O1 levers are pending evaluation-store recommendations, so exploratory), a lever
+     ranking with every input visible ("not informative" with fewer than two approved levers) and the later-period
+     check, which reports *not meaningful: in-sample evidence*.
+
+Every experiment is saved under `outputs/simulations/comparative/` (`primary/` for all cases with approved production
+recommendations, `exploratory/` for everything else), each run in its own folder that is never overwritten, and is
+reloaded automatically for the same configuration.
+
+The two analyst sections below are the earlier engines and are unchanged.
+
 ### Process Simulation
 - **Baseline method** defaults to **Complete-history baseline**. **Legacy (for comparison only)** shows the old
   transition model and its frozen results.
@@ -274,7 +307,7 @@ open **http://localhost:8502 → AI Recommendations**:
 - **Exports:** the synthetic event log (CSV), the summary and validation (JSON), and the model configuration (JSON).
 - **Read it as:** a warning says some tolerances are not met. That is the honest validation result, not a bug.
 
-### Scenario Comparison
+### Scenario Comparison (section *Earlier what-if engines (analysts)*)
 - **View:** *Approved AI recommendation scenarios* (default) or *What-if analysis (analyst runs)*.
 - **What-if analysis (analyst runs):** separate from AI recommendations; no approval needed.
   - **Shows:** the saved results in `outputs/reports/final/`:

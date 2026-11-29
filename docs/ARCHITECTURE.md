@@ -230,6 +230,20 @@ flowchart TD
 None of the engines is a discrete-event or queueing simulation. There are no arrivals, resources, service times or
 capacity.
 
+**Landing section: current vs AI-recommended process (counterfactual trace replay).** `replay_selection` (variant
+catalogue, reproducible per-variant case selection) → `replay_evaluation.run_baseline` / `run_comparison`
+(replay of the same cases without and with the O1/O2 operators of approved recommendations, paired bootstrap,
+validation checks, provisional verdict) → `replay_store` (JSON/CSV under `outputs/simulations/comparative/`,
+`primary/` and `exploratory/` kept apart, write-once run folders). `replay_experiments` adds the exploratory sensitivity
+sweep, O1/O2/combined comparison, lever ranking and the later-period check (which refuses: all evidence is
+in-sample). `replay_parameters` is the single definition of every provisional parameter.
+`scenario_service.replay_units` / `run_recommended_replay` apply the existing approval gate; `candidate_levers` and
+`read_only_records` (a temporary copy of a store) supply exploratory levers; `ui_comparative.py` is presentation only.
+The method is historical case replay with controlled interventions, not resource-constrained discrete-event
+simulation. SimPy/Salabim were assessed and not used: without capacities or start timestamps a DES would
+need invented parameters and would reproduce the replay. Details:
+[simulation/COMPARATIVE_WHATIF.md](simulation/COMPARATIVE_WHATIF.md).
+
 | Engine | Module | Purpose | Status |
 |---|---|---|---|
 | Complete-history baseline | `simulation/trace_bootstrap.py`, `trace_workflow.py` | Resamples whole training histories (path and gap vector) with replacement; compared with later development validation | **Default** on Process Simulation; 8 of 15 exploratory tolerances pass, so overall acceptance **fails** |
