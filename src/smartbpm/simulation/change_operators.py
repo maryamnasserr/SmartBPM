@@ -24,12 +24,13 @@ import numpy as np
 import pandas as pd
 
 from smartbpm.simulation.replay_cohort import COMPLETION_ACTIVITY, TRACE_COLUMNS
+from smartbpm.simulation.replay_parameters import O2_ROBUSTNESS_SEEDS, O2_SELECTION_SEED
 
 OPERATORS_VERSION = 'change-operators-1.0'
 O1_ID, O2_ID, O3_ID = 'O1_scale_gap', 'O2_remove_rework', 'O3_skip_activity'
 O1_MIN_CHANGE = -0.5          # protocol §5: r ∈ [−0.5, 0); r = 0 is accepted as the identity (sweep point)
-SELECTION_SEED = 52001         # protocol §5: seed for verdicts
-ROBUSTNESS_SEEDS = tuple(range(52002, 52011))
+SELECTION_SEED = O2_SELECTION_SEED      # protocol §5: seed for verdicts (single source: replay_parameters)
+ROBUSTNESS_SEEDS = O2_ROBUSTNESS_SEEDS
 NEW_VARIANT_ID = 'NEW'
 REASON_CODES = ('no_operator', 'target_absent', 'magnitude_out_of_range', 'pool_too_small')   # protocol §6 order
 O2_ASSUMPTION = ('The handling after the final successful occurrence of the target is kept unchanged; '
@@ -111,8 +112,23 @@ def _to_ts(ns, index):
     return pd.to_datetime(pd.Series(np.asarray(ns, dtype='int64'), index=index), utc=True).dt.as_unit('ns')
 
 
-def _sequences(frame):
-    return frame.groupby('case_id', sort=False).activity.agg(tuple)
+def case_sequences(frame):
+    """Activity tuple per case, in row order; cases in order of first appearance.
+
+    Same result as `frame.groupby('case_id', sort=False).activity.agg(tuple)`, without per-group Python overhead.
+    An empty frame uses that expression directly, so even the dtype of an empty result is unchanged.
+    """
+    if frame.empty:
+        return frame.groupby('case_id', sort=False).activity.agg(tuple)
+    codes, cases = pd.factorize(frame.case_id, sort=False)
+    order = np.argsort(codes, kind='stable')
+    activities = frame.activity.to_numpy(dtype=object)[order]
+    bounds = np.flatnonzero(np.diff(codes[order])) + 1
+    values = [tuple(part) for part in np.split(activities, bounds)]
+    return pd.Series(values, index=pd.Index(cases, name='case_id'), name='activity', dtype=object)
+
+
+_sequences = case_sequences
 
 
 def _variant_lookup(ordered):

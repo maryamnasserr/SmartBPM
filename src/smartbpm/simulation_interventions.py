@@ -12,6 +12,8 @@ from copy import deepcopy
 import math
 
 from smartbpm import interventions_catalog as catalogue
+from smartbpm.simulation.change_operators import REASON_CODES  # noqa: F401  (protocol §6 order; single definition)
+from smartbpm.simulation.replay_parameters import O2_SELECTION_SEED as REPLAY_SELECTION_SEED  # §5, provisional
 
 UNSUPPORTED = 'Current baseline engines do not implement intervention execution; scenario adapter and population mapping required.'
 LEGACY_BLOCKED = ('Blocked: legacy approval without a reviewer name. Re-review it on AI Recommendations '
@@ -126,8 +128,6 @@ def intervention_for_simulation(repository, recommendation_id, *, engine, datase
 
 
 # --- Counterfactual trace replay: recommendation -> operator (protocol §6) -------------------------------------
-REPLAY_SELECTION_SEED = 52001   # protocol §5: O2 selection seed for verdicts
-REASON_CODES = ('no_operator', 'target_absent', 'magnitude_out_of_range', 'pool_too_small')  # protocol §6 order
 NOT_APPROVED = 'not_approved'   # approval gate, separate from the mapping reason codes (protocol §6)
 
 

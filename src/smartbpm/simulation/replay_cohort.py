@@ -17,16 +17,15 @@ from smartbpm.dashboard import C
 from smartbpm.exploration import describe_process
 from smartbpm.process_mining import ordered_events
 from smartbpm.simulation.common import file_hash
+from smartbpm.simulation.replay_parameters import PROTOCOL_VERSION, SAMPLE_SEED  # noqa: F401 (re-exported)
 
 PROTOCOL_PATH = 'docs/simulation/SIMULATION_PROTOCOL.md'
-PROTOCOL_VERSION = '1.0-draft'
 COHORT_CODE_VERSION = 'replay-cohort-1.0'
 SOURCE = 'data/processed/domestic_declarations_cleaned.parquet'
 SPLIT_METADATA = 'outputs/reports/day7_8_split_summary.json'
 COMPLETION_ACTIVITY = 'Payment Handled'
 RARE_VARIANT_MIN_CASES = 10
 RARE_VARIANT_ID = 'RARE'
-SAMPLE_SEED = 51900
 TRACE_COLUMNS = ['case_id', 'pos', 'activity', 'resource', 'ts', 'gap_hours', 'variant_id', 'variant_pooled',
                  'path_group', 'start_ts', 'is_complete', 'design_weight']
 

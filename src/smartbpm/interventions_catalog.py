@@ -6,11 +6,12 @@ is executable; anything else is rejected by schema validation.
 """
 from types import MappingProxyType
 
+from smartbpm.simulation.replay_parameters import MIN_AFFECTED_CASES as REPLAY_MIN_POOL_CASES  # noqa: F401 (§6, provisional; re-exported)
+
 CATALOGUE_VERSION = '1.0'
 RELATIVE_CHANGE_BOUNDS = MappingProxyType({'minimum': -0.5, 'exclusive_maximum': 0})
 # Counterfactual trace replay (docs/simulation/SIMULATION_PROTOCOL.md §5-§6): each type's `replay_operator`.
 REPLAY_MAPPING_VERSION = 'replay-mapping-1.0'
-REPLAY_MIN_POOL_CASES = 30     # protocol §6 pool_too_small
 
 CATALOGUE = MappingProxyType({
     'repeat_probability_adjustment': MappingProxyType({
