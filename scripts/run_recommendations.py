@@ -17,12 +17,18 @@ from smartbpm.recommendation_repository import RecommendationRepository
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--status', action='store_true', help='Report local configuration without any network request')
-    parser.add_argument('--live', action='store_true', help='Explicitly request one Groq recommendation, reusing saved results for unchanged inputs')
+    parser.add_argument('--live', action='store_true', help='Explicitly request one recommendation from the configured provider, reusing saved results for unchanged inputs')
     parser.add_argument('--export-evidence', type=Path, help='Write verified aggregate evidence JSON; no LLM call')
     args = parser.parse_args(argv)
+    from smartbpm.env_config import load_env
+    load_env()
     if args.live:
-        client = LLMClient(load_config())
-        if client.config.provider == 'unconfigured':
+        try:
+            client = LLMClient(load_config())
+        except ProviderError as exc:
+            print(str(exc))
+            return 2
+        if not client.configured:
             print(client.status()['message'])
             return 2
         try:
@@ -49,7 +55,11 @@ def main(argv=None):
         except (OSError, ValueError, KeyError, TypeError):
             print('Evidence export failed; verify the analytical artifacts. No recommendations generated.')
             return 1
-    print(json.dumps(LLMClient(load_config()).status(), indent=2))
+    try:
+        print(json.dumps(LLMClient(load_config()).status(), indent=2))
+    except ProviderError as exc:
+        print(str(exc))
+        return 2
     return 0
 
 

@@ -1,9 +1,9 @@
 ﻿{
-    "url":  "http://localhost:8510",
-    "port":  8510,
-    "process_id":  4748,
+    "url":  "http://localhost:8501",
+    "port":  8501,
+    "process_id":  17860,
     "health_status":  200,
-    "python":  "C:\\Users\\Maryam Nasser\\Desktop\\SmartBPM\\.venv\\Scripts\\python.exe",
-    "app":  "C:\\Users\\Maryam Nasser\\Desktop\\SmartBPM\\app.py",
-    "command":  "C:\\Users\\Maryam Nasser\\Desktop\\SmartBPM\\.venv\\Scripts\\python.exe -m streamlit run \"C:\\Users\\Maryam Nasser\\Desktop\\SmartBPM\\app.py\" --server.address 127.0.0.1 --server.port 8510"
+    "python":  "C:\\Users\\marya\\Downloads\\SmartBPM\\SmartBPM\\.venv\\Scripts\\python.exe",
+    "app":  "C:\\Users\\marya\\Downloads\\SmartBPM\\SmartBPM\\app.py",
+    "command":  "C:\\Users\\marya\\Downloads\\SmartBPM\\SmartBPM\\.venv\\Scripts\\python.exe -m streamlit run \"C:\\Users\\marya\\Downloads\\SmartBPM\\SmartBPM\\app.py\" --server.address 127.0.0.1 --server.port 8501"
 }

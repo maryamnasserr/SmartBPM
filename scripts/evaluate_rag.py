@@ -669,7 +669,9 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
         if given and not args.live:
             out(f'Refusing: {flag} is only valid together with --live. Nothing was sent.')
             return 2
-    from smartbpm.recommendation_llm import groq_config, load_config
+    from smartbpm.env_config import load_env
+    from smartbpm.recommendation_llm import groq_config, resolve_api_key
+    load_env()
     if args.live:
         pause = args.out_root / PAUSE_FILE
         if pause.exists():
@@ -681,8 +683,9 @@ def main(argv=None, *, inputs=None, adapter=None, repository=None, ledger=None, 
         if not 0 <= args.delay_seconds <= MAX_DELAY_SECONDS:
             out(f'Refusing: --delay-seconds must be between 0 and {MAX_DELAY_SECONDS}. Nothing was sent.')
             return 2
-        config = load_config()
-        if config.provider != 'groq':
+        key = resolve_api_key()[0]  # always Groq: this runner reproduces the recorded Groq evaluation
+        config = groq_config(key)
+        if not key:
             out('Refusing: no Groq key found (GROQ_API_KEY environment variable or a secrets file). Nothing was sent.')
             return 2
     else:

@@ -11,6 +11,13 @@ from smartbpm.recommendation_repository import RecommendationRepository
 from smartbpm.rag_knowledge import load_knowledge
 from smartbpm.rag_retrieval import retrieve_context
 
+
+@pytest.fixture(autouse=True)
+def _groq_provider(monkeypatch):
+    """This module covers the Groq path, kept selectable to reproduce earlier results (default provider is OpenAI)."""
+    monkeypatch.setenv('SMARTBPM_LLM_PROVIDER', 'groq')
+
+
 ROOT=Path(__file__).resolve().parents[1]
 
 

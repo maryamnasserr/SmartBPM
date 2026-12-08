@@ -123,3 +123,6 @@ outputs/eval/LIVE_RUNS_PAUSED
 
 # Machine-local Claude Code settings (shared .claude/settings.json stays versioned)
 .claude/settings.local.json
+
+# Temporary OpenAI connection test (delete after the test works)
+test_openai_connection.py

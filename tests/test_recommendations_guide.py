@@ -14,6 +14,13 @@ from smartbpm.recommendation_repository import RecommendationRepository
 from smartbpm.recommendation_service import generate_recommendations
 from smartbpm import ui_recommendations as page
 
+
+@pytest.fixture(autouse=True)
+def _groq_provider(monkeypatch):
+    """This module covers the Groq path, kept selectable to reproduce earlier results (default provider is OpenAI)."""
+    monkeypatch.setenv('SMARTBPM_LLM_PROVIDER', 'groq')
+
+
 ROOT = Path(__file__).resolve().parents[1]
 STEPS = ['Step 1 · Pick a problem', 'Step 2 · See the evidence', 'Step 3 · Get an AI suggestion', 'Step 4 · Decide']
 CARD_SECTIONS = ['**Problem**', '**📊 Why we think so**', '**📘 What the official rules say**', '**Suggested change**',

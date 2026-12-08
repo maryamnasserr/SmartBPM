@@ -12,6 +12,13 @@ import pytest
 
 import smartbpm.recommendation_llm as llm
 
+
+@pytest.fixture(autouse=True)
+def _groq_provider(monkeypatch):
+    """This module covers the Groq path, kept selectable to reproduce earlier results (default provider is OpenAI)."""
+    monkeypatch.setenv('SMARTBPM_LLM_PROVIDER', 'groq')
+
+
 ROOT = Path(__file__).resolve().parents[1]
 FAKE_USER = 'gsk_FAKEUSERKEY_TEST_ONLY_0000000000'
 FAKE_PROJECT = 'gsk_FAKEPROJECTKEY_TEST_ONLY_00000000'

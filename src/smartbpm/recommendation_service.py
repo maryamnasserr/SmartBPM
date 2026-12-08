@@ -21,8 +21,10 @@ def request_key(package, config, maximum=1, rag=None):
     validate_package(package)
     if type(maximum) is not int or not 1 <= maximum <= 3:
         raise ValueError('Choose between one and three suggestions')
-    config = asdict(config)
+    config = asdict(config)   # includes provider and model, so each provider/model pair has its own cache entry
     config.pop('api_key', None)
+    if config.get('reasoning_effort') is None:
+        config.pop('reasoning_effort', None)   # field added with OpenAI; keeps earlier Groq request keys identical
     # Credentials and transport details never enter persisted request identity.
     prompt_hash = fingerprint(system_prompt(rag=rag is not None))  # the exact prompt this arm receives
     contract_hash = fingerprint([(Path(__file__).parent/'schemas/recommendations-v1.json').read_text(),

@@ -8,6 +8,13 @@ from smartbpm.recommendation_service import generate_recommendations
 from smartbpm.recommendation_repository import RecommendationRepository
 
 
+@pytest.fixture(autouse=True)
+def _groq_provider(monkeypatch):
+    """This module covers the Groq path, kept selectable to reproduce earlier results (default provider is OpenAI)."""
+    monkeypatch.setenv('SMARTBPM_LLM_PROVIDER', 'groq')
+
+
+
 @pytest.fixture
 def configured(monkeypatch):
     monkeypatch.setenv('GROQ_API_KEY', 'TEST-SECRET')

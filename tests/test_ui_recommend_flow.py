@@ -17,6 +17,13 @@ from smartbpm.recommendation_repository import RecommendationRepository
 from smartbpm.recommendation_validation import mock_response
 from smartbpm.io_utils import canonical
 
+
+@pytest.fixture(autouse=True)
+def _groq_provider(monkeypatch):
+    """This module covers the Groq path, kept selectable to reproduce earlier results (default provider is OpenAI)."""
+    monkeypatch.setenv('SMARTBPM_LLM_PROVIDER', 'groq')
+
+
 ROOT = Path(__file__).resolve().parents[1]
 FAKE_KEY = 'gsk_FAKE_UI_TEST_KEY_0000000000000000'
 PAYMENT = ('Request Payment', 'Payment Handled')

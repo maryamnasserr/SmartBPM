@@ -21,7 +21,7 @@ import streamlit as st
 
 from smartbpm import ui_components as ui
 from smartbpm.recommendation_evidence import canonical, retrieve, select_evidence
-from smartbpm.recommendation_llm import LLMClient, PROMPT_VERSION, ProviderError, groq_config, key_status, load_config
+from smartbpm.recommendation_llm import LLMClient, LLMConfig, PROMPT_VERSION, ProviderError, key_status, load_config
 from smartbpm.recommendation_service import generate_recommendations
 from smartbpm.recommendation_validation import RecommendationError
 from smartbpm.recommendation_repository import RecommendationRepository
@@ -42,6 +42,25 @@ def go_to_scenarios():
 
 NO_KEY_TEXT = ('Live generation is off: no Groq API key found. Add it to %USERPROFILE%\\.streamlit\\secrets.toml '
                '(see USER_GUIDE) and restart the app.')
+OPENAI_NO_KEY_TEXT = ('Live generation is off: no OpenAI API key found. Set OPENAI_API_KEY in .env (copy .env.example) '
+                      'and restart the app.')
+PROVIDER_LABELS = {'openai': 'OpenAI', 'groq': 'Groq', 'mock': 'Mock'}
+
+
+def active_config():
+    """(config, error message or None) for the provider selected in the environment; never raises."""
+    try:
+        return load_config(), None
+    except ProviderError as exc:
+        return LLMConfig(), str(exc)
+
+
+def provider_label(config):
+    return PROVIDER_LABELS.get(config.provider, 'Groq' if config.provider == 'unconfigured' else config.provider)
+
+
+def no_key_text(config):
+    return OPENAI_NO_KEY_TEXT if config.provider == 'openai' else NO_KEY_TEXT
 ICONS = {'done': '✅', 'ready': '✅', 'to do': '⬜', 'blocked': '⛔', 'off': '➖', 'on': '✅'}
 CANDIDATE_TEXT = 'This is a candidate, not a decision.'
 PASSAGES_SENT = 'These passages will be sent to the AI'
@@ -55,7 +74,7 @@ def request_size(chosen, rag):
     """(estimated input tokens, limit): the same conservative check LLMClient.generate applies before sending."""
     import math
     from smartbpm.recommendation_llm import messages_for
-    config = groq_config()
+    config = active_config()[0]   # OpenAI and Groq use the same local context budget
     estimate = math.ceil(len(canonical(messages_for(chosen, 1, rag=rag)).encode('utf-8')) / 3)
     return estimate, config.context_tokens - config.max_tokens - 256
 
@@ -355,14 +374,17 @@ def render_recommendations(root, activities):
             'Simulation & Comparison. No business process is changed here.')
     ui.scope_note('its own whole-declaration scope, set in ⚙️ Settings (the full event log by default, or the '
                   'declarations containing one chosen activity)')
-    config = load_config()
+    config, config_error = active_config()
     client = LLMClient(config)
-    has_key = config.provider == 'groq'
+    has_key = client.configured
+    name = provider_label(config)
+    if config_error:
+        st.error(config_error)
 
     # Settings come first because every step depends on them. Nothing here sends a request.
     with st.expander('⚙️ Settings', expanded=False):
         st.caption(key_status())  # where the key came from; never the key itself
-        st.caption(f'Provider: Groq · {groq_config().model}. One request per click, no automatic retries. Saved '
+        st.caption(f'Provider: {name} · {config.model or "not configured"}. One request per click, no automatic retries. Saved '
                    'results are reused for unchanged inputs. Only selected aggregate findings leave the backend.')
         rag_enabled = st.checkbox('Ground recommendations with documented process knowledge (RAG)',
             value=False, key='rec_rag_enabled', help='Local retrieval makes no API request. Review sources before explicitly generating.')
@@ -510,10 +532,10 @@ def render_recommendations(root, activities):
     with st.container(border=True):
         header = st.empty()
         if not has_key:
-            st.info(NO_KEY_TEXT)
+            st.info(no_key_text(config))
         if package:
             if not has_key:
-                blocked.append('no Groq API key found (see the box above)')
+                blocked.append(f'no {name} API key found (see the box above)')
             if not selected:
                 blocked.append('select at least one finding')
             if rag_enabled and (rag_error or rag is None):
@@ -522,8 +544,8 @@ def render_recommendations(root, activities):
                 estimate, limit = request_size(chosen, rag)
                 if estimate > limit:
                     blocked.append(f'selection too large (about {estimate:,} of {limit:,} input tokens); select fewer findings')
-            st.caption(f'Uses prompt v{PROMPT_VERSION} · model {groq_config().model} · database {repository.path.name}. '
-                       'This click sends 1 request to Groq (no automatic retry); unchanged inputs reuse the saved result '
+            st.caption(f'Uses prompt v{PROMPT_VERSION} · model {config.model} · database {repository.path.name}. '
+                       f'This click sends 1 request to {name} (no automatic retry); unchanged inputs reuse the saved result '
                        'without a request.')
             clicked = st.button('Generate recommendations', disabled=bool(blocked), type='primary',
                                 help='Generate one concise hypothesis or reuse a saved result for these inputs.')
@@ -531,9 +553,9 @@ def render_recommendations(root, activities):
                 st.caption('Generate is disabled: ' + '; '.join(blocked) + '.')
             if clicked:
                 try:
-                    with st.spinner('Checking saved results or requesting a Groq hypothesis...'):
+                    with st.spinner(f'Checking saved results or requesting a {name} hypothesis...'):
                         result, reused = generate_recommendations(chosen, client, repository, maximum=1, return_status=True, rag=rag)
-                    st.info('Reused saved result; no Groq request made.' if reused else 'New Groq result received and validated.')
+                    st.info(f'Reused saved result; no {name} request made.' if reused else f'New {name} result received and validated.')
                     if result['output']['abstention_reason']:
                         st.warning('The AI declined to suggest a change: ' + result['output']['abstention_reason'])
                     else:
@@ -553,7 +575,7 @@ def render_recommendations(root, activities):
         if new_record:
             generate = status_text('done', 'new proposal saved')
         elif not has_key:
-            generate = status_text('blocked', 'no Groq API key found')
+            generate = status_text('blocked', f'no {provider_label(config)} API key found')
         elif not package:
             generate = status_text('blocked', 'load evidence first')
         elif blocked:
@@ -663,7 +685,7 @@ def analyst_details(package, chosen, context, rag_enabled, rag_error, knowledge,
     """Provider status, RAG state, hashes, prompt version, raw JSON, validation details and exports."""
     with ui.analyst_section():
         st.markdown('**Provider**')
-        st.caption(f'{key_status()} · provider {config.provider} · model {groq_config().model} · '
+        st.caption(f'{key_status()} · provider {config.provider} · model {config.model} · '
                    f'prompt v{PROMPT_VERSION} · database {repository.path}')
         st.markdown('**RAG**')
         if not rag_enabled:

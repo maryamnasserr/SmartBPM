@@ -379,7 +379,7 @@ def render_analyst(engine, spec, record, target, delta, current, checks):
              'change modifies.')
     st.warning(WARNINGS[engine])
     st.caption('Historical observations calibrate this model. ML predictions and LLM suggestions are separate evidence. '
-               'Only explicit human approval authorizes a scenario; no Groq request is made here.')
+               'Only explicit human approval authorizes a scenario; no AI provider request is made here.')
     if gap:
         base = spec['baseline_median_gap_hours']
         st.dataframe([{'transition': target, 'intervention': spec['intervention_type'], 'parameter': spec['parameter'],

@@ -1,4 +1,4 @@
-﻿"""No-provider startup, CLI, schema and analytical-isolation regressions."""
+"""No-provider startup, CLI, schema and analytical-isolation regressions."""
 import ast
 import importlib.util
 import json
@@ -26,10 +26,10 @@ def test_cli_is_unconfigured_and_never_implicitly_generates(monkeypatch,capsys):
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     monkeypatch.setattr(module,'retrieve',lambda *a,**k:pytest.fail('Default CLI must not even retrieve evidence'))
     assert module.main([])==0
-    assert 'not yet configured' in capsys.readouterr().out
+    assert 'Set OPENAI_API_KEY in .env' in capsys.readouterr().out
     assert module.main(['--status'])==0
     assert module.main(['--live'])==2
-    assert 'not yet configured' in capsys.readouterr().out
+    assert 'Set OPENAI_API_KEY in .env' in capsys.readouterr().out
 
 
 @pytest.mark.integration
@@ -43,7 +43,7 @@ def test_real_evidence_and_output_schemas_remain_valid(monkeypatch):
         schema=json.loads((ROOT/f'src/smartbpm/schemas/{name}.json').read_text())
         Draft202012Validator.check_schema(schema)
     assert output_schema()['type']=='object'
-    with pytest.raises(ProviderError,match='not yet configured'):
+    with pytest.raises(ProviderError,match='Set OPENAI_API_KEY in .env'):
         LLMClient(load_config()).generate(package)
 
 
@@ -68,6 +68,7 @@ def test_all_pages_work_with_network_disabled_and_stale_config(monkeypatch,tmp_p
         assert not app.exception,page
     from smartbpm.ui_recommendations import NO_KEY_TEXT
     assert any(item.value == NO_KEY_TEXT for item in app.info)  # no key: generation off, explained
+    assert any('Use one of: openai, groq, mock' in item.value for item in app.error)  # unknown provider named
     assert next(m for m in app.metric if m.label=='Saved proposals').value=='0'
     next(b for b in app.button if b.label=='Load verified evidence').click().run()
     assert not app.exception

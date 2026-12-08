@@ -33,7 +33,9 @@ def main(argv=None):
     if not args.live:
         print('Refusing to run: pass --live to confirm one live Groq request. No request was sent.')
         return 2
-    config = load_config()
+    from smartbpm.env_config import load_env
+    load_env()
+    config = load_config(provider='groq')
     if config.provider != 'groq':
         print('Refusing to run: GROQ_API_KEY is not set in this environment. No request was sent.')
         return 2

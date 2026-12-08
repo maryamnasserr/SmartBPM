@@ -140,16 +140,7 @@ def test_review_persistence_and_export(package, tmp_path):
             db.execute('UPDATE generations SET output=?', ('{}',))
 
 
-class FakeAdapter:
-    def __init__(self, responses):
-        self.responses = list(responses)
-        self.calls = []
-    def complete(self, **kwargs):
-        self.calls.append(kwargs)
-        response = self.responses.pop(0)
-        if isinstance(response, Exception):
-            raise response
-        return response
+from smartbpm.llm_providers import MockClient as FakeAdapter  # noqa: E402  offline client: queued responses, records calls
 
 
 def adapter_config(**kwargs):
@@ -228,12 +219,16 @@ def test_invalid_output_retries_are_bounded(package, tmp_path):
         assert db.execute('SELECT count(*) FROM validation_attempts').fetchone()[0] == 1
 
 
-def test_legacy_env_and_secrets_cannot_activate_provider(monkeypatch, package):
+def test_retired_providers_and_secrets_cannot_activate_a_provider(monkeypatch, package):
     monkeypatch.delenv('GROQ_API_KEY', raising=False)
-    # Negative regression fixtures intentionally name the discontinued settings.
+    # Negative regression fixtures intentionally name the discontinued settings. SMARTBPM_LLM_PROVIDER now selects
+    # openai/groq/mock; any other name (such as the retired local provider) is refused with a clear message.
     monkeypatch.setenv('SMARTBPM_LLM_PROVIDER', 'ollama')
     monkeypatch.setenv('SMARTBPM_LLM_MODEL', 'retired-local-model')
     monkeypatch.setenv('OLLAMA_HOST', 'http://localhost:11434')
+    with pytest.raises(ProviderError, match='Use one of: openai, groq, mock'):
+        load_config({'SMARTBPM_LLM_API_KEY': 'TEST-ONLY'})
+    monkeypatch.setenv('SMARTBPM_LLM_PROVIDER', 'groq')   # a secrets mapping argument never supplies a key
     config = load_config({'SMARTBPM_LLM_API_KEY': 'TEST-ONLY'})
     assert config.provider == 'unconfigured' and config.model == '' and config.api_key == ''
     with pytest.raises(ProviderError, match='not yet configured'):
@@ -256,9 +251,9 @@ def test_unconfigured_client_never_calls_transport(package, monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail('An unconfigured recommendation feature must not make HTTP requests')
     monkeypatch.setattr(requests.sessions.Session, 'request', forbidden)
-    client = LLMClient(load_config())
+    client = LLMClient(load_config())   # default provider OpenAI, no key in the environment
     assert not client.status()['connected']
-    with pytest.raises(ProviderError, match='not yet configured'):
+    with pytest.raises(ProviderError, match='Set OPENAI_API_KEY in .env'):
         client.generate(package)
 
 
@@ -300,15 +295,15 @@ def test_recommendation_dashboard_workflow(monkeypatch, tmp_path, package):
     assert not app.exception
     def button(label):
         return next(b for b in app.button if b.label == label)
-    from smartbpm.ui_recommendations import NO_KEY_TEXT
-    assert any(NO_KEY_TEXT == x.value for x in app.info)  # no key: generation is off, explained
-    assert any(c.value == 'Groq key: not found' for c in app.caption)
+    from smartbpm.ui_recommendations import OPENAI_NO_KEY_TEXT
+    assert any(OPENAI_NO_KEY_TEXT == x.value for x in app.info)  # no key: generation is off, explained
+    assert any(c.value == 'OpenAI key: not found. Set OPENAI_API_KEY in .env' for c in app.caption)
     assert not any(b.label == 'Check provider connection' for b in app.button)
     next(c for c in app.checkbox if c.label == 'Show archived MOCK test fixtures').check().run()
     button('Load verified evidence').click().run()
     assert not app.exception
     assert button('Generate recommendations').disabled  # visible but disabled without a key, with the reason:
-    assert any(c.value.startswith('Generate is disabled: no Groq API key found') for c in app.caption)
+    assert any(c.value.startswith('Generate is disabled: no OpenAI API key found') for c in app.caption)
     assert not app.exception
     repo = RecommendationRepository(tmp_path/'ui.sqlite3')
     assert len(repo.recommendations()) == 1

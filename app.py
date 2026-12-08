@@ -6,6 +6,8 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
+from smartbpm.env_config import load_env
+load_env()  # .env -> environment (OPENAI_API_KEY, SMARTBPM_LLM_*); real environment variables win
 from smartbpm.dashboard import C, filter_cases, load_dashboard_events, prepare_dashboard
 from smartbpm.dashboard_charts import dashboard_charts
 from smartbpm.ui_mining import render_mining

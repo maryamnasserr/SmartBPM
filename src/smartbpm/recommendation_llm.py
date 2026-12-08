@@ -1,4 +1,9 @@
-"""Bounded backend Groq transport and provider-independent completion contract."""
+"""Provider selection, LLM settings and the provider-independent recommendation completion contract.
+
+Transports live in `llm_providers` (OpenAI default, Groq for reproducing earlier results, Mock for tests).
+Provider and model come from SMARTBPM_LLM_PROVIDER / SMARTBPM_LLM_MODEL; keys only from the environment
+(OPENAI_API_KEY; GROQ_API_KEY may also come from a Streamlit secrets file, as before).
+"""
 from dataclasses import dataclass, field
 import json
 import logging
@@ -8,20 +13,19 @@ from pathlib import Path
 import time
 from typing import Protocol
 
+from smartbpm.llm_providers import (CLIENTS, GROQ_KEY_MISSING, OPENAI_KEY_MISSING, REASONING_EFFORTS, GroqClient,
+                                    MockClient, OpenAIClient, ProviderError, RetryableProviderError)
 from smartbpm.recommendation_evidence import canonical
 
 LOG = logging.getLogger(__name__)
 ASSETS = Path(__file__).parent
-UNCONFIGURED_MESSAGE = 'Groq is not yet configured. Set GROQ_API_KEY in the backend environment.'
-
-
-
-class ProviderError(RuntimeError):
-    """Safe error that can be presented without credentials or provider bodies."""
-
-
-class RetryableProviderError(ProviderError):
-    """Adapter-normalized timeout, temporary failure or rate limit."""
+UNCONFIGURED_MESSAGE = GROQ_KEY_MISSING
+PROVIDER_ENV, MODEL_ENV, OPENAI_KEY_NAME = 'SMARTBPM_LLM_PROVIDER', 'SMARTBPM_LLM_MODEL', 'OPENAI_API_KEY'
+DEFAULT_PROVIDER = 'openai'
+PROVIDERS = ('openai', 'groq', 'mock')
+OPENAI_MODEL = 'gpt-6-luna'
+GROQ_MODEL = 'openai/gpt-oss-20b'
+GroqAdapter = GroqClient   # former name, kept for scripts and recorded tests
 
 
 class CompletionAdapter(Protocol):
@@ -41,12 +45,13 @@ class LLMConfig:
     model: str = ''
     api_key: str = field(default='', repr=False)
     timeout: float = 120
-    temperature: float = .1
+    temperature: float | None = .1   # None: not sent, provider default applies
     max_tokens: int = 1024
     context_tokens: int = 4096
     retries: int = 1
     input_price_per_million: float | None = None
     output_price_per_million: float | None = None
+    reasoning_effort: str | None = None   # None keeps the request identity of earlier Groq runs unchanged
 
     def __post_init__(self):
         if not isinstance(self.provider, str) or not self.provider.strip():
@@ -57,7 +62,7 @@ class LLMConfig:
             raise ValueError('Explicitly configured adapters require a model name')
         if not math.isfinite(self.timeout) or not 1 <= self.timeout <= 600:
             raise ValueError('Timeout must be between one and six hundred seconds')
-        if not math.isfinite(self.temperature) or not 0 <= self.temperature <= 1:
+        if self.temperature is not None and (not math.isfinite(self.temperature) or not 0 <= self.temperature <= 1):
             raise ValueError('Temperature must be between zero and one')
         if type(self.max_tokens) is not int or not 256 <= self.max_tokens <= 4096:
             raise ValueError('Invalid output token limit')
@@ -65,6 +70,8 @@ class LLMConfig:
             raise ValueError('Invalid context budget')
         if type(self.retries) is not int or not 0 <= self.retries <= 2:
             raise ValueError('Retries must be between zero and two')
+        if self.reasoning_effort is not None and self.reasoning_effort not in REASONING_EFFORTS:
+            raise ValueError('Invalid reasoning effort')
         for value in (self.input_price_per_million, self.output_price_per_million):
             if value is not None and (not math.isfinite(value) or value < 0):
                 raise ValueError('Invalid explicitly configured price')
@@ -107,63 +114,70 @@ def resolve_api_key():
     return '', NO_KEY_SOURCE
 
 
-def key_status():
-    """Display-safe status line: where the key came from, never the key or any part of it."""
+def active_provider():
+    """Provider named by SMARTBPM_LLM_PROVIDER (default openai), lower-cased; not validated here."""
+    return (os.environ.get(PROVIDER_ENV, '').strip() or DEFAULT_PROVIDER).lower()
+
+
+def openai_api_key():
+    """OPENAI_API_KEY from the environment only (.env is loaded into the environment at application start)."""
+    return os.environ.get(OPENAI_KEY_NAME, '').strip()
+
+
+def key_status(provider=None):
+    """Display-safe status line for the active provider: where the key came from, never the key or any part of it."""
+    provider = provider or active_provider()
+    if provider == 'openai':
+        return 'OpenAI key: loaded from environment' if openai_api_key() else             'OpenAI key: not found. Set OPENAI_API_KEY in .env'
+    if provider == 'mock':
+        return 'Mock provider: offline fixture, no key needed'
     source = resolve_api_key()[1]
     return 'Groq key: not found' if source == NO_KEY_SOURCE else f'Groq key: loaded from {source}'
 
 
-def load_config(secrets=None):
-    """Groq settings with the key from resolve_api_key(); never probes Groq. No key -> unconfigured client."""
-    key = resolve_api_key()[0]
-    if not key:
-        return LLMConfig()
-    return groq_config(key)
+def load_config(secrets=None, provider=None):
+    """Settings for the selected provider (argument, else SMARTBPM_LLM_PROVIDER, else openai); never probes a server.
+
+    SMARTBPM_LLM_MODEL overrides the default model only when the provider also comes from the environment; an
+    explicit `provider` argument (e.g. a Groq reproduction script) always gets that provider's default model. OpenAI without a key gives an OpenAI config with an
+    empty key, so the app still starts and generation fails with OPENAI_KEY_MISSING. Groq without a key keeps the
+    earlier behaviour (unconfigured client). An unknown provider name raises ProviderError.
+    """
+    model = '' if provider else os.environ.get(MODEL_ENV, '').strip()
+    provider = (provider or active_provider()).strip().lower()
+    if provider == 'openai':
+        return openai_config(openai_api_key(), model or OPENAI_MODEL)
+    if provider == 'groq':
+        key = resolve_api_key()[0]
+        return groq_config(key, model or GROQ_MODEL) if key else LLMConfig()
+    if provider == 'mock':
+        return LLMConfig(provider='mock')
+    raise ProviderError(f'Unknown {PROVIDER_ENV}. Use one of: {", ".join(PROVIDERS)}.')
 
 
-def groq_config(api_key=''):
-    """The single Groq setting set used by the app, CLI and evaluation runner (no retries)."""
-    return LLMConfig(provider='groq', model='openai/gpt-oss-20b', api_key=api_key,
+def groq_config(api_key='', model=GROQ_MODEL):
+    """The single Groq setting set used by the app, CLI and evaluation runner (no retries). Unchanged for reproduction."""
+    return LLMConfig(provider='groq', model=model, api_key=api_key,
                      timeout=30, max_tokens=2048, context_tokens=8192, retries=0)
 
 
-class GroqAdapter:
-    """Single bounded HTTP request; no SDK retries, fallback models or raw errors."""
-    def complete(self, *, messages, schema, config):
-        import requests
-        if not config.api_key:
-            raise ProviderError(UNCONFIGURED_MESSAGE)
-        try:
-            with requests.post(
-                'https://api.groq.com/openai/v1/chat/completions',
-                headers={'Authorization': 'Bearer ' + config.api_key},
-                json={'model': config.model, 'messages': messages,
-                      'temperature': config.temperature, 'max_completion_tokens': config.max_tokens,
-                      'reasoning_effort': 'low', 'include_reasoning': False,
-                      'response_format': {'type': 'json_object'}, 'stream': False},
-                timeout=config.timeout, allow_redirects=False,
-            ) as response:
-                if response.status_code == 429:
-                    raise ProviderError('Groq rate limit reached. Wait before explicitly trying again; no automatic retry was made.')
-                if response.status_code in (401, 403):
-                    raise ProviderError('Groq authentication or access failed. Check the backend GROQ_API_KEY and model access.')
-                if response.status_code in (400, 404):
-                    raise ProviderError('Groq rejected the request or the configured model is unavailable. Check model access and request compatibility.')
-                if response.status_code != 200:
-                    raise ProviderError('Groq is unavailable. No automatic retry was made; try again later.')
-                result = response.json()
-            choice = result['choices'][0]
-            usage = result.get('usage', {})
-            return {'content': choice['message']['content'], 'finish_reason': choice['finish_reason'],
-                    'usage': {'input_tokens': usage.get('prompt_tokens'),
-                              'output_tokens': usage.get('completion_tokens')}}
-        except requests.Timeout:
-            raise ProviderError('Groq request timed out. No automatic retry was made; try again explicitly.') from None
-        except requests.RequestException:
-            raise ProviderError('Could not reach Groq. Check backend network access; no automatic retry was made.') from None
-        except (ValueError, TypeError, KeyError, IndexError):
-            raise ProviderError('Groq returned an invalid response. No recommendations saved.') from None
+def openai_config(api_key='', model=OPENAI_MODEL):
+    """OpenAI Responses API settings: 60 s timeout, no retries, reasoning effort low, temperature not sent.
 
+    The output budget (max_output_tokens, which includes reasoning tokens) and the local context guard match the Groq
+    setting so both providers see the same prompt under the same limits.
+    """
+    return LLMConfig(provider='openai', model=model, api_key=api_key, timeout=60, temperature=None,
+                     max_tokens=2048, context_tokens=8192, retries=0, reasoning_effort='low')
+
+
+def missing_key_message(config):
+    """The clear 'set your key' message when a real provider has no key, else None."""
+    if config.provider == 'openai' and not config.api_key:
+        return OPENAI_KEY_MISSING
+    if config.provider in ('groq', 'unconfigured') and not config.api_key:
+        return GROQ_KEY_MISSING
+    return None
 
 
 PROMPT_VERSION = '2.3'  # FINAL evaluation prompt: frozen after the v2.3 run (no further prompt or rule changes)
@@ -233,13 +247,26 @@ def messages_for(package, maximum, *, rag=None):
 class LLMClient:
     def __init__(self, config, adapter: CompletionAdapter | None = None, sleep=time.sleep):
         self.config, self.sleep = config, sleep
-        self.adapter = adapter if adapter is not None else (GroqAdapter() if config.provider == 'groq' else None)
+        if adapter is None and config.provider in CLIENTS:
+            adapter = CLIENTS[config.provider]()
+        self.adapter = adapter
+
+    @property
+    def configured(self):
+        """True when a generation could be attempted (mock, an injected adapter, or a real provider with a key)."""
+        if self.config.provider == 'mock':
+            return True
+        return self.adapter is not None and self.config.provider != 'unconfigured' and \
+            (self.config.provider not in CLIENTS or bool(self.config.api_key))
 
     def status(self):
         # Status is local configuration only and never probes a server.
-        return {'connected': False, 'model_available': False,
-                'message': UNCONFIGURED_MESSAGE if self.adapter is None else
-                'Groq is configured locally; no connection or model availability has been verified.' if self.config.provider == 'groq' else
+        missing = missing_key_message(self.config) if self.config.provider in CLIENTS or self.adapter is None else None
+        label = {'openai': 'OpenAI', 'groq': 'Groq'}.get(self.config.provider)
+        return {'connected': False, 'model_available': False, 'configured': self.configured,
+                'provider': self.config.provider, 'model': self.config.model,
+                'message': missing if missing else
+                f'{label} is configured locally ({self.config.model}); no connection or model availability has been verified.' if label else
                 'An adapter was explicitly supplied; no generation or connection has been verified.'}
 
     def generate(self, package, maximum=1, *, rag=None):
@@ -258,7 +285,9 @@ class LLMClient:
             return canonical(fixture), dict(mock=True, live_call_succeeded=False,
                 provider='mock', model='deterministic-fixture-v1', usage={}, estimated_cost=None)
         if self.adapter is None or self.config.provider == 'unconfigured':
-            raise ProviderError(UNCONFIGURED_MESSAGE)
+            raise ProviderError(missing_key_message(self.config) or UNCONFIGURED_MESSAGE)
+        if self.config.provider in CLIENTS and not self.config.api_key:
+            raise ProviderError(missing_key_message(self.config))
         messages = messages_for(package, maximum, rag=rag)
         estimated_input = math.ceil(len(canonical(messages).encode('utf-8')) / 3)
         if estimated_input + self.config.max_tokens + 256 > self.config.context_tokens:
@@ -290,10 +319,14 @@ class LLMClient:
             usage = {name: usage.get(name) for name in ('input_tokens', 'output_tokens')}
             if any(v is not None and (type(v) is not int or v < 0) for v in usage.values()):
                 raise ValueError('Invalid usage')
+            returned_model = result.get('model')   # exact id reported by the provider (provenance)
+            if returned_model is not None and (not isinstance(returned_model, str) or len(returned_model) > 200):
+                raise ValueError('Invalid model id')
         except (ValueError, TypeError, KeyError):
             raise ProviderError('Adapter returned invalid, oversized or incomplete completion content or usage.') from None
         cost = None
         if all(v is not None for v in usage.values()) and self.config.input_price_per_million is not None and self.config.output_price_per_million is not None:
             cost = (usage['input_tokens'] * self.config.input_price_per_million + usage['output_tokens'] * self.config.output_price_per_million) / 1_000_000
         return content, dict(mock=False, live_call_succeeded=True, provider=self.config.provider,
-            model=self.config.model, usage=usage, estimated_cost=cost, estimated_input_tokens=estimated_input)
+            model=self.config.model, provider_model_id=returned_model, usage=usage, estimated_cost=cost,
+            estimated_input_tokens=estimated_input)
