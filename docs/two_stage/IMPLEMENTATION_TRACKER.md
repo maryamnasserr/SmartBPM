@@ -20,7 +20,7 @@ Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
 | S0 | Provider layer: OpenAI (Responses API via `requests`, strict schema, tools, reasoning effort, store=false), Groq kept, Mock; `.env` loading; key masking | (earlier) | already in `llm_providers.py`, `env_config.py`, `recommendation_llm.py` | ✅ |
 | S1 | `scripts/manual/openai_smoke.py` – one real call through the app's own client | Claude writes · Maryam runs | prints `schema respected: True` | ✅ |
 | S2 | Pathway Change Program (PCP): `src/smartbpm/pathway/pcp_schema.json`, `validator.py`, `macros.py` (O1/O2/O4/O5/none as PCPs, tests only) + tests | Claude · Maryam runs tests | new tests pass, baseline unchanged | 🔄 |
-| S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | ⬜ |
+| S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | 🔄 |
 | S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ⬜ |
 | S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ⬜ |
 | S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ⬜ |
@@ -41,3 +41,13 @@ E4 Chapter 5 tables + numbers with sources.
 - 2026-12-08: S2 written: `src/smartbpm/pathway/` (`pcp_schema.json`, `profile.py`, `validator.py`, `macros.py`) and
   `tests/test_pathway_validator.py` (27 tests). Claude's check: 27/27 pass; on the real log (10,500 cases) profile 0.1 s,
   validation ~0.01 s per plan. Waiting for Maryam's run of the new tests + full suite.
+- 2026-12-08: S2 committed by Maryam (8 files).
+- 2026-12-08: S3 written: `src/smartbpm/pathway/executor.py` (PathwayPool, execute_plan, sweep_points, example_cases,
+  run_plan with preview/evaluation modes + lock, reusing paired_bootstrap/comparison_rows/verdict) and
+  `tests/test_pathway_executor.py` (23 tests). Claude's check: 23/23 + 27/27 pass. Real log (10,500 cases):
+  O1 r=-0.3 and O2 s=0.3 through the new engine are IDENTICAL to the old operators (7,983 / 325 affected cases);
+  a free 2-step plan runs in 1.3 s. Note: INSERT adds a visible event, so the events-per-case guardrail can flag it
+  (honest: a new step is extra work); the old O5 only added delay.
+- 2026-12-08: S3 refinement: deliberately added steps are reported separately (`added_steps_total`, per affected
+  case, verdict `caution` note) and excluded from the events-per-case guardrail; rework and cycle time still use the
+  full trace. Test added (24 executor tests).
