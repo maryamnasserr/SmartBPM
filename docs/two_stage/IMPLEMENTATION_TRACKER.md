@@ -1,0 +1,43 @@
+# Two-stage LLM + GPT-6 Luna – implementation plan and tracker
+
+Branch: `gpt6-two-stage` (from `backup-downloads-2026-12-08` = `main` 277ab7e + provider work ee491cb).
+Design: recommendations are NOT mapped to predefined fixes. LLM-A proposes freely; LLM-B compiles the idea into a
+Pathway Change Program (basic trace edits + case selector); code validates; replay simulates; the human confirms or modifies.
+O1–O5 survive only as test fixtures and as the "old design" comparison arm in the evaluation (decision 2026-12-08).
+
+Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
+
+## Baseline (2026-12-08)
+- Test suite: **889 passed, 1 known data-related failure**
+  (`test_variant_flow::test_path_scenario_script_reproduces_a_run` expects a *rejected* recommendation in the local,
+  git-ignored store `outputs/recommendations/recommendations.sqlite3`; this copy has only "pending review (mock)").
+- Python 3.12 venv rebuilt; `.env` present and git-ignored; connection test to `gpt-6-luna` returned HTTP 200.
+
+## Steps
+
+| # | Step | Who | Done when | Status |
+|---|---|---|---|---|
+| S0 | Provider layer: OpenAI (Responses API via `requests`, strict schema, tools, reasoning effort, store=false), Groq kept, Mock; `.env` loading; key masking | (earlier) | already in `llm_providers.py`, `env_config.py`, `recommendation_llm.py` | ✅ |
+| S1 | `scripts/manual/openai_smoke.py` – one real call through the app's own client | Claude writes · Maryam runs | prints `schema respected: True` | ✅ |
+| S2 | Pathway Change Program (PCP): `src/smartbpm/pathway/pcp_schema.json`, `validator.py`, `macros.py` (O1/O2/O4/O5/none as PCPs, tests only) + tests | Claude · Maryam runs tests | new tests pass, baseline unchanged | 🔄 |
+| S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | ⬜ |
+| S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ⬜ |
+| S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ⬜ |
+| S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ⬜ |
+| S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | ⬜ |
+| S8 | Dashboard page "Two-stage recommendations": Generate → Plan review (fidelity score, edit, ask LLM-B to revise, preview, lock) → Result (accept / caution / reject / modify) → Decision trail; old recommendation page no longer shows O1–O5 | Claude · Maryam runs app + tests | AppTests pass; manual click-through OK | ⬜ |
+| S9 | End-to-end live check: 1 evidence selection → LLM-A → LLM-B → preview → lock → evaluation (≈ 5–15 real calls, approved beforehand) | Maryam runs, Claude reviews | one full decision trail saved | ⬜ |
+| S10 | Docs: ARCHITECTURE, USER_GUIDE, LIMITATIONS, thesis-sentence list (Table 3.8, 3.9, 4.9–4.11) | Claude | docs updated | ⬜ |
+| S11 | Full test run → merge `gpt6-two-stage` into `main` → push → tag `two-stage-ready` | Maryam runs | full suite = baseline or better; `main` pushed | ⬜ |
+
+## After the merge: evaluation phase (separate plan)
+E1 arms (B1 random, B2 heuristic, E-lib old design, E-2S two-stage, E-2S-noTools) → E2 real runs after call-count approval →
+E3 measures (executability classes, novelty, assumptions, fidelity, human edits, verdicts, lever rank, break-even) →
+E4 Chapter 5 tables + numbers with sources.
+
+## Log
+- 2026-12-08: baseline recorded; branch created; S0 confirmed by audit; S1 script written.
+- 2026-12-08: S1 ✅ live smoke: model gpt-6-luna, strict schema respected (58 in / 15 out tokens).
+- 2026-12-08: S2 written: `src/smartbpm/pathway/` (`pcp_schema.json`, `profile.py`, `validator.py`, `macros.py`) and
+  `tests/test_pathway_validator.py` (27 tests). Claude's check: 27/27 pass; on the real log (10,500 cases) profile 0.1 s,
+  validation ~0.01 s per plan. Waiting for Maryam's run of the new tests + full suite.

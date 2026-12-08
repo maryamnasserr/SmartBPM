@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SmartBPM Pathway Change Program v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recommendation_id", "plan_version", "created_by", "applicability", "case_selector", "steps",
+               "assumptions", "not_simulable_parts", "fidelity_note"],
+  "properties": {
+    "recommendation_id": {"type": "string", "minLength": 1},
+    "plan_version": {"type": "integer", "minimum": 1},
+    "parent_version": {"type": ["integer", "null"], "minimum": 1},
+    "created_by": {"enum": ["llm_b", "human_edit", "llm_b_revision", "macro"]},
+    "applicability": {"enum": ["applicable", "applicable_with_assumptions", "partly_executable", "not_simulable",
+                               "no_change"]},
+    "data_checks": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["tool", "finding"],
+      "properties": {"tool": {"type": "string"}, "args": {"type": "object"}, "finding": {"type": "string"}}}},
+    "case_selector": {"$ref": "#/$defs/selector"},
+    "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "target_variant": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "not_simulable_parts": {"type": "array", "items": {"type": "string"}},
+    "fidelity_note": {"type": "string"}
+  },
+  "$defs": {
+    "names": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "selector": {
+      "type": "object", "additionalProperties": false, "required": ["adoption_share"],
+      "properties": {
+        "contains": {"$ref": "#/$defs/names"},
+        "excludes": {"$ref": "#/$defs/names"},
+        "path_groups": {"$ref": "#/$defs/names"},
+        "variant_ids": {"$ref": "#/$defs/names"},
+        "attribute_filters": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["name", "op", "value"],
+          "properties": {"name": {"type": "string"}, "op": {"enum": ["<", "<=", ">", ">=", "==", "!="]},
+                         "value": {"type": ["number", "string"]}}}},
+        "ml_flagged": {"type": "boolean"},
+        "adoption_share": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "expected_cases": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "timing": {
+      "timing_source": {"enum": ["observed", "estimated", "assumed"]},
+      "value_hours": {"type": ["number", "null"], "minimum": 0},
+      "sweep_hours": {"type": "array", "items": {"type": "number", "minimum": 0}},
+      "reason": {"type": "string"}
+    },
+    "step": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["op", "activity", "timing_source"],
+         "description": "REMOVE: the activity disappears; the new gap predecessor->successor comes from cases that really went directly (observed) or from an assumed value.",
+         "properties": {"op": {"const": "REMOVE"}, "activity": {"type": "string"},
+                        "timing_source": {"enum": ["observed", "assumed"]},
+                        "value_hours": {"$ref": "#/$defs/timing/value_hours"},
+                        "sweep_hours": {"$ref": "#/$defs/timing/sweep_hours"},
+                        "reason": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["op", "activity", "after", "timing_source"],
+         "description": "INSERT: a step is added after the first occurrence of `after`; later events shift by its duration.",
+         "properties": {"op": {"const": "INSERT"}, "activity": {"type": "string"}, "after": {"type": "string"},
+                        "timing_source": {"enum": ["observed", "assumed"]},
+                        "value_hours": {"$ref": "#/$defs/timing/value_hours"},
+                        "sweep_hours": {"$ref": "#/$defs/timing/sweep_hours"},
+                        "reason": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["op", "source", "target", "relative_change"],
+         "description": "SCALE_GAP: every gap on source->target is multiplied by (1 + relative_change).",
+         "properties": {"op": {"const": "SCALE_GAP"}, "source": {"type": "string"}, "target": {"type": "string"},
+                        "relative_change": {"type": "number", "minimum": -0.95, "maximum": 2}}},
+        {"type": "object", "additionalProperties": false, "required": ["op", "activity", "share"],
+         "description": "CUT_LOOP: for a share of eligible cases the loop between the first and last occurrence of the activity is removed.",
+         "properties": {"op": {"const": "CUT_LOOP"}, "activity": {"type": "string"},
+                        "share": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["op", "first", "second"],
+         "description": "PARALLEL: two directly following steps run side by side (time = the longer gap, not the sum).",
+         "properties": {"op": {"const": "PARALLEL"}, "first": {"type": "string"}, "second": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["op", "first", "second"],
+         "description": "REORDER: two directly following steps swap order; gaps come from cases that did them in the new order.",
+         "properties": {"op": {"const": "REORDER"}, "first": {"type": "string"}, "second": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["op", "from_activity", "to_path"],
+         "description": "REROUTE: from the first occurrence of from_activity on, the case follows an observed path; times come from cases that really took it.",
+         "properties": {"op": {"const": "REROUTE"}, "from_activity": {"type": "string"},
+                        "to_path": {"type": "array", "minItems": 2, "items": {"type": "string"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["op", "source", "target", "relative_change"],
+         "description": "PROB: the share of cases that take the edge source->target changes by relative_change.",
+         "properties": {"op": {"const": "PROB"}, "source": {"type": "string"}, "target": {"type": "string"},
+                        "relative_change": {"type": "number", "minimum": -1, "maximum": 1}}}
+      ]
+    }
+  }
+}
