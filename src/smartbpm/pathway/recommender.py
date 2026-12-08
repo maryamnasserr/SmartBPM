@@ -16,9 +16,12 @@ from smartbpm.llm_providers import ProviderError
 from smartbpm.recommendation_evidence import canonical
 
 ASSETS = Path(__file__).resolve().parents[1]
-PROMPT_A_FILE = 'prompts/recommender_v4_0.txt'
-PROMPT_A_VERSION = '4.0'
-SCHEMA_A_FILE = 'schemas/recommendations-v2.json'
+PROMPT_A_FILE = 'prompts/recommender_v4_1.txt'
+PROMPT_A_VERSION = '4.1'
+SCHEMA_A_FILE = 'schemas/recommendations-v2_1.json'
+# Recorded pilot (2026-12-09): prompts/recommender_v4_0.txt + schemas/recommendations-v2.json produced two similar,
+# cautious "visibility queue" ideas and ignored the rework evidence; v4.1 requires different findings and mechanisms,
+# addressing selected rework evidence, and an explicit process_change.
 REASONING_A = 'low'
 MAX_RECOMMENDATIONS = 3
 CITATION_RULES = {
@@ -30,7 +33,8 @@ HIGH_DELAY_NOTE = ('Context only. Elapsed time between recorded events, not acti
                    'where cases wait, not why.')
 _NUMBER = re.compile(r'\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?')
 _EVIDENCE_NUMBER = re.compile(r'-?\d+(?:\.\d+)?(?:[eE]-?\d+)?')
-TEXT_FIELDS = ('title', 'problem', 'idea', 'mechanism', 'affected_cases', 'expected_effect')
+TEXT_FIELDS = ('title', 'problem', 'idea', 'mechanism', 'process_change', 'affected_cases', 'expected_effect')
+REWORK_KINDS = ('repetition',)
 
 
 def schema_a():
@@ -121,6 +125,12 @@ def check_output_a(output, package, maximum, rag_passages=None):
         invented = sorted({n for f in TEXT_FIELDS for n in _NUMBER.findall(rec[f]) if not _grounded(n, numbers)})
         if invented:
             warnings.append(f'recommendation {i}: numbers not found in the evidence: {invented[:5]}.')
+    cited = [frozenset(r['evidence_ids']) for r in recs]
+    if len(cited) != len(set(cited)):
+        warnings.append('Two recommendations rely on exactly the same evidence: check that they are really different.')
+    rework = {e['evidence_id'] for e in package['evidence'] if e['kind'] in REWORK_KINDS}
+    if recs and rework and not any(rework & set(r['evidence_ids']) for r in recs):
+        warnings.append('Rework (repetition) evidence was selected but no recommendation addresses it.')
     return errors, warnings
 
 

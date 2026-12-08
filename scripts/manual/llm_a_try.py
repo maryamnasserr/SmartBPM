@@ -51,7 +51,7 @@ def main(argv=None):
     for w in result.warnings:
         print('warning:', w)
     for i, r in enumerate(result.recommendations, 1):
-        print(f'\n[{i}] {r["title"]}\n  idea: {r["idea"]}\n  mechanism: {r["mechanism"]}\n'
+        print(f'\n[{i}] {r["title"]}\n  idea: {r["idea"]}\n  process change: {r.get("process_change", "")}\n  mechanism: {r["mechanism"]}\n'
               f'  affected: {r["affected_cases"]}\n  controls: {r["controls_affected"]}\n'
               f'  not in log: {r["needs_data_not_in_log"]}')
     if result.abstention_reason:

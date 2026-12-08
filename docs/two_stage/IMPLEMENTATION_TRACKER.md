@@ -63,3 +63,11 @@ E4 Chapter 5 tables + numbers with sources.
   checks: schema, real evidence ids, supplied citations, numbers not in evidence -> reviewer warning; provenance),
   `tests/test_pathway_recommender.py` (8 tests, MockClient only), `scripts/manual/llm_a_try.py` (one live call on
   the real evidence, output to git-ignored outputs/two_stage/llm_a_try.json). Claude's check: 8/8 pass.
+- 2026-12-09: S5 live pilot (prompt 4.0, 1 call, 3,044 in / 708 out tokens): 2 grounded, honest ideas, but both
+  "visibility queue with ownership/escalation" (payment hand-over; supervisor approval hand-overs), cautious
+  "review and consider" framing, rework evidence ignored, no concrete path change. Number check gave false alarms
+  (thousand separators, rounding) -> fixed (rounding, separators, shares as %).
+- 2026-12-09: Prompt 4.1 + schema v2.1 (decided with Maryam): different finding AND mechanism per idea, at most one
+  visibility/monitoring idea, selected rework evidence must be addressed, bold ideas allowed with risks/controls,
+  idea must state the change (not "review/consider"), new required field process_change. Reviewer warnings: same
+  evidence twice; rework ignored. v4.0 files kept as the recorded pilot. 10 tests pass (Claude).

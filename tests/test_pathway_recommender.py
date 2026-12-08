@@ -20,7 +20,9 @@ def rec(**overrides):
     base = {'title': 'Pre-check declarations before submission', 'problem': 'Many declarations are resubmitted after '
             'a rejection, which repeats the submission step.', 'idea': 'Add an automatic completeness check in the '
             'employee form so that incomplete declarations cannot be submitted.', 'mechanism': 'Fewer declarations '
-            'would go through the rejection and resubmission loop.', 'affected_cases': 'All declarations',
+            'would go through the rejection and resubmission loop.', 'process_change': 'Most declarations would go '
+            'straight from submission to administration approval without a rejection and resubmission.',
+            'affected_cases': 'All declarations',
             'expected_effect': 'Cycle time and rework could fall.', 'evidence_ids': ['ev-rep'],
             'controls_affected': 'none', 'needs_data_not_in_log': ['cost of building the check'],
             'assumptions': ['The check catches common omissions.'], 'risks': ['Employees could find the form slower.'],
@@ -58,14 +60,15 @@ def test_valid_free_recommendations_are_returned_with_provenance():
                           'model': 'gpt-6-luna'}])
     result = generate_recommendations(client, PACKAGE, 3)
     assert result.ok and len(result.recommendations) == 2 and not result.errors
-    assert result.provenance['model'] == 'gpt-6-luna' and result.provenance['prompt_version'] == '4.0'
+    assert result.provenance['model'] == 'gpt-6-luna' and result.provenance['prompt_version'] == '4.1'
+    assert result.warnings == []
     assert client.calls[0]['reasoning_effort'] == 'low' and client.calls[0]['tools'] is None
 
 
 def test_unknown_evidence_too_many_and_bad_citations_are_errors():
     errors, _ = check_output_a(json.loads(answer([rec(evidence_ids=['ev-made-up'])])), PACKAGE, 3)
     assert any('unknown evidence_ids' in e for e in errors)
-    errors, _ = check_output_a(json.loads(answer([rec(), rec()])), PACKAGE, 1)
+    errors, _ = check_output_a(json.loads(answer([rec(), rec(evidence_ids=['ev-gap'])])), PACKAGE, 1)
     assert any('at most 1' in e for e in errors)
     cited = rec(source_citations=[{'source_id': 'S9', 'passage_id': 'P1'}])
     errors, _ = check_output_a(json.loads(answer([cited])), PACKAGE, 3, rag_passages=[{'source_id': 'S1', 'passage_id': 'P1'}])
@@ -90,7 +93,7 @@ def test_numbers_not_in_the_evidence_are_flagged_for_the_reviewer():
     quoted = rec(problem='1,019 declarations (9.7%) repeat the submission step; the median gap is 31.50 hours '
                          'over 7,983 cases, about 31.5 h.')
     _, warnings = check_output_a(json.loads(answer([made_up, quoted])), PACKAGE, 3)
-    assert warnings == ["recommendation 1: numbers not found in the evidence: ['40']."]
+    assert [w for w in warnings if 'numbers' in w] == ["recommendation 1: numbers not found in the evidence: ['40']."]
     rounded = rec(problem='The median gap is 31.6 hours.')                 # 31.5 does not round to 31.6
     assert check_output_a(json.loads(answer([rounded])), PACKAGE, 3)[1] == [
         "recommendation 1: numbers not found in the evidence: ['31.6']."]
@@ -101,3 +104,19 @@ def test_provider_errors_and_invalid_answers_never_raise():
     assert not failed.ok and failed.errors == ['OpenAI rate limit reached.']
     broken = generate_recommendations(MockClient(['{"recommendations": "oops"}']), PACKAGE, 1)
     assert not broken.ok and broken.errors[0].startswith('schema:') and 'raw' in broken.provenance
+
+
+def test_prompt_41_asks_for_different_mechanisms_rework_and_a_process_change():
+    system = ' '.join(messages_for_a(PACKAGE, 3)[0]['content'].split())
+    assert 'different selected finding AND use a different mechanism' in system
+    assert 'at least one idea must address it' in system and 'process_change' in system
+    assert 'process_change' in schema_a()['properties']['recommendations']['items']['required']
+
+
+def test_reviewer_warnings_for_same_evidence_and_ignored_rework():
+    same = [rec(evidence_ids=['ev-gap']), rec(title='Another idea', evidence_ids=['ev-gap'])]
+    _, warnings = check_output_a(json.loads(answer(same)), PACKAGE, 3)
+    assert any('exactly the same evidence' in w for w in warnings)
+    assert any('no recommendation addresses it' in w for w in warnings)
+    _, warnings = check_output_a(json.loads(answer([rec(), rec(title='Gap idea', evidence_ids=['ev-gap'])])), PACKAGE, 3)
+    assert warnings == []
