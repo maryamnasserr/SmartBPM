@@ -19,9 +19,9 @@ Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
 |---|---|---|---|---|
 | S0 | Provider layer: OpenAI (Responses API via `requests`, strict schema, tools, reasoning effort, store=false), Groq kept, Mock; `.env` loading; key masking | (earlier) | already in `llm_providers.py`, `env_config.py`, `recommendation_llm.py` | ✅ |
 | S1 | `scripts/manual/openai_smoke.py` – one real call through the app's own client | Claude writes · Maryam runs | prints `schema respected: True` | ✅ |
-| S2 | Pathway Change Program (PCP): `src/smartbpm/pathway/pcp_schema.json`, `validator.py`, `macros.py` (O1/O2/O4/O5/none as PCPs, tests only) + tests | Claude · Maryam runs tests | new tests pass, baseline unchanged | 🔄 |
-| S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | 🔄 |
-| S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ⬜ |
+| S2 | Pathway Change Program (PCP): `src/smartbpm/pathway/pcp_schema.json`, `validator.py`, `macros.py` (O1/O2/O4/O5/none as PCPs, tests only) + tests | Claude · Maryam runs tests | new tests pass, baseline unchanged | ✅ confirmed by Maryam (57 new tests pass; full suite 946 passed + 1 known) |
+| S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | ✅ confirmed (5192235) |
+| S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ✅ confirmed |
 | S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ⬜ |
 | S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ⬜ |
 | S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | ⬜ |
@@ -51,3 +51,10 @@ E4 Chapter 5 tables + numbers with sources.
 - 2026-12-08: S3 refinement: deliberately added steps are reported separately (`added_steps_total`, per affected
   case, verdict `caution` note) and excluded from the events-per-case guardrail; rework and cycle time still use the
   full trace. Test added (24 executor tests).
+- 2026-12-09: S3 committed (5192235).
+- 2026-12-09: S4 written: `src/smartbpm/pathway/data_tools.py` (10 read-only tools: list_activities, next_steps,
+  edge_stats, bypass_stats, loop_stats, variant_lookup, path_cases, count_cases, attribute_summary, ml_flag_stats;
+  dispatcher with call budget and provenance; answers never contain case ids) + `tests/test_pathway_data_tools.py`
+  (6 tests). Claude's check: 6/6 pass; real log: tools built in 0.5 s, each answer < 0.01 s. Finding: amount < 200
+  covers 90% of declarations (median amount 41.5), so "small claims" is the majority, not a niche.
+- 2026-12-09: Maryam's run: 57 passed (S2–S4); full suite 946 passed, 1 skipped, 1 known data failure. S2–S4 ✅.
