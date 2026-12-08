@@ -22,7 +22,7 @@ Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
 | S2 | Pathway Change Program (PCP): `src/smartbpm/pathway/pcp_schema.json`, `validator.py`, `macros.py` (O1/O2/O4/O5/none as PCPs, tests only) + tests | Claude · Maryam runs tests | new tests pass, baseline unchanged | ✅ confirmed by Maryam (57 new tests pass; full suite 946 passed + 1 known) |
 | S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | ✅ confirmed (5192235) |
 | S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ✅ confirmed |
-| S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ⬜ |
+| S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | 🔄 |
 | S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ⬜ |
 | S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | ⬜ |
 | S8 | Dashboard page "Two-stage recommendations": Generate → Plan review (fidelity score, edit, ask LLM-B to revise, preview, lock) → Result (accept / caution / reject / modify) → Decision trail; old recommendation page no longer shows O1–O5 | Claude · Maryam runs app + tests | AppTests pass; manual click-through OK | ⬜ |
@@ -58,3 +58,8 @@ E4 Chapter 5 tables + numbers with sources.
   (6 tests). Claude's check: 6/6 pass; real log: tools built in 0.5 s, each answer < 0.01 s. Finding: amount < 200
   covers 90% of declarations (median amount 41.5), so "small claims" is the majority, not a niche.
 - 2026-12-09: Maryam's run: 57 passed (S2–S4); full suite 946 passed, 1 skipped, 1 known data failure. S2–S4 ✅.
+- 2026-12-09: S5 written: `prompts/recommender_v4_0.txt` (no catalogue, no operators, free ideas, controls and
+  missing-data fields), `schemas/recommendations-v2.json`, `src/smartbpm/pathway/recommender.py` (messages, local
+  checks: schema, real evidence ids, supplied citations, numbers not in evidence -> reviewer warning; provenance),
+  `tests/test_pathway_recommender.py` (8 tests, MockClient only), `scripts/manual/llm_a_try.py` (one live call on
+  the real evidence, output to git-ignored outputs/two_stage/llm_a_try.json). Claude's check: 8/8 pass.

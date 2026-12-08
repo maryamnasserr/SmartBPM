@@ -126,3 +126,5 @@ outputs/eval/LIVE_RUNS_PAUSED
 
 # Temporary OpenAI connection test (delete after the test works)
 test_openai_connection.py
+# Manual live tries of the two-stage LLMs (review copies; not evaluation results)
+/outputs/two_stage/*_try.json
