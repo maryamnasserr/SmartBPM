@@ -106,7 +106,7 @@ def test_free_plan_with_assumptions_and_control_warning():
 def test_partly_executable_and_not_simulable_and_no_change():
     profile = make_profile()
     partly = plan([{'op': 'SCALE_GAP', 'source': A, 'target': B, 'relative_change': -0.4}], 'partly_executable',
-                  not_simulable_parts=['train staff on the form'])
+                  not_simulable_parts=['train staff on the form'], created_by='human_edit')
     assert validate_plan(partly, profile).outcome_class == 'partly_executable'
     nothing = plan([], 'not_simulable', not_simulable_parts=['hire more staff'])
     assert validate_plan(nothing, profile).outcome_class == 'not_simulable'
@@ -121,10 +121,10 @@ def test_reroute_and_parallel_on_observed_paths():
 
 
 def test_claimed_applicability_is_checked_not_trusted():
-    report = validate_plan(plan([{'op': 'CUT_LOOP', 'activity': A, 'share': .5}], 'applicable_with_assumptions'),
-                           make_profile())
+    report = validate_plan(plan([{'op': 'CUT_LOOP', 'activity': A, 'share': .5}], 'applicable_with_assumptions',
+                                created_by='human_edit'), make_profile())
     assert report.outcome_class == 'applicable'
-    assert codes(report.warnings) == ['applicability_mismatch']
+    assert codes(report.warnings) == ['magnitude_without_sweep', 'applicability_mismatch']
 
 
 # --- errors (machine-readable, for the LLM-B repair loop and the UI) -----------------------------------------------
@@ -165,15 +165,16 @@ def test_inserted_activity_can_be_used_by_a_later_step():
 def test_selector_errors_and_mismatch_warning():
     profile = make_profile(n_min=5)
     small = plan([{'op': 'SCALE_GAP', 'source': A, 'target': B, 'relative_change': -.2}],
-                 case_selector={'adoption_share': 1, 'contains': [R]})
+                 case_selector={'adoption_share': 1, 'contains': [R]}, created_by='human_edit')
     assert codes(validate_plan(small, profile).errors) == ['selector_too_small']
     unknown = plan([{'op': 'SCALE_GAP', 'source': A, 'target': B, 'relative_change': -.2}],
                    case_selector={'adoption_share': 1, 'path_groups': ['nope'], 'contains': [A],
-                                  'attribute_filters': [{'name': 'colour', 'op': '==', 'value': 'red'}]})
+                                  'attribute_filters': [{'name': 'colour', 'op': '==', 'value': 'red'}]},
+                   created_by='human_edit')
     assert codes(validate_plan(unknown, make_profile()).errors).count('unknown_selector_value') == 2
     claim = plan([{'op': 'SCALE_GAP', 'source': A, 'target': B, 'relative_change': -.2}],
-                 case_selector={'adoption_share': 1, 'expected_cases': 40})
-    assert codes(validate_plan(claim, make_profile()).warnings) == ['expected_cases_mismatch']
+                 case_selector={'adoption_share': 1, 'expected_cases': 40}, created_by='human_edit')
+    assert 'expected_cases_mismatch' in codes(validate_plan(claim, make_profile()).warnings)
 
 
 def test_schema_and_consistency_errors():
@@ -190,8 +191,10 @@ def test_plan_versions_keep_parent_links():
     profile = make_profile()
     step = [{'op': 'CUT_LOOP', 'activity': A, 'share': .5}]
     assert validate_plan(plan(step, plan_version=2, parent_version=1, created_by='human_edit'), profile).valid
-    assert codes(validate_plan(plan(step, plan_version=2, parent_version=None), profile).errors) == ['bad_version']
-    assert codes(validate_plan(plan(step, plan_version=2, parent_version=2), profile).errors) == ['bad_version']
+    assert codes(validate_plan(plan(step, plan_version=2, parent_version=None, created_by='human_edit'),
+                               profile).errors) == ['bad_version']
+    assert codes(validate_plan(plan(step, plan_version=2, parent_version=2, created_by='human_edit'),
+                               profile).errors) == ['bad_version']
 
 
 def test_report_is_json_and_every_code_is_documented():
@@ -200,3 +203,19 @@ def test_report_is_json_and_every_code_is_documented():
     assert data['valid'] is False and data['errors'][0]['code'] == 'unknown_activity'
     assert data['errors'][0]['message'] == ERROR_CODES['unknown_activity']
     assert set(ERROR_CODES).isdisjoint(WARNING_CODES)
+
+
+def test_planner_magnitudes_must_be_swept_assumptions():
+    profile = make_profile()
+    bare = plan([{'op': 'CUT_LOOP', 'activity': A, 'share': .5}])
+    assert codes(validate_plan(bare, profile).errors) == ['missing_assumption']          # created_by llm_b
+    human = plan([{'op': 'CUT_LOOP', 'activity': A, 'share': .5}], created_by='human_edit')
+    assert codes(validate_plan(human, profile).warnings) == ['magnitude_without_sweep']
+    swept = plan([{'op': 'SCALE_GAP', 'source': A, 'target': B, 'relative_change': -.5,
+                   'sweep_values': [-.8, -.5, -.2], 'reason': 'automation speed unknown'}],
+                 'applicable_with_assumptions')
+    report = validate_plan(swept, profile)
+    assert report.valid and report.outcome_class == 'applicable_with_assumptions' and report.assumed_values == 1
+    half = plan([{'op': 'SCALE_GAP', 'source': A, 'target': B, 'relative_change': -.5, 'sweep_values': [-.5],
+                  'reason': 'x'}], 'applicable_with_assumptions')
+    assert codes(validate_plan(half, profile).errors) == ['missing_assumption']

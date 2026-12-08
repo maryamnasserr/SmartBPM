@@ -245,3 +245,14 @@ def test_added_steps_are_reported_separately_and_not_counted_as_extra_events():
     assert 'caution' in point['verdict']
     events = {r['metric']: r for r in point['rows']}['events_per_case_mean']
     assert events['improved'] <= events['baseline']          # only the removed loops count, not the new check
+
+
+def test_chosen_magnitudes_are_swept_like_assumed_durations():
+    step = {'op': 'CUT_LOOP', 'activity': A, 'share': .5, 'sweep_values': [.25, .5, .75],
+            'reason': 'share of resubmissions the new check could prevent is unknown'}
+    p = plan([step], applicability='applicable_with_assumptions')
+    assert [pt['overrides'] for pt in sweep_points(p)] == [{}, {0: .25}, {0: .75}]
+    for share in (.25, .75):
+        expected, affected = remove_rework(TR, A, share)
+        run = execute_plan(TR, p, POOL, overrides={0: share})
+        assert traces_equal(run.traces, expected) and run.affected == affected

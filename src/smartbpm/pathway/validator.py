@@ -34,7 +34,8 @@ ERROR_CODES = {
     'ml_flags_unavailable': 'The selector uses ML flags but no out-of-fold flags are available.',
     'selector_too_small': 'The case selector hits fewer cases than the minimum.',
     'pool_too_small': 'Too few real cases to take this timing from the data; mark it as an assumption.',
-    'missing_assumption': 'An assumed timing needs value_hours, at least two sweep_hours and a reason.',
+    'missing_assumption': 'An assumed timing needs value_hours, at least two sweep_hours and a reason; a chosen '
+                          'share or change (CUT_LOOP, SCALE_GAP, PROB) needs at least two sweep_values and a reason.',
     'new_activity_needs_assumption': 'A new activity has no observed timing; use timing_source "assumed".',
     'unobserved_order': 'The new order or path does not occur often enough in the log.',
     'inconsistent_plan': 'The applicability claim contradicts the steps or not_simulable_parts.',
@@ -44,6 +45,7 @@ WARNING_CODES = {
     'expected_cases_mismatch': 'The expected_cases claim differs from the count computed from the data.',
     'applicability_mismatch': 'The claimed applicability differs from the class computed by the validator.',
     'value_not_in_sweep': 'The assumed value is not one of its sweep values.',
+    'magnitude_without_sweep': 'A chosen share or change has no sweep_values; it is treated as a fixed estimate.',
 }
 
 
@@ -143,6 +145,29 @@ def _check_selector(selector, profile, errors, warnings):
     return count
 
 
+MAGNITUDE_FIELDS = {'CUT_LOOP': 'share', 'SCALE_GAP': 'relative_change', 'PROB': 'relative_change'}
+LLM_CREATORS = ('llm_b', 'llm_b_revision')
+
+
+def _check_magnitude(step, index, created_by, errors, warnings):
+    """True when a share/change chosen by the planner is an explicit, swept assumption."""
+    field = MAGNITUDE_FIELDS.get(step['op'])
+    if field is None:
+        return False
+    sweep, reason = step.get('sweep_values') or [], (step.get('reason') or '').strip()
+    if not sweep and not reason:
+        if created_by in LLM_CREATORS:
+            errors.append(_error('missing_assumption', index, f'{step["op"]} {field}'))
+        else:
+            warnings.append(_warning('magnitude_without_sweep', index, f'{step["op"]} {field}'))
+        return False
+    if len(sweep) < 2 or not reason:
+        errors.append(_error('missing_assumption', index, f'{step["op"]} {field}'))
+    elif step[field] not in sweep:
+        warnings.append(_warning('value_not_in_sweep', index, f'{step[field]} not in {sweep}'))
+    return True
+
+
 def _check_step(step, index, profile, known, errors, warnings):
     """Checks one step; returns True when it relies on an assumed value. `known` grows with inserted activities."""
     op, n_min = step['op'], profile.n_min
@@ -226,7 +251,9 @@ def validate_plan(plan, profile: LogProfile):
         errors.append(_error('bad_version', None, f'plan_version {version}, parent_version {parent}'))
     selected = _check_selector(plan['case_selector'], profile, errors, warnings)
     known = set(profile.activity_cases)
-    assumed = sum(_check_step(step, i, profile, known, errors, warnings) for i, step in enumerate(plan['steps']))
+    assumed = sum(_check_step(step, i, profile, known, errors, warnings)
+                  + _check_magnitude(step, i, plan['created_by'], errors, warnings)
+                  for i, step in enumerate(plan['steps']))
     claim = plan['applicability']
     if claim in ('not_simulable', 'no_change') and plan['steps']:
         errors.append(_error('inconsistent_plan', None, f'{claim} with {len(plan["steps"])} steps'))

@@ -22,8 +22,8 @@ Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
 | S2 | Pathway Change Program (PCP): `src/smartbpm/pathway/pcp_schema.json`, `validator.py`, `macros.py` (O1/O2/O4/O5/none as PCPs, tests only) + tests | Claude · Maryam runs tests | new tests pass, baseline unchanged | ✅ confirmed by Maryam (57 new tests pass; full suite 946 passed + 1 known) |
 | S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | ✅ confirmed (5192235) |
 | S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ✅ confirmed |
-| S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | 🔄 |
-| S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ⬜ |
+| S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ✅ (live v4.1 reviewed) |
+| S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | 🔄 |
 | S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | ⬜ |
 | S8 | Dashboard page "Two-stage recommendations": Generate → Plan review (fidelity score, edit, ask LLM-B to revise, preview, lock) → Result (accept / caution / reject / modify) → Decision trail; old recommendation page no longer shows O1–O5 | Claude · Maryam runs app + tests | AppTests pass; manual click-through OK | ⬜ |
 | S9 | End-to-end live check: 1 evidence selection → LLM-A → LLM-B → preview → lock → evaluation (≈ 5–15 real calls, approved beforehand) | Maryam runs, Claude reviews | one full decision trail saved | ⬜ |
@@ -71,3 +71,14 @@ E4 Chapter 5 tables + numbers with sources.
   visibility/monitoring idea, selected rework evidence must be addressed, bold ideas allowed with risks/controls,
   idea must state the change (not "review/consider"), new required field process_change. Reviewer warnings: same
   evidence twice; rework ignored. v4.0 files kept as the recorded pilot. 10 tests pass (Claude).
+- 2026-12-09: S5 live v4.1 (3,239 in / 1,161 out / 367 reasoning tokens): 2 genuinely different ideas (pre-submission
+  validation against resubmissions; automatic payment request after final approval), concrete process_change, no
+  number warnings. Maryam: 10 passed. S5 ✅.
+- 2026-12-09: Planner-chosen sizes are assumptions too: CUT_LOOP share, SCALE_GAP and PROB change take sweep_values +
+  reason (required for llm_b plans, warning for human edits), counted as assumptions, swept by the executor (O2 share
+  sweep stays identical to the old operator). Validator 28, executor 25 tests (Claude).
+- 2026-12-09: S6 written: `prompts/compiler_c1_0.txt`, `src/smartbpm/pathway/compiler.py` (strict-ready model schema
+  from the PCP schema, tool loop over the Responses API function-call items, code-owned identity + data_checks,
+  validator repair loop max 2, revise() -> next version, CallBudget, provenance), `tests/test_pathway_compiler.py`
+  (10 tests, MockClient), `scripts/manual/llm_b_try.py` (live plan for an llm_a_try idea + PREVIEW replay on the
+  earlier period, budget 12 calls). Claude's check: 10/10 pass.

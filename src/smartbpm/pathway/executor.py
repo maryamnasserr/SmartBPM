@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from smartbpm.pathway.profile import DEFAULT_N_MIN, LogProfile
-from smartbpm.pathway.validator import validate_plan
+from smartbpm.pathway.validator import MAGNITUDE_FIELDS, validate_plan
 from smartbpm.simulation.change_operators import SELECTION_SEED, _ns, _ordered, _replace_cases, _to_ts, case_uniform
 from smartbpm.simulation.replay_cohort import TRACE_COLUMNS
 
@@ -284,11 +284,12 @@ def _selected_ids(ordered, plan, case_attributes, ml_flagged, n_min):
     return set(map(str, ids))
 
 
-def _prob_fractions(cases, plan):
+def _prob_fractions(cases, plan, overrides=None):
     """For PROB steps with a positive change: the share of non-takers to switch so takers grow by relative_change."""
     out = {}
     for i, step in enumerate(plan['steps']):
-        if step['op'] != 'PROB' or step['relative_change'] <= 0:
+        change = (overrides or {}).get(i, step['relative_change']) if step['op'] == 'PROB' else 0
+        if step['op'] != 'PROB' or change <= 0:
             continue
         takers = others = 0
         for c in cases:
@@ -299,7 +300,7 @@ def _prob_fractions(cases, plan):
                         takers += 1
                     else:
                         others += 1
-        out[i] = min(1.0, step['relative_change'] * takers / others) if others else 0.0
+        out[i] = min(1.0, change * takers / others) if others else 0.0
     return out
 
 
@@ -320,7 +321,7 @@ def execute_plan(traces, plan, pool, *, overrides=None, case_attributes=None, ml
         t = [int(x) for x in ns[idx]]
         cases.append(_Case(case_id, list(ordered.activity.to_numpy()[idx]), list(ordered.resource.to_numpy()[idx]), t,
                            pool.quantile_of((t[-1] - t[0]) / HOUR_NS)))
-    fractions = _prob_fractions(cases, plan)
+    fractions = _prob_fractions(cases, plan, overrides)
     info = [{'step': i, 'op': s['op'], 'changed': 0, 'not_applicable': 0, 'not_selected': 0, 'skipped': {}}
             for i, s in enumerate(plan['steps'])]
     changed_ids, new_cases = [], []
@@ -329,6 +330,8 @@ def execute_plan(traces, plan, pool, *, overrides=None, case_attributes=None, ml
         for i, step in enumerate(plan['steps']):
             trial = current.copy()
             op = step['op']
+            if op in MAGNITUDE_FIELDS and i in overrides:
+                step = {**step, MAGNITUDE_FIELDS[op]: overrides[i]}
             if op == 'REMOVE':
                 status = _remove(trial, step, pool, values[i])
             elif op == 'INSERT':
@@ -378,6 +381,11 @@ def sweep_points(plan):
     """Base point (every assumed value as stated) plus one-at-a-time points for each other sweep value."""
     points = [{'label': 'as stated', 'overrides': {}}]
     for i, step in enumerate(plan['steps']):
+        field = MAGNITUDE_FIELDS.get(step['op'])
+        if field:
+            for v in step.get('sweep_values') or []:
+                if v != step[field]:
+                    points.append({'label': f'step {i + 1} ({step["op"]}) {field} = {v:g}', 'overrides': {i: v}})
         if step.get('timing_source') == 'assumed':
             for v in step.get('sweep_hours') or []:
                 if v != step.get('value_hours'):
