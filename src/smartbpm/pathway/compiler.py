@@ -17,8 +17,11 @@ from smartbpm.pathway.validator import load_schema, validate_plan
 from smartbpm.recommendation_evidence import canonical
 
 ASSETS = Path(__file__).resolve().parents[1]
-PROMPT_B_FILE = 'prompts/compiler_c1_0.txt'
-PROMPT_B_VERSION = 'c1.0'
+PROMPT_B_FILE = 'prompts/compiler_c1_1.txt'
+PROMPT_B_VERSION = 'c1.1'
+# Recorded pilot (2026-12-09): prompts/compiler_c1_0.txt judged "pre-submission validation" not simulable because the
+# share of preventable resubmissions is unknown and the check precedes the first step; c1.1 makes unknown sizes swept
+# assumptions and models only the effect on recorded steps for parts outside them.
 REASONING_B = 'medium'
 MAX_REPAIRS = 2
 MAX_TOOL_CALLS = 8

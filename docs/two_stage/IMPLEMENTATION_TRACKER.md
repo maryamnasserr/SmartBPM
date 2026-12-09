@@ -82,3 +82,10 @@ E4 Chapter 5 tables + numbers with sources.
   validator repair loop max 2, revise() -> next version, CallBudget, provenance), `tests/test_pathway_compiler.py`
   (10 tests, MockClient), `scripts/manual/llm_b_try.py` (live plan for an llm_a_try idea + PREVIEW replay on the
   earlier period, budget 12 calls). Claude's check: 10/10 pass.
+- 2026-12-09: S6 live pilot (c1.0, idea 1 "pre-submission validation", earlier period 6,357 declarations): 4 model
+  calls, 4 tool calls (list_activities, count_cases, loop_stats, variant_lookup), 0 repairs, 16,516 in / 1,748 out
+  tokens. Honest but too strict: returned not_simulable because the check precedes the first step and the share of
+  preventable resubmissions is unknown. -> c1.1: unknown sizes become swept assumptions (e.g. CUT_LOOP share
+  0.25/0.5/0.75); for parts outside the recorded steps model the effect on recorded steps and list only that part's
+  own duration as not simulable (outside the recorded cycle time). c1.0 kept as the recorded pilot.
+- 2026-12-09: Maryam's run after c1.1: 63 passed (validator/executor/compiler); full suite 968 passed, 1 skipped, 1 known data failure. S6 tests ✅; live c1.1 try pending.

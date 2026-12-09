@@ -71,6 +71,8 @@ def test_prompt_is_versioned_and_free_of_the_old_catalogue():
     text = system_prompt_b()
     assert f'Prompt version {PROMPT_B_VERSION}.' in text
     assert 'never replace it with an easier' in text
+    flat = ' '.join(text.split())
+    assert 'UNKNOWN SIZES ARE ASSUMPTIONS, NOT REASONS TO GIVE UP' in flat and 'outside the recorded cycle time' in flat
     for banned in ('O1', 'O2', 'O5', 'repeat_probability_adjustment'):
         assert banned not in text
 
