@@ -23,7 +23,7 @@ Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
 | S3 | Replay engine: execute a PCP (REMOVE, INSERT, SCALE_GAP, CUT_LOOP, PARALLEL, REORDER, REROUTE, PROB, SELECT), sweep assumed values, `preview` (earlier period) vs `evaluation` (later period, locked plans only), before/after example cases + tests (empty plan = log exactly; macros = old O1/O2/O5 numbers) | Claude · Maryam runs tests | fidelity + macro-equivalence tests pass | ✅ confirmed (5192235) |
 | S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ✅ confirmed |
 | S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ✅ (live v4.1 reviewed) |
-| S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | 🔄 |
+| S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ✅ (1a57b73, live c1.1 reviewed) |
 | S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | ⬜ |
 | S8 | Dashboard page "Two-stage recommendations": Generate → Plan review (fidelity score, edit, ask LLM-B to revise, preview, lock) → Result (accept / caution / reject / modify) → Decision trail; old recommendation page no longer shows O1–O5 | Claude · Maryam runs app + tests | AppTests pass; manual click-through OK | ⬜ |
 | S9 | End-to-end live check: 1 evidence selection → LLM-A → LLM-B → preview → lock → evaluation (≈ 5–15 real calls, approved beforehand) | Maryam runs, Claude reviews | one full decision trail saved | ⬜ |
@@ -89,3 +89,11 @@ E4 Chapter 5 tables + numbers with sources.
   0.25/0.5/0.75); for parts outside the recorded steps model the effect on recorded steps and list only that part's
   own duration as not simulable (outside the recorded cycle time). c1.0 kept as the recorded pilot.
 - 2026-12-09: Maryam's run after c1.1: 63 passed (validator/executor/compiler); full suite 968 passed, 1 skipped, 1 known data failure. S6 tests ✅; live c1.1 try pending.
+- 2026-12-09: S6 live c1.1 (idea 1, earlier period): 3 model calls, 8 tool calls, 0 repairs, 15,180 in / 1,159 out /
+  553 reasoning tokens. Faithful plan: CUT_LOOP "Declaration SUBMITTED by EMPLOYEE", share 0.5 swept 0.25/0.5/0.75,
+  reason stated; validation step itself listed as outside the recorded cycle time -> partly_executable; controls
+  untouched. PREVIEW (6,357 earlier declarations, 576 resubmit; 200 bootstrap draws): share 0.25 -> -0.42 d
+  [-0.61, -0.26] below materiality; 0.5 -> -0.82 d [-1.07, -0.63] supported; 0.75 -> -1.17 d [-1.43, -0.95]
+  supported. Break-even between 0.25 and 0.5. S6 ✅.
+- Evaluation note: measure novelty on two levels: new IDEAS (LLM-A) and new KINDS of path change (PCP not equal to a
+  single former macro). This idea is new but compiles to an O2-like loop cut.
