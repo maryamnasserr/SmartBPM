@@ -24,7 +24,7 @@ Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
 | S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ✅ confirmed |
 | S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ✅ (live v4.1 reviewed) |
 | S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ✅ (1a57b73, live c1.1 reviewed) |
-| S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | ⬜ |
+| S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | 🔄 |
 | S8 | Dashboard page "Two-stage recommendations": Generate → Plan review (fidelity score, edit, ask LLM-B to revise, preview, lock) → Result (accept / caution / reject / modify) → Decision trail; old recommendation page no longer shows O1–O5 | Claude · Maryam runs app + tests | AppTests pass; manual click-through OK | ⬜ |
 | S9 | End-to-end live check: 1 evidence selection → LLM-A → LLM-B → preview → lock → evaluation (≈ 5–15 real calls, approved beforehand) | Maryam runs, Claude reviews | one full decision trail saved | ⬜ |
 | S10 | Docs: ARCHITECTURE, USER_GUIDE, LIMITATIONS, thesis-sentence list (Table 3.8, 3.9, 4.9–4.11) | Claude | docs updated | ⬜ |
@@ -97,3 +97,12 @@ E4 Chapter 5 tables + numbers with sources.
   supported. Break-even between 0.25 and 0.5. S6 ✅.
 - Evaluation note: measure novelty on two levels: new IDEAS (LLM-A) and new KINDS of path change (PCP not equal to a
   single former macro). This idea is new but compiles to an O2-like loop cut.
+- 2026-12-09: S7 written: `src/smartbpm/pathway/trail.py` (DecisionTrail in the recommendation SQLite store; new
+  append-only tables ts_recommendations / ts_plans / ts_runs / ts_events with UPDATE/DELETE triggers and content
+  hashes; existing tables untouched). Rules enforced in code: simulate only after a fidelity score; no fidelity score
+  after a result; evaluation only on the single locked, valid, scored version, once; plan versions in order with a
+  real parent; versions added after an evaluation are post_hoc and excluded from arm results; accepting needs the
+  evaluation result; notes required for reject/accept. Checkpoint-1 edit (original kept) and reject; compile
+  failures recorded; add_compile_result() stores LLM-B output with tool calls/repairs. Bug found by tests and fixed:
+  ideas of one answer now share a timestamp so they keep their order. `tests/test_pathway_trail.py` 12 tests,
+  run with real pytest on Claude's side: 12/12 pass.
