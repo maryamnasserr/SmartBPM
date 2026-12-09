@@ -25,7 +25,8 @@ PAGE_GUIDE = (
     ("Overview", "How are declarations handled overall?"),
     ("Process Discovery", "Which steps and paths do declarations actually follow?"),
     ("Performance & Machine Learning", "Which declarations are slow, and can we spot them early?"),
-    ("AI Recommendations", "What could be changed, and is there evidence for it?"),
+    ("Two-stage AI recommendations", "What could improve the process, and would it really help?"),
+    ("AI Recommendations", "Earlier engine: changes from a fixed list (kept for comparison)."),
     ("Simulation & Comparison", "What might a change achieve before we try it?"),
 )
 

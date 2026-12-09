@@ -17,7 +17,7 @@ def test_case_history_preserves_ties_and_repetitions():
 
 def test_five_pages_and_real_case_search():
     app = AppTest.from_file(str(ROOT/'app.py'), default_timeout=90).run()
-    pages = ['Overview','Process Discovery','Performance & Machine Learning','AI Recommendations','Simulation & Comparison']
+    pages = ['Overview','Process Discovery','Performance & Machine Learning','Two-stage AI recommendations','AI Recommendations','Simulation & Comparison']
     assert app.sidebar.radio[0].options == pages
     for page in pages:
         app.sidebar.radio[0].set_value(page).run()

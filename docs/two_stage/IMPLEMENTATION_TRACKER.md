@@ -24,8 +24,8 @@ Status legend: ✅ done · 🔄 in progress · ⬜ to do · ⚠️ known issue
 | S4 | Data tools for LLM-B (read-only, training/earlier partition only): activities, edge stats, variants, case counts, loops, attributes, ML flag stats + OpenAI tool definitions + tests | Claude · Maryam runs tests | tests pass | ✅ confirmed |
 | S5 | LLM-A: prompt v4.0 + open recommendation schema v2 (problem, idea, mechanism, expected effect, affected cases, risks, cited evidence, abstain) – no operator list | Claude · Maryam runs tests | mock tests pass | ✅ (live v4.1 reviewed) |
 | S6 | LLM-B: compiler prompt c1.0, tool loop (≤8 calls), validator repair loop (≤2), `revise(plan, instruction)`, provenance, cache, budget guard + mock tests | Claude · Maryam runs tests | mock tests pass | ✅ (1a57b73, live c1.1 reviewed) |
-| S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | 🔄 |
-| S8 | Dashboard page "Two-stage recommendations": Generate → Plan review (fidelity score, edit, ask LLM-B to revise, preview, lock) → Result (accept / caution / reject / modify) → Decision trail; old recommendation page no longer shows O1–O5 | Claude · Maryam runs app + tests | AppTests pass; manual click-through OK | ⬜ |
+| S7 | Storage: recommendation → plan versions → validator → preview/evaluation results → decisions (decision trail, post-hoc flag) in the recommendation store | Claude · Maryam runs tests | tests pass | ✅ (12 tests) |
+| S8 | Dashboard page "Two-stage recommendations": Generate → Plan review (fidelity score, edit, ask LLM-B to revise, preview, lock) → Result (accept / caution / reject / modify) → Decision trail; old recommendation page no longer shows O1–O5 | Claude · Maryam runs app + tests | AppTests pass; manual click-through OK | 🔄 |
 | S9 | End-to-end live check: 1 evidence selection → LLM-A → LLM-B → preview → lock → evaluation (≈ 5–15 real calls, approved beforehand) | Maryam runs, Claude reviews | one full decision trail saved | ⬜ |
 | S10 | Docs: ARCHITECTURE, USER_GUIDE, LIMITATIONS, thesis-sentence list (Table 3.8, 3.9, 4.9–4.11) | Claude | docs updated | ⬜ |
 | S11 | Full test run → merge `gpt6-two-stage` into `main` → push → tag `two-stage-ready` | Maryam runs | full suite = baseline or better; `main` pushed | ⬜ |
@@ -106,3 +106,24 @@ E4 Chapter 5 tables + numbers with sources.
   failures recorded; add_compile_result() stores LLM-B output with tool calls/repairs. Bug found by tests and fixed:
   ideas of one answer now share a timestamp so they keep their order. `tests/test_pathway_trail.py` 12 tests,
   run with real pytest on Claude's side: 12/12 pass.
+- 2026-12-09: Known failure test_variant_flow::test_path_scenario_script_reproduces_a_run explained: it requires a
+  *rejected* recommendation in the local store; GEN-cf45c17d was rejected on 17 Nov and set back to pending by
+  Maryam on 1 Dec 17:03, so the test fails since then. Not a code bug. Proposed fix (compare the not-applied list with
+  the approval gate's status of every stored record) is ON HOLD by Maryam's decision.
+- 2026-12-09: S8 written (Linux workspace on the laptop was not starting; code written and tested on Claude's side,
+  then copied in):
+  * `src/smartbpm/pathway/review.py`: plan/selector/path in plain words, assumption table, validator issues in words,
+    result table and summary, human_edit() -> next version, parse_values(). `tests/test_pathway_review.py` 9 tests;
+    with the validator tests re-run on pandas 3.0 / jsonschema 4.26: 37/37 pass (Claude, real pytest).
+  * `src/smartbpm/ui_two_stage.py`: page "Two-stage AI recommendations": step 1 evidence + LLM-A (1 call);
+    checkpoint 1 plan with LLM-B / edit text / reject; step 2 plan review (class, selector, steps, assumptions,
+    not-simulable parts, fidelity note, validator issues, data look-ups), checkpoint 2 fidelity score (required before
+    preview/lock), edit plan, ask LLM-B to revise, preview (earlier period), lock; step 3 evaluation on the later
+    period once, checkpoint 3 decision; decision-trail table. Test hooks via session_state.
+  * Decision: the trail uses its OWN file outputs/recommendations/two_stage_trail.sqlite3 (git-ignored), created only
+    at the first generation; the v1 recommendation store stays byte-identical (some tests hash it).
+  * `app.py`: new sidebar page "Two-stage AI recommendations" before the unchanged "AI Recommendations" (kept as the
+    earlier engine / old-design arm); renaming the old page is left for S10 because ~10 tests open it by name.
+  * `tests/test_ui_two_stage.py` (3 AppTests: no file on open; full 3-checkpoint workflow; reject + post-hoc edit),
+    `tests/test_app_pages.py` (8 sections / 6 pages), `tests/test_redesign.py` (page list). AppTests need Streamlit:
+    run on Maryam's side.

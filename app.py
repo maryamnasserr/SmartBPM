@@ -23,6 +23,7 @@ from smartbpm.ui_discovery import activity_case_event_counts, render_discovery
 from smartbpm.ui_components import analyst_section, caveat, filter_banner
 from smartbpm.ui_overview import render_overview
 from smartbpm.ui_slow_risk import render_slow_risk
+from smartbpm.ui_two_stage import render_two_stage
 
 st.set_page_config(page_title="SmartBPM | Process explorer", page_icon="◈", layout="wide")
 
@@ -264,11 +265,12 @@ def main():
             st.session_state[key] = value
     with st.sidebar:
         st.markdown("### ◈ SmartBPM")
-        page = st.radio("Explore", ["Overview", "Process Discovery", "Performance & Machine Learning", "AI Recommendations", "Simulation & Comparison"], key="navigation")
+        page = st.radio("Explore", ["Overview", "Process Discovery", "Performance & Machine Learning", "Two-stage AI recommendations", "AI Recommendations", "Simulation & Comparison"], key="navigation")
         sections = {
             "Overview": ["Overview"],
             "Process Discovery": ["Process Discovery"],
             "Performance & Machine Learning": ["Performance & Machine Learning"],
+            "Two-stage AI recommendations": ["Two-stage AI recommendations"],
             "AI Recommendations": ["AI Recommendations"],
             "Simulation & Comparison": ["Current vs AI-recommended", "Scenario Comparison", "Process Simulation"],
         }
@@ -305,6 +307,10 @@ def main():
     if section == 'AI Recommendations':
         st.divider()
         render_recommendations(ROOT, activity_options)
+        return
+    if section == 'Two-stage AI recommendations':
+        st.divider()
+        render_two_stage(ROOT)
         return
     if len(dates) != 2:
         st.info("Choose both a start and end date to apply the date range.")
