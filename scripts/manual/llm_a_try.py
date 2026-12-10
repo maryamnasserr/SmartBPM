@@ -24,7 +24,7 @@ def main(argv=None):
         print('Refusing to run: pass --live to confirm one live OpenAI request. No request was sent.')
         return 2
     from smartbpm.env_config import load_env
-    from smartbpm.llm_providers import OpenAIClient
+    from smartbpm.pathway.clients import stage_client
     from smartbpm.pathway.recommender import generate_recommendations
     from smartbpm.recommendation_evidence import retrieve, select_evidence
     from smartbpm.recommendation_llm import load_config
@@ -38,7 +38,7 @@ def main(argv=None):
     package = select_evidence(package, historical)
     print(f'Evidence items sent: {len(package["evidence"])} (historical only). One request to {config.model}...',
           flush=True)
-    result = generate_recommendations(OpenAIClient(config), package, args.max)
+    result = generate_recommendations(stage_client(config, 'llm_a'), package, args.max)
     out = ROOT / 'outputs/two_stage/llm_a_try.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({'ok': result.ok, 'recommendations': result.recommendations,

@@ -44,7 +44,7 @@ def main(argv=None):
 
     import pandas as pd
     from smartbpm.env_config import load_env
-    from smartbpm.llm_providers import OpenAIClient
+    from smartbpm.pathway.clients import stage_client
     from smartbpm.pathway.compiler import CallBudget, compile_plan
     from smartbpm.pathway.data_tools import DataTools
     from smartbpm.pathway.executor import PlanInvalid, run_plan
@@ -73,7 +73,7 @@ def main(argv=None):
           f'budget {BUDGET} calls)...', flush=True)
 
     budget = CallBudget(BUDGET)
-    result = compile_plan(OpenAIClient(config), recommendation, f'try-{args.rec}', tools.profile, tools,
+    result = compile_plan(stage_client(config, 'llm_b'), recommendation, f'try-{args.rec}', tools.profile, tools,
                           budget=budget, use_tools=not args.no_tools)
     out = {'recommendation': recommendation, 'compile': {
         'ok': result.ok, 'plan': result.plan, 'report': result.report, 'repairs': result.repairs,

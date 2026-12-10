@@ -127,3 +127,12 @@ E4 Chapter 5 tables + numbers with sources.
   * `tests/test_ui_two_stage.py` (3 AppTests: no file on open; full 3-checkpoint workflow; reject + post-hoc edit),
     `tests/test_app_pages.py` (8 sections / 6 pages), `tests/test_redesign.py` (page list). AppTests need Streamlit:
     run on Maryam's side.
+- 2026-12-10: S8: Maryam's run: 14 passed (review + page tests); full suite 991 passed + test_overview_page failure
+  (Overview "How to use" guide did not list the new page) -> fixed in `ui_overview.py` (new page = step 4; old page
+  described as "Earlier engine: changes from a fixed list (kept for comparison).").
+- 2026-12-10: S9 live click-through: "Plan this idea" failed for TS-f327292a4761-1. Trail shows LLM-B worked (4 model
+  calls, 10 look-ups) but OpenAI returned "incomplete": max_output_tokens 2,048 (old Groq setting) includes GPT-6
+  Luna's reasoning tokens (1,610 at effort medium). Fix: `src/smartbpm/pathway/clients.py` gives each stage its own
+  budget (LLM-A 8,000 tokens / 120 s, LLM-B 16,000 tokens / 180 s; billed only for tokens produced); LLMConfig and the
+  Groq settings unchanged. Used by the page and both try scripts; the page now says a failed plan can be retried.
+  `tests/test_pathway_clients.py` 3 tests (Claude: pass).

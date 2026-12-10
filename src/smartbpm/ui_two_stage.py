@@ -85,11 +85,12 @@ def get_trail(root, create=False):
     return DecisionTrail(path)
 
 
-def get_client():
-    """(client, problem). Real calls only with the OpenAI provider and a key; tests inject 'ts_client'."""
+def get_client(stage='llm_b'):
+    """(client, problem) for 'llm_a' or 'llm_b'. Real calls only with the OpenAI provider and a key; each stage has its
+    own output budget (pathway.clients). Tests inject 'ts_client'."""
     if 'ts_client' in st.session_state:
         return st.session_state['ts_client'], None
-    from smartbpm.llm_providers import OpenAIClient
+    from smartbpm.pathway.clients import stage_client
     from smartbpm.recommendation_llm import load_config, missing_key_message
     try:
         config = load_config()
@@ -98,7 +99,7 @@ def get_client():
     if config.provider != 'openai':
         return None, 'The two-stage workflow uses the OpenAI provider. Set SMARTBPM_LLM_PROVIDER=openai in .env.'
     problem = missing_key_message(config)
-    return (None, problem) if problem else (OpenAIClient(config), None)
+    return (None, problem) if problem else (stage_client(config, stage), None)
 
 
 def _label(activity):
@@ -414,9 +415,10 @@ def render_two_stage(root):
     except (OSError, ValueError) as error:
         st.error(f'Decision trail storage unavailable: {error}')
         return
-    client, client_problem = get_client()
+    client_a, client_problem = get_client('llm_a')
+    client, _ = get_client('llm_b')
     with st.container(border=True):
-        _evidence_and_generate(root, trail, client, client_problem)
+        _evidence_and_generate(root, trail, client_a, client_problem)
     try:
         trail = get_trail(root)
     except (OSError, ValueError) as error:
@@ -440,6 +442,7 @@ def render_two_stage(root):
             if record['status'] == 'compile_failed':
                 failure = [e for e in full['events'] if e['kind'] == 'compile_failed'][-1]['payload']
                 st.error('LLM-B could not produce a plan: ' + '; '.join(failure.get('errors') or []))
+                st.caption('The attempt is recorded in the decision trail. You can click “Plan this idea” again.')
             try:
                 ctx = get_context(root)
             except (OSError, ValueError, KeyError) as error:
